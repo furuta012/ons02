@@ -3518,6 +3518,18 @@
     }
 
     // Initial Render
+    fetch('./images.json')
+  .then(r => r.ok ? r.json() : null)
+  .then(map => {
+    if (!map) return;
+    CHARACTERS.forEach(c => {
+      const url = map[c.id] || map[c.name];
+      if (url && url !== 'NONE') IMAGE_CACHE[c.id] = url;
+    });
+    saveImageCache();
+    renderRoster();
+  })
+  .catch(() => {});
     renderRoster();
   </script>
 </body>
