@@ -495,7 +495,7 @@ function renderOnlineView() {
   const s = OnlineState.settings;
 
   const settingsHTML = OnlineState.mode === 'auction'
-    ? '<p style="margin-top:12px">คนละ 100 ทอง • 20 รอบ • ค่าพลังซ่อนจนจบเกม</p>'
+    ? `<p style="margin-top:12px">คนละ 100 ทอง • จำนวนรอบ <select class="on-select" onchange="Auction.setRounds(+this.value)">${[20,15,10].map(n => `<option ${n === Auction.rounds() ? 'selected' : ''}>${n}</option>`).join('')}</select> (เจ้าของห้องเลือก)</p>`
     : OnlineState.mode === 'draft'
     ? `
       <div style="margin-top:12px;">
@@ -848,7 +848,7 @@ function playOnline1v1ClashAndResolve(data) {
         rematchFn: 'startOnline1v1Game'
       });
     }
-  }, 2000);
+  }, 3600);
 }
 
 function hostTriggerNext1v1Round() {
@@ -1236,7 +1236,7 @@ function hostCheckDraftRoundDone() {
     OnlineDraft.revealedOppSlots = OnlineDraft.myAugId === 'wings' ? shuffleArr([0, 1, 2, 3, 4]).slice(0, 2) : [];
 
     const guestRevealed = OnlineDraft.oppAugId === 'wings' ? shuffleArr([0, 1, 2, 3, 4]).slice(0, 2) : [];
-    const sendOppIds = OnlineState.settings.draftStyle === 'NORMAL'
+    const sendOppIds = OnlineState.settings.draftVisibility === 'NORMAL'
       ? shuffleArr(OnlineDraft.myTeam.map(c => c.id))
       : [];
 
@@ -1414,7 +1414,7 @@ function runOnlineDraftSequence(script) {
       const label = `ROUND ${idx + 1} / 5`;
       idx++;
       playOnlineDraftSlash(label, myOutcome, winChar, ptsText, step);
-    }, 2000);
+    }, 3600);
   }
   step();
 }
@@ -1489,7 +1489,7 @@ function playOnlineSuddenDeath(data) {
 
     const winChar = myOutcome === 'WIN' ? myC : (myOutcome === 'LOSE' ? oppC : null);
     playOnlineDraftSlash('SUDDEN DEATH', myOutcome, winChar, myOutcome === 'DRAW' ? '0 แต้ม' : '+1 แต้ม', finishOnlineDraftMatch);
-  }, 2000);
+  }, 3600);
 }
 
 function finishOnlineDraftMatch() {
@@ -1501,7 +1501,7 @@ function finishOnlineDraftMatch() {
 
   showOnlineWinnerPopup({
     winnerProfile,
-    modeLabel: `5v5 ดราฟต์ทีมออนไลน์ (GSE • ${OnlineState.settings.draftStyle === 'BLIND' ? 'Blind Draft' : 'Mind Game'})`,
+    modeLabel: `5v5 ดราฟต์ทีมออนไลน์ (GSE • ${OnlineState.settings.draftVisibility === 'BLIND' ? 'Blind Draft' : 'Mind Game'})`,
     scoreText: `${OnlineDraft.myScore} – ${OnlineDraft.oppScore}`,
     reason: winnerProfile
       ? `${winnerProfile.name} คว้าชัยชนะในการดวลวางแผน 5v5 ออนไลน์ไปครอง!`
@@ -1748,7 +1748,7 @@ window.renderOnlineDraftUI = function(root) {
 
   const renderOppSlots = () => {
     let html = '';
-    const isNormal = OnlineState.settings.draftStyle === 'NORMAL';
+    const isNormal = OnlineState.settings.draftVisibility === 'NORMAL';
     for (let i = 0; i < 5; i++) {
       const spObj = OnlineDraft.specialSlots[i] ? getSpecialArenaById(OnlineDraft.specialSlots[i]) : null;
       const spB = spObj ? `<div class="special-slot-badge">🌐 ${spObj.name}</div>` : '';
@@ -1760,7 +1760,7 @@ window.renderOnlineDraftUI = function(root) {
       if (!c) {
         html += `<div class="draft-slot-row" style="opacity:0.55;"><div class="draft-slot-num">${i + 1}</div><div><div style="font-size:12.5px;color:var(--muted);">รอคู่แข่งดราฟต์รอบที่ ${i + 1}</div>${spB}</div></div>`;
       } else if (!canSee) {
-        html += `<div class="draft-slot-row"><div class="draft-slot-num">${i + 1}</div><div><div style="font-size:13px;font-weight:700;color:#fda4af;">🕶️ ซ่อนตัวละครคู่แข่ง (${OnlineState.settings.draftStyle === 'BLIND' ? 'Blind Draft' : 'ซ่อนลำดับ'})</div>${spB}</div></div>`;
+        html += `<div class="draft-slot-row"><div class="draft-slot-num">${i + 1}</div><div><div style="font-size:13px;font-weight:700;color:#fda4af;">🕶️ ซ่อนตัวละครคู่แข่ง (${OnlineState.settings.draftVisibility === 'BLIND' ? 'Blind Draft' : 'ซ่อนลำดับ'})</div>${spB}</div></div>`;
       } else {
         html += `
           <div class="draft-slot-row">
@@ -1789,7 +1789,7 @@ window.renderOnlineDraftUI = function(root) {
         </div>
       </div>
       <div style="flex:1;min-width:200px;">
-        <div style="font-size:12px;font-weight:800;color:#7dd3fc;">🃏 5v5 DRAFT ONLINE (GSE) • ${OnlineState.settings.draftStyle === 'BLIND' ? '🕶️ Blind Draft' : '🧠 Mind Game'}</div>
+        <div style="font-size:12px;font-weight:800;color:#7dd3fc;">🃏 5v5 DRAFT ONLINE (GSE) • ${OnlineState.settings.draftVisibility === 'BLIND' ? '🕶️ Blind Draft' : '🧠 Mind Game'}</div>
         ${myAugObj ? `<div class="active-aug-pill" style="margin-top:6px;"><span style="width:18px;height:18px;display:inline-block;">${myAugObj.svg}</span> Augment คุณ: ${myAugObj.name}</div>` : ''}
       </div>
       <div style="display:flex;align-items:center;gap:10px;flex-direction:row-reverse;">

@@ -45,6 +45,24 @@
   @media(max-width:800px){.draft-slot-list{grid-template-columns:repeat(2,minmax(0,1fr))}
     #auc .row{grid-template-columns:1fr 1fr;gap:10px}#auc .pic{height:260px}#auc .side{padding:10px}
     #auc #aucBtns button{min-width:0;font-size:15px;padding:10px 14px}}
+  /* ดราฟต์: ใบหน้าตัวละครเป็นจุดเด่น */
+  .gs-shop-box{max-width:1320px!important;width:100%;max-height:94vh;overflow:auto}
+  .gs-shop-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}.gs-shop-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .gs-champ-card{height:auto!important;aspect-ratio:2/3}
+  .gs-champ-card img{width:100%;height:100%;object-fit:cover;object-position:top}
+  .draft-slot-list .mini-avatar{width:100%!important;height:auto!important;aspect-ratio:2/3;border-radius:12px}
+  .draft-slot-list .mini-avatar img{object-fit:cover;object-position:top}
+  .draft-match-fighter .mini-avatar{width:96px!important;height:128px!important}
+  @media(max-width:800px){.gs-shop-grid,.gs-shop-grid.cols-3{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+  #fxVis{display:none;margin-bottom:10px;text-align:right}#fxVis:has(+ #draftView.active){display:block}
+  /* ลุ้นระทึก */
+  #clashRight{animation:fxShow 3.5s both}
+  #clashLeft{animation:fxShake .25s 8 alternate}
+  #auc #aucHead.hot{color:#f87171;animation:fxBeat .5s infinite alternate}
+  #auc #aucMsg.sold{font-size:28px;font-weight:700;color:#fde047;animation:fxV .5s both}
+  @keyframes fxShake{to{transform:translateX(6px)}}
+  @keyframes fxBeat{to{transform:scale(1.25)}}
+  @media(prefers-reduced-motion:reduce){#clashLeft,#clashRight,#aucHead,#aucMsg{animation:none!important}}
   </style>`);
   document.body.insertAdjacentHTML('beforeend', '<div id="fx"></div>');
   const fx = document.getElementById('fx');
@@ -57,10 +75,15 @@
     const side = (c, k) => `<div class="${k}"><div class="p">${renderPortraitHTML(c)}</div><b>${c.name}</b></div>`;
     fx.innerHTML = side(selectedP1, 'l') + '<b class="v">VS</b>' + side(selectedP2, 'r') + '<button>ข้าม ⏭</button>';
     fx.style.display = 'grid';
-    const done = () => { clearTimeout(timer); timer = null; fx.style.display = 'none'; battle(); };
+    const beats = [3, 2, 1].map((n, i) => setTimeout(() => { fx.querySelector('.v').textContent = n; AnimeSFX.play('scouterBeep'); }, 2900 + i * 800));
+    const done = () => { beats.forEach(clearTimeout); clearTimeout(timer); timer = null; fx.style.display = 'none'; battle(); };
     fx.querySelector('button').onclick = done;
-    timer = setTimeout(done, 3200);
+    timer = setTimeout(done, 5300);
   };
+
+  // โหมดบอท: เลือกว่าจะเห็นตัวของคู่แข่งก่อนจัดลำดับหรือไม่
+  document.getElementById('draftView').insertAdjacentHTML('beforebegin', '<div id="fxVis">ตัวของบอท: <select><option value="1">👁️ เห็นตัว แต่ไม่เห็นลำดับ</option><option value="0">🕶️ ซ่อนทั้งหมด</option></select></div>');
+  document.querySelector('#fxVis select').onchange = e => { window.draftSee = e.target.value === '1'; if (draftPlayerTeam.length || draftPhase === 'DRAFTING') renderDraftView(); };
 
   // ดราฟต์: หลังหยิบตัว ให้บอทใช้เวลาคิด 1.2 วิ
   const pick = window.pickDraftCharacter;

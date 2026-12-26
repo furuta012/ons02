@@ -1992,7 +1992,7 @@ function playCharacterVoice(charName) {
       ov.querySelector('.clash-sub').textContent = `${label}: ${pChar.name} VS ${bChar.name}`;
       ov.classList.add('active');
       AnimeSFX.play('powerUp'); setTimeout(()=>AnimeSFX.play('flashStep'),320); setTimeout(()=>AnimeSFX.play('clashImpact'),620);
-      draftBattleTimer = setTimeout(() => { ov.classList.remove('active'); onClashEnd(); }, 2000);
+      draftBattleTimer = setTimeout(() => { ov.classList.remove('active'); onClashEnd(); }, 3600);
     }
 
     function startDraftBattle() {
@@ -2077,10 +2077,16 @@ function playCharacterVoice(charName) {
       const renderSlots = (team, isP) => {
         let html = '';
         for (let i=0;i<5;i++) {
-          const c = team[i], sp = draftSpecialSlots[i], spB = sp ? `<div class="special-slot-badge">🌐 ${sp.name}</div>` : '';
-          const hideB = !isP && draftPhase==='ORDERING' && !draftRevealedBotSlots.has(i);
+          let c = team[i];
+          if (!isP && window.draftSee !== false && draftPhase==='ORDERING' && !draftRevealedBotSlots.has(i)) {
+            // เห็นว่าบอทมีใคร แต่เรียงตาม id จึงไม่บอกลำดับจริง
+            const rest = team.filter((_, k) => !draftRevealedBotSlots.has(k)).sort((a,b) => a.id - b.id);
+            c = rest[[0,1,2,3,4].filter(k => k < i && !draftRevealedBotSlots.has(k)).length];
+          }
+          const sp = draftSpecialSlots[i], spB = sp ? `<div class="special-slot-badge">🌐 ${sp.name}</div>` : '';
+          const hideB = !isP && window.draftSee === false && (draftPhase==='DRAFTING' || (draftPhase==='ORDERING' && !draftRevealedBotSlots.has(i)));
           if (!c) html += `<div class="draft-slot-row" style="opacity:0.55;"><div class="draft-slot-num">${i+1}</div><div><div style="font-size:12.5px;color:var(--muted);">รอดราฟต์รอบที่ ${i+1}</div>${spB}</div></div>`;
-          else if (hideB) html += `<div class="draft-slot-row"><div class="draft-slot-num">${i+1}</div><div><div style="font-size:13px;font-weight:700;color:#fda4af;">❓ ซ่อนลำดับของบอท</div>${spB}</div></div>`;
+          else if (hideB) html += `<div class="draft-slot-row"><div class="draft-slot-num">${i+1}</div><div><div style="font-size:13px;font-weight:700;color:#fda4af;">❓ ซ่อนตัวของบอท</div>${spB}</div></div>`;
           else {
             const canO = isP && draftPhase==='ORDERING', isCap = isP && i===draftPlayerCaptainIdx;
             const showA = canO && activeDraftAugment && activeDraftAugment.id==='arrow' && !standArrowUsed;
@@ -2119,7 +2125,7 @@ function playCharacterVoice(charName) {
     <div class="mp-cards">
       <div class="mp-card"><h3>⚔️ ประลอง 1v1</h3><p>เลือก 2 ตัวมาสู้กัน</p><button onclick="pickMode(() => switchAppMode('1v1'))">ออฟไลน์</button><button onclick="pickMode(() => openOnlineHub('1v1'))">🌐 ออนไลน์</button></div>
       <div class="mp-card"><h3>🃏 ดราฟต์ 5v5</h3><p>จัดทีมแล้วแข่งทีละคู่</p><button onclick="pickMode(() => switchAppMode('draft'))">🤖 เล่นกับบอท</button><button onclick="pickMode(() => openOnlineHub('draft'))">🌐 ออนไลน์</button></div>
-      <div class="mp-card"><h3>🏛️ ประมูล</h3><p>20 รอบ คนละ 100 ทอง</p><button onclick="pickMode(() => Auction.start(false))">🤖 เล่นกับบอท</button><button onclick="pickMode(() => openOnlineHub('auction'))">🌐 ออนไลน์</button></div>
+      <div class="mp-card"><h3>🏛️ ประมูล</h3><p>10–20 รอบ คนละ 100 ทอง</p><button onclick="pickMode(() => Auction.start(false))">🤖 เล่นกับบอท</button><button onclick="pickMode(() => openOnlineHub('auction'))">🌐 ออนไลน์</button></div>
     </div>
     <button onclick="closeModePicker()">✕ ปิด</button>
   </div>
