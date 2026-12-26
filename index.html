@@ -1573,14 +1573,68 @@
     }
     function closeRosterModal() { document.getElementById('rosterModal').classList.remove('active'); }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRosterModal(); });
+    const CHARACTER_VOICES = {
+  "Rimuru Tempest (EOS / Ultimate Slime)": "./voices/rimuru.mp3",
+  "Rimuru Tempest (Awakened Demon Lord)": "./voices/rimuru.mp3",
+  "Satoru Gojou": "./voices/gojo.mp3",
+  "Saitama": "./voices/saitama.mp3",
+  "Gokuu Son (MUI)": "./voices/goku.mp3",
+  "Monkey D. Luffy (Gear 5)": "./voices/luffy.mp3",
+  "Kiyotaka Ayanokouji": "./voices/ayanokouji.mp3"
+};
+
+// ตัวแปรควบคุมการเล่นเสียงเพื่อไม่ให้เสียงทับซ้อนกัน
+let currentVoiceAudio = null;
+
+function playCharacterVoice(charName) {
+  if (!soundEnabled) return; // ถ้าปิดเสียงระบบอยู่จะไม่เล่น
+  
+  const voiceUrl = CHARACTER_VOICES[charName];
+  if (!voiceUrl) return false; // ถ้าตัวนี้ไม่มีเสียงเฉพาะ ให้คืนค่า false
+
+  try {
+    // หยุดเสียงเดิมที่กำลังพูดอยู่ก่อนหน้า
+    if (currentVoiceAudio) {
+      currentVoiceAudio.pause();
+      currentVoiceAudio.currentTime = 0;
+    }
+
+    currentVoiceAudio = new Audio(voiceUrl);
+    currentVoiceAudio.volume = 0.85; // ปรับระดับเสียง (0.0 - 1.0)
+    currentVoiceAudio.play().catch(e => console.log('เสียงเล่นไม่ได้:', e));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
     function selectCharacter(id) {
-      const c = CHARACTERS.find(x => x.id === id); if (!c) return;
-      AnimeSFX.play('selectChar'); resetGuessMode();
-      if (activeSlot === 1) { selectedP1 = c; renderSlot(1, c); }
-      else { selectedP2 = c; renderSlot(2, c); }
-      document.getElementById('btnStartBattle').classList.toggle('hidden', !(selectedP1 && selectedP2));
-      closeRosterModal();
-      updateFloatingDock(); renderRoster();
+  const c = CHARACTERS.find(x => x.id === id); 
+  if (!c) return;
+
+  // ลองเล่นเสียงพากย์เฉพาะตัวละครก่อน
+  const hasVoice = playCharacterVoice(c.name);
+  
+  // ถ้าไม่มีเสียงพากย์เฉพาะตัว ให้เล่นเสียงบี๊บเอฟเฟกต์เดิม
+  if (!hasVoice) {
+    AnimeSFX.play('selectChar');
+  }
+
+  resetGuessMode();
+
+  if (activeSlot === 1) { 
+    selectedP1 = c; 
+    renderSlot(1, c); 
+    if (!selectedP2) setActiveSlot(2); 
+  } else { 
+    selectedP2 = c; 
+    renderSlot(2, c); 
+    if (!selectedP1) setActiveSlot(1); 
+  }
+
+  document.getElementById('btnStartBattle').classList.toggle('hidden', !(selectedP1 && selectedP2));
+  updateFloatingDock(); 
+  renderRoster();
+}
     }
     function renderSlot(slot, c) {
       document.getElementById(`p${slot}Portrait`).innerHTML = renderPortraitHTML(c);
