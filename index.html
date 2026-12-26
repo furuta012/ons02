@@ -6,12 +6,7 @@
   <title>ONS 2.1 Arena — สนามประลองเปรียบเทียบพลังตัวละคร</title>
   <style>
     :root {
-      --bg-sky-top: #0b132b;
-      --bg-sky-mid: #1c2541;
-      --bg-sky-warm: #5c3a21;
       --surface: rgba(15, 23, 42, 0.86);
-      --surface-solid: #0f172a;
-      --surface-2: rgba(30, 41, 59, 0.88);
       --border: rgba(148, 163, 184, 0.22);
       --ink: #f8fafc;
       --muted: #94a3b8;
@@ -21,713 +16,276 @@
       --p2-glow: rgba(251, 113, 133, 0.45);
       --gold: #f59e0b;
       --gold-bright: #fde047;
-      --radius: 14px;
       --font: "Kanit", "Sarabun", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font); color: var(--ink); background: #0b132b; min-height: 100vh; overflow-x: hidden; line-height: 1.45; }
 
-    body {
-      font-family: var(--font);
-      color: var(--ink);
-      background: #0b132b;
-      min-height: 100vh;
-      overflow-x: hidden;
-      line-height: 1.45;
-    }
-
-    /* ===== DRAGON BALL TENKAICHI BUDOKAI BACKGROUND ===== */
-    .arena-bg {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      overflow: hidden;
-      background: linear-gradient(180deg, #091124 0%, #162447 38%, #4a2c2a 68%, #b4692e 82%, #d9a05b 100%);
-    }
-
+    .arena-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(180deg, #091124 0%, #162447 38%, #4a2c2a 68%, #b4692e 82%, #d9a05b 100%); }
     .arena-bg svg { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-    .winner-bg-layer {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      opacity: 0;
-      transition: opacity 0.85s ease;
-      pointer-events: none;
-      overflow: hidden;
-    }
+    .winner-bg-layer { position: fixed; inset: 0; z-index: -1; opacity: 0; transition: opacity 0.85s ease; pointer-events: none; overflow: hidden; }
     .winner-bg-layer.active { opacity: 1; }
     .winner-bg-layer svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .arena-vignette { position: fixed; inset: 0; z-index: -1; background: radial-gradient(circle at 50% 35%, transparent 30%, rgba(5, 8, 20, 0.72) 100%); pointer-events: none; }
 
-    .arena-vignette {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      background: radial-gradient(circle at 50% 35%, transparent 30%, rgba(5, 8, 20, 0.72) 100%);
-      pointer-events: none;
-    }
-
-    /* ===== HEADER ===== */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 14px 24px;
-      background: rgba(9, 14, 28, 0.82);
-      border-bottom: 1px solid rgba(245, 158, 11, 0.35);
-      backdrop-filter: blur(10px);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-
+    .topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 24px; background: rgba(9, 14, 28, 0.86); border-bottom: 1px solid rgba(245, 158, 11, 0.35); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 20; }
     .brand { display: flex; align-items: center; gap: 12px; }
-
-    .brand-emblem {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #f59e0b, #dc2626);
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 16px;
-      color: #fff;
-      box-shadow: 0 0 16px rgba(245, 158, 11, 0.5);
-      border: 1px solid rgba(253, 224, 71, 0.6);
-    }
-
-    .brand h1 {
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      background: linear-gradient(90deg, #fde047, #fb923c, #f8fafc);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
+    .brand-emblem { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #f59e0b, #dc2626); display: grid; place-items: center; font-weight: 900; font-size: 16px; color: #fff; border: 1px solid rgba(253, 224, 71, 0.6); }
+    .brand h1 { font-size: 19px; font-weight: 800; background: linear-gradient(90deg, #fde047, #fb923c, #f8fafc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .brand-sub { font-size: 12px; color: var(--muted); }
-
     .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-
-    .btn-sound {
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 5px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      background: rgba(15, 23, 42, 0.85);
-      color: #7dd3fc;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .btn-sound:hover { background: rgba(56, 189, 248, 0.18); color: #fff; }
+    .mode-nav { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .nav-hist-btn { font-family: inherit; font-size: 12px; font-weight: 800; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.9); color: #e2e8f0; cursor: pointer; }
+    .nav-hist-btn:hover:not(:disabled) { border-color: #fde047; color: #fde047; }
+    .nav-hist-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .mode-nav-btn { font-family: inherit; font-size: 12.5px; font-weight: 800; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: rgba(30, 41, 59, 0.85); color: #cbd5e1; cursor: pointer; }
+    .mode-nav-btn.active { background: linear-gradient(135deg, #f59e0b, #dc2626); border-color: #fde047; color: #fff; }
+    .btn-sound { font-family: inherit; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(15, 23, 42, 0.85); color: #7dd3fc; cursor: pointer; }
     .btn-sound.muted { border-color: rgba(148, 163, 184, 0.35); color: var(--muted); }
+    .db-badge { font-size: 12px; color: #fde68a; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35); padding: 5px 12px; border-radius: 999px; }
 
-    .db-badge {
-      font-size: 12px;
-      color: #fde68a;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      padding: 5px 12px;
-      border-radius: 999px;
-    }
+    .container { max-width: 1260px; margin: 0 auto; padding: 20px 20px 88px; }
 
-    /* ===== MAIN CONTAINER ===== */
-    .container { max-width: 1260px; margin: 0 auto; padding: 20px 20px 48px; }
-
-    /* ===== TEKKEN-STYLE VS STAGE ===== */
-    .vs-stage {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 18px;
-      margin-bottom: 22px;
-    }
-
-    .fighter-slot {
-      position: relative;
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      cursor: pointer;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-      backdrop-filter: blur(12px);
-      overflow: hidden;
-      min-height: 156px;
-    }
-
-    .fighter-slot.p1 {
-      border-left: 5px solid var(--p1);
-      clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%);
-    }
-
-    .fighter-slot.p2 {
-      flex-direction: row-reverse;
-      text-align: right;
-      border-right: 5px solid var(--p2);
-      clip-path: polygon(3% 0, 100% 0, 100% 100%, 0 100%);
-    }
-
+    /* 1v1 SELECTION */
+    .vs-stage { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; margin-bottom: 22px; }
+    .fighter-slot { position: relative; background: var(--surface); border: 2px solid var(--border); border-radius: 16px; padding: 16px; display: flex; align-items: center; gap: 16px; cursor: pointer; backdrop-filter: blur(12px); min-height: 156px; overflow: hidden; }
+    .fighter-slot.p1 { border-left: 5px solid var(--p1); clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%); }
+    .fighter-slot.p2 { flex-direction: row-reverse; text-align: right; border-right: 5px solid var(--p2); clip-path: polygon(3% 0, 100% 0, 100% 100%, 0 100%); }
     .fighter-slot.active-pick.p1 { border-color: var(--p1); box-shadow: 0 0 24px var(--p1-glow); }
     .fighter-slot.active-pick.p2 { border-color: var(--p2); box-shadow: 0 0 24px var(--p2-glow); }
-
-    .slot-label {
-      position: absolute;
-      top: 8px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      padding: 2px 8px;
-      border-radius: 4px;
-      text-transform: uppercase;
-    }
+    .slot-label { position: absolute; top: 8px; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 4px; }
     .p1 .slot-label { left: 12px; background: rgba(56, 189, 248, 0.2); color: var(--p1); }
     .p2 .slot-label { right: 12px; background: rgba(251, 113, 133, 0.2); color: var(--p2); }
-
-    .portrait-box {
-      width: 112px;
-      height: 148px;
-      border-radius: 12px;
-      flex-shrink: 0;
-      background: rgba(15, 23, 42, 0.9);
-      border: 2px solid rgba(255, 255, 255, 0.14);
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      margin-top: 10px;
-    }
-
+    .portrait-box { width: 112px; height: 148px; border-radius: 12px; flex-shrink: 0; background: #0f172a; border: 2px solid rgba(255,255,255,0.14); display: grid; place-items: center; overflow: hidden; margin-top: 10px; }
     .portrait-box svg, .portrait-box img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: top center; }
     .portrait-layer { position: relative; width: 100%; height: 100%; overflow: hidden; }
     .portrait-layer svg { width: 100%; height: 100%; display: block; }
-    .portrait-layer img.img-fade {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; object-position: top center;
-      opacity: 0; transition: opacity 0.28s ease-out; will-change: opacity;
-    }
+    .portrait-layer img.img-fade { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; opacity: 0; transition: opacity 0.28s ease-out; }
     .portrait-layer img.img-fade.loaded { opacity: 1; }
-
     .fighter-info { flex: 1; min-width: 0; margin-top: 10px; }
     .fighter-name { font-size: 20px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .fighter-series { font-size: 13px; color: var(--muted); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .fighter-tags { display: flex; gap: 6px; flex-wrap: wrap; }
-    .p2 .fighter-tags { justify-content: flex-end; }
-    .pill {
-      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.15); color: #e2e8f0;
-    }
-    .empty-slot-text { color: var(--muted); font-size: 14px; }
+    .fighter-series { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.15); color: #e2e8f0; }
 
-    .vs-center { display: flex; flex-direction: column; align-items: center; gap: 12px; z-index: 2; }
-    .vs-emblem {
-      font-size: 44px; font-weight: 900; font-style: italic; line-height: 1; letter-spacing: -2px;
-      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 50%, #dc2626 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 4px 14px rgba(220, 38, 38, 0.7)); user-select: none;
-    }
-
-    .btn-battle {
-      font-family: inherit; font-size: 16px; font-weight: 800; letter-spacing: 0.5px;
-      padding: 12px 26px; border-radius: 999px; border: 2px solid #fde047;
-      background: linear-gradient(135deg, #f59e0b, #dc2626); color: #fff; cursor: pointer;
-      box-shadow: 0 0 24px rgba(245, 158, 11, 0.65);
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-      animation: pulseGlow 1.8s infinite;
-    }
-    .btn-battle:hover { transform: scale(1.06); box-shadow: 0 0 34px rgba(253, 224, 71, 0.9); }
+    .vs-center { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .vs-emblem { font-size: 44px; font-weight: 900; font-style: italic; background: linear-gradient(180deg, #fef08a 0%, #f59e0b 50%, #dc2626 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .btn-battle { font-family: inherit; font-size: 15px; font-weight: 800; padding: 11px 24px; border-radius: 999px; border: 2px solid #fde047; background: linear-gradient(135deg, #f59e0b, #dc2626); color: #fff; cursor: pointer; box-shadow: 0 0 22px rgba(245,158,11,0.55); transition: transform 0.16s ease; }
+    .btn-battle:hover { transform: scale(1.05); }
     .btn-battle.hidden { display: none; }
+    .btn-random { font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.85); color: #7dd3fc; cursor: pointer; }
+    .btn-secondary { font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border); background: rgba(30,41,59,0.85); color: #f8fafc; cursor: pointer; }
 
-    .btn-random {
-      font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.55); background: rgba(15, 23, 42, 0.85); color: #7dd3fc;
-      cursor: pointer; transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-    .btn-random:hover { transform: translateY(-1px); background: rgba(56, 189, 248, 0.18); border-color: #38bdf8; color: #fff; }
+    .floating-dock { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(130px); z-index: 50; background: rgba(15,23,42,0.94); border: 2px solid #fde047; border-radius: 999px; padding: 8px 18px; display: flex; align-items: center; gap: 16px; backdrop-filter: blur(12px); transition: transform 0.25s ease; max-width: calc(100vw - 24px); }
+    .floating-dock.visible { transform: translateX(-50%) translateY(0); }
+    .floating-dock-names { font-size: 13px; font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px; }
 
-    .guess-panel {
-      display: none; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(253, 224, 71, 0.45);
-      border-radius: 14px; padding: 14px 18px; margin-bottom: 18px; text-align: center; backdrop-filter: blur(12px);
-    }
-    .guess-panel.active { display: block; animation: fadeInUp 0.25s ease-out; }
-    .guess-title { font-size: 15px; font-weight: 800; color: #fde047; margin-bottom: 10px; }
-    .guess-options { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
-    .guess-btn {
-      font-family: inherit; font-size: 14px; font-weight: 700; padding: 10px 20px; border-radius: 10px;
-      border: 2px solid var(--border); background: rgba(30, 41, 59, 0.85); color: #f8fafc;
-      cursor: pointer; transition: all 0.15s ease; min-width: 210px;
-    }
-    .guess-btn.p1:hover, .guess-btn.p1.picked { border-color: var(--p1); background: rgba(56, 189, 248, 0.22); box-shadow: 0 0 18px var(--p1-glow); }
-    .guess-btn.p2:hover, .guess-btn.p2.picked { border-color: var(--p2); background: rgba(251, 113, 133, 0.22); box-shadow: 0 0 18px var(--p2-glow); }
-    .guess-btn.draw:hover, .guess-btn.draw.picked { border-color: var(--gold); background: rgba(245, 158, 11, 0.22); box-shadow: 0 0 18px rgba(245, 158, 11, 0.45); }
-
-    .guess-result-badge { display: inline-block; margin-top: 10px; padding: 6px 16px; border-radius: 999px; font-size: 14px; font-weight: 800; }
-    .guess-result-badge.correct { background: rgba(16, 185, 129, 0.22); border: 1px solid #10b981; color: #6ee7b7; }
-    .guess-result-badge.wrong { background: rgba(244, 63, 94, 0.22); border: 1px solid #f43f5e; color: #fda4af; }
-
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 18px rgba(245, 158, 11, 0.6); }
-      50% { box-shadow: 0 0 32px rgba(253, 224, 71, 0.95); }
-    }
-
-    /* ===== ROSTER PANEL ===== */
     .roster-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; backdrop-filter: blur(12px); }
-    .roster-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .roster-controls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; margin-bottom: 14px; }
     .search-wrap { flex: 1; min-width: 240px; position: relative; }
-    .search-input {
-      width: 100%; font-family: inherit; font-size: 14px; padding: 10px 14px 10px 38px;
-      border-radius: 10px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.9); color: #fff; outline: none;
-    }
-    .search-input:focus { border-color: var(--gold); }
-    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }
-
+    .search-input { width: 100%; font-family: inherit; font-size: 14px; padding: 10px 14px 10px 38px; border-radius: 10px; border: 1px solid var(--border); background: rgba(15,23,42,0.9); color: #fff; outline: none; }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
     .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-    .filter-btn {
-      font-family: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 999px;
-      border: 1px solid var(--border); background: rgba(30, 41, 59, 0.7); color: var(--muted); cursor: pointer;
-    }
-    .filter-btn:hover { color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+    .filter-btn { font-family: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: rgba(30,41,59,0.7); color: var(--muted); cursor: pointer; }
     .filter-btn.active { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; border-color: #fde047; }
-
-    .roster-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
-    .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; max-height: 430px; overflow-y: auto; padding-right: 4px; }
-    .roster-grid::-webkit-scrollbar { width: 6px; }
-    .roster-grid::-webkit-scrollbar-track { background: rgba(15,23,42,0.5); border-radius: 4px; }
-    .roster-grid::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 4px; }
-
-    .char-card {
-      background: rgba(30, 41, 59, 0.78); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 12px;
-      padding: 10px; display: flex; align-items: center; gap: 10px; cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
-    }
-    .char-card:hover { transform: translateY(-2px); border-color: var(--gold); background: rgba(51, 65, 85, 0.85); }
-    .char-card.selected-p1 { border-color: var(--p1); box-shadow: inset 0 0 0 1px var(--p1); }
-    .char-card.selected-p2 { border-color: var(--p2); box-shadow: inset 0 0 0 1px var(--p2); }
-
-    .mini-avatar { width: 44px; height: 44px; border-radius: 8px; flex-shrink: 0; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.16); }
+    .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; max-height: 410px; overflow-y: auto; }
+    .char-card { background: rgba(30,41,59,0.78); border: 1px solid rgba(148,163,184,0.18); border-radius: 12px; padding: 10px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .char-card:hover { border-color: var(--gold); }
+    .char-card.selected-p1 { border-color: var(--p1); }
+    .char-card.selected-p2 { border-color: var(--p2); }
+    .mini-avatar { width: 44px; height: 44px; border-radius: 8px; flex-shrink: 0; overflow: hidden; border: 1px solid rgba(255,255,255,0.16); }
     .mini-avatar svg, .mini-avatar img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: top center; }
     .char-card-text { min-width: 0; flex: 1; }
     .char-card-name { font-size: 13px; font-weight: 700; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .char-card-series { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .load-more-wrap { text-align: center; margin-top: 14px; }
-    .btn-secondary {
-      font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 18px; border-radius: 8px;
-      border: 1px solid var(--border); background: rgba(30, 41, 59, 0.85); color: #f8fafc; cursor: pointer;
-    }
-    .btn-secondary:hover { background: rgba(51, 65, 85, 0.95); border-color: var(--gold); }
-
-    /* ===== 2-SECOND BATTLE CLASH OVERLAY ===== */
-    .clash-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(5, 8, 20, 0.92); display: none; align-items: center; justify-content: center; overflow: hidden; }
+    /* 2-SECOND CLASH OVERLAY */
+    .clash-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(5,8,20,0.92); display: none; align-items: center; justify-content: center; overflow: hidden; }
     .clash-overlay.active { display: flex; animation: screenShake 0.45s ease-in-out 0.55s 2; }
-    .speed-lines { position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, rgba(253, 224, 71, 0.08) 0deg 2deg, transparent 2deg 9deg); animation: spinLines 2s linear infinite; }
-    .clash-fighter { position: absolute; width: 240px; height: 360px; border-radius: 20px; overflow: hidden; border: 3px solid #fff; box-shadow: 0 0 40px rgba(255, 255, 255, 0.4); }
-    .clash-fighter.left { left: 12%; border-color: var(--p1); box-shadow: 0 0 45px var(--p1); animation: slamLeft 2s cubic-bezier(0.2, 0.9, 0.25, 1) forwards; }
-    .clash-fighter.right { right: 12%; border-color: var(--p2); box-shadow: 0 0 45px var(--p2); animation: slamRight 2s cubic-bezier(0.2, 0.9, 0.25, 1) forwards; }
-    .clash-fighter svg, .clash-fighter img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: top center; }
-    .clash-impact { position: relative; z-index: 5; text-align: center; animation: impactPop 2s ease-out forwards; }
-    .clash-ring { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 6px solid #fde047; box-shadow: 0 0 40px #f59e0b, inset 0 0 30px #f59e0b; animation: shockwave 1.1s ease-out 0.45s forwards; opacity: 0; }
-    .clash-text { font-size: 54px; font-weight: 900; font-style: italic; letter-spacing: 2px; color: #fff; text-shadow: 0 0 24px #f59e0b, 0 0 48px #dc2626; }
-    .clash-sub { font-size: 16px; color: #fde68a; font-weight: 700; letter-spacing: 1px; }
-
+    .speed-lines { position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, rgba(253,224,71,0.08) 0deg 2deg, transparent 2deg 9deg); animation: spinLines 2s linear infinite; }
+    .clash-fighter { position: absolute; width: 240px; height: 360px; border-radius: 20px; overflow: hidden; border: 3px solid #fff; }
+    .clash-fighter.left { left: 12%; border-color: var(--p1); animation: slamLeft 2s cubic-bezier(0.2,0.9,0.25,1) forwards; }
+    .clash-fighter.right { right: 12%; border-color: var(--p2); animation: slamRight 2s cubic-bezier(0.2,0.9,0.25,1) forwards; }
+    .clash-fighter svg, .clash-fighter img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .clash-impact { position: relative; z-index: 5; text-align: center; }
+    .clash-ring { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 6px solid #fde047; animation: shockwave 1.1s ease-out 0.45s forwards; opacity: 0; }
+    .clash-text { font-size: 54px; font-weight: 900; font-style: italic; color: #fff; text-shadow: 0 0 24px #f59e0b, 0 0 48px #dc2626; }
+    .clash-sub { font-size: 16px; color: #fde68a; font-weight: 700; }
     @keyframes spinLines { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes slamLeft { 0% { transform: translateX(-140%) skewX(-12deg) scale(0.8); opacity: 0; } 28% { transform: translateX(18%) skewX(-8deg) scale(1.08); opacity: 1; } 45% { transform: translateX(8%) skewX(-4deg) scale(1.02); opacity: 1; } 85% { transform: translateX(14%) skewX(-6deg) scale(1.05); opacity: 1; } 100% { transform: translateX(25%) scale(1.15); opacity: 0; } }
-    @keyframes slamRight { 0% { transform: translateX(140%) skewX(12deg) scale(0.8); opacity: 0; } 28% { transform: translateX(-18%) skewX(8deg) scale(1.08); opacity: 1; } 45% { transform: translateX(-8%) skewX(4deg) scale(1.02); opacity: 1; } 85% { transform: translateX(-14%) skewX(6deg) scale(1.05); opacity: 1; } 100% { transform: translateX(-25%) scale(1.15); opacity: 0; } }
+    @keyframes slamLeft { 0% { transform: translateX(-140%) skewX(-12deg); opacity: 0; } 28% { transform: translateX(18%) skewX(-8deg); opacity: 1; } 85% { transform: translateX(14%); opacity: 1; } 100% { transform: translateX(25%); opacity: 0; } }
+    @keyframes slamRight { 0% { transform: translateX(140%) skewX(12deg); opacity: 0; } 28% { transform: translateX(-18%) skewX(8deg); opacity: 1; } 85% { transform: translateX(-14%); opacity: 1; } 100% { transform: translateX(-25%); opacity: 0; } }
     @keyframes shockwave { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(18); opacity: 0; } }
-    @keyframes impactPop { 0%, 25% { transform: scale(0.3); opacity: 0; } 38% { transform: scale(1.2); opacity: 1; } 80% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
-    @keyframes screenShake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-8px, 6px); } 40% { transform: translate(8px, -6px); } 60% { transform: translate(-6px, -4px); } 80% { transform: translate(6px, 5px); } }
+    @keyframes screenShake { 0%, 100% { transform: translate(0,0); } 25% { transform: translate(-8px,6px); } 50% { transform: translate(8px,-6px); } }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* ===== RESULTS VIEW ===== */
+    /* RESULTS VIEW */
     .results-view { display: none; }
-    .results-view.active { display: block; animation: fadeInUp 0.4s ease-out; }
-    @keyframes fadeInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-
-    .winner-banner {
-      text-align: center;
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(220, 38, 38, 0.22));
-      border: 2px solid #fde047;
-      border-radius: 16px;
-      padding: 20px 24px;
-      margin-bottom: 22px;
-      box-shadow: 0 0 32px rgba(245, 158, 11, 0.35);
-      backdrop-filter: blur(12px);
-      transition: border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
-    }
-
-    .winner-kicker { font-size: 13px; font-weight: 800; letter-spacing: 2px; color: #fde047; text-transform: uppercase; margin-bottom: 4px; }
-    .winner-title { font-size: clamp(24px, 4vw, 36px); font-weight: 900; color: #fff; text-shadow: 0 2px 14px rgba(245, 158, 11, 0.7); }
+    .results-view.active { display: block; animation: fadeInUp 0.35s ease-out; }
+    .winner-banner { text-align: center; background: linear-gradient(135deg, rgba(245,158,11,0.22), rgba(220,38,38,0.22)); border: 2px solid #fde047; border-radius: 16px; padding: 20px 24px; margin-bottom: 20px; backdrop-filter: blur(12px); }
+    .winner-title { font-size: clamp(22px, 3.6vw, 34px); font-weight: 900; color: #fff; }
     .winner-reason { font-size: 14px; color: #e2e8f0; margin-top: 6px; }
-
-    /* World-Rule Theme Overrides on Results View */
-    .results-view.theme-cote .winner-banner { background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(15, 23, 42, 0.85)); border-color: #38bdf8; box-shadow: 0 0 28px rgba(56, 189, 248, 0.35); }
-    .results-view.theme-ngnl .winner-banner { background: linear-gradient(135deg, rgba(236, 72, 153, 0.28), rgba(6, 182, 212, 0.24)); border-color: #f472b6; box-shadow: 0 0 32px rgba(236, 72, 153, 0.45); }
-    .results-view.theme-deathnote .winner-banner { background: linear-gradient(135deg, rgba(127, 29, 29, 0.45), rgba(9, 9, 11, 0.9)); border-color: #ef4444; box-shadow: 0 0 30px rgba(220, 38, 38, 0.4); }
-    .results-view.theme-yugioh .winner-banner { background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(245, 158, 11, 0.25)); border-color: #fbbf24; box-shadow: 0 0 32px rgba(168, 85, 247, 0.45); }
-    .results-view.theme-orv .winner-banner { background: linear-gradient(135deg, rgba(59, 130, 246, 0.28), rgba(30, 27, 75, 0.88)); border-color: #60a5fa; box-shadow: 0 0 32px rgba(96, 165, 250, 0.45); }
-    .results-view.theme-sao .winner-banner { background: linear-gradient(135deg, rgba(6, 182, 212, 0.26), rgba(15, 23, 42, 0.88)); border-color: #22d3ee; box-shadow: 0 0 30px rgba(34, 211, 238, 0.4); }
-    .results-view.theme-mindgame .winner-banner { background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(15, 23, 42, 0.9)); border-color: #34d399; box-shadow: 0 0 28px rgba(16, 185, 129, 0.38); }
-
-    .world-rule-bar {
-      display: none; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 14px; padding: 14px 18px; margin-bottom: 20px; backdrop-filter: blur(12px);
-    }
-    .world-rule-bar.active { display: block; animation: fadeInUp 0.25s ease-out; }
-    .world-rule-title { font-size: 13px; font-weight: 800; color: #7dd3fc; margin-bottom: 10px; }
-    .world-rule-btns { display: flex; flex-wrap: wrap; gap: 8px; }
-    .world-rule-btn {
-      font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 999px;
-      border: 1px solid var(--border); background: rgba(30, 41, 59, 0.85); color: #cbd5e1; cursor: pointer; transition: all 0.15s ease;
-    }
-    .world-rule-btn:hover { border-color: #38bdf8; color: #fff; }
-    .world-rule-btn.active { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #7dd3fc; color: #fff; box-shadow: 0 0 16px rgba(56, 189, 248, 0.45); }
-    .world-rule-desc { margin-top: 10px; font-size: 12.5px; color: #cbd5e1; background: rgba(9, 14, 28, 0.65); border-left: 3px solid #38bdf8; padding: 8px 12px; border-radius: 8px; }
-
-    .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 22px; }
-    .result-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; backdrop-filter: blur(12px); position: relative; overflow: visible; }
-    .result-card.is-winner { border-color: #fde047; box-shadow: 0 0 24px rgba(245, 158, 11, 0.28); }
-    .result-head { display: flex; align-items: stretch; gap: 16px; margin-bottom: 14px; }
-    .result-portrait { width: 150px; height: 225px; border-radius: 14px; overflow: hidden; flex-shrink: 0; border: 2px solid rgba(255, 255, 255, 0.28); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); background: rgba(15, 23, 42, 0.9); }
-    .result-portrait svg, .result-portrait img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: top center; }
-    .result-head-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
-    .result-name { font-size: 20px; font-weight: 800; color: #fff; }
-    .result-series { font-size: 13px; color: var(--muted); }
-
-    .ons-score-box { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
-    .ons-score-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-    .ons-score-num { font-size: 24px; font-weight: 900; letter-spacing: 0.3px; }
-    .tier-badge { font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; color: #0f172a; }
-    .power-code { margin-top: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #cbd5e1; background: rgba(255, 255, 255, 0.05); padding: 6px 10px; border-radius: 6px; word-break: break-word; }
-
-    .power-desc-box { background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.2); border-left: 3px solid var(--gold); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px; color: #e2e8f0; line-height: 1.55; }
-    .power-desc-title { font-size: 11px; font-weight: 800; letter-spacing: 0.6px; color: #fde68a; margin-bottom: 4px; text-transform: uppercase; }
-
-    .abilities-box { background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; }
-    .abilities-title { font-size: 11px; font-weight: 800; letter-spacing: 0.6px; color: #38bdf8; margin-bottom: 8px; text-transform: uppercase; }
-    .abilities-list { display: flex; flex-wrap: wrap; gap: 6px; }
-    .ability-chip {
-      position: relative; font-size: 12px; font-weight: 600; color: #f1f5f9; background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.35); padding: 4px 10px; border-radius: 999px; line-height: 1.3;
-      cursor: pointer; user-select: none; transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    .ability-chip:hover, .ability-chip:focus-visible, .ability-chip.open { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; outline: none; }
-    .ability-tooltip {
-      position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%) translateY(4px);
-      width: max-content; max-width: min(260px, 78vw); background: rgba(9, 14, 28, 0.96); border: 1px solid #38bdf8;
-      color: #e2e8f0; font-size: 12px; font-weight: 500; line-height: 1.45; padding: 8px 11px; border-radius: 10px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65); opacity: 0; visibility: hidden; pointer-events: none;
-      transition: opacity 0.16s ease, transform 0.16s ease; z-index: 40; text-align: left; white-space: normal;
-    }
-    .ability-chip:hover .ability-tooltip, .ability-chip:focus-visible .ability-tooltip, .ability-chip.open .ability-tooltip {
-      opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0);
-    }
-
-    /* ===== RADAR + SEPARATE CON SEAL LAYOUT (ONS 2.1) ===== */
-    .radar-con-layout {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin: 10px 0 14px;
-    }
-
-    .radar-wrap { flex: 1; min-width: 240px; max-width: 300px; display: flex; justify-content: center; }
+    .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+    .result-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; backdrop-filter: blur(12px); }
+    .result-card.is-winner { border-color: #fde047; }
+    .result-head { display: flex; gap: 16px; margin-bottom: 14px; }
+    .result-portrait { width: 135px; height: 200px; border-radius: 12px; overflow: hidden; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.25); }
+    .result-portrait svg, .result-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .radar-con-layout { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .radar-wrap { flex: 1; min-width: 230px; max-width: 290px; }
     .radar-wrap svg { width: 100%; height: auto; overflow: visible; }
-
-    .con-seal-panel {
-      width: 148px;
-      flex-shrink: 0;
-      background: rgba(9, 14, 28, 0.84);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 16px;
-      padding: 14px 10px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      user-select: none;
-      position: relative;
-      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .con-seal-panel:hover {
-      transform: translateY(-2px);
-      border-color: var(--con-color, #94a3b8);
-      box-shadow: 0 0 22px var(--con-glow, rgba(148, 163, 184, 0.35));
-    }
-
-    .con-seal-title {
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    .con-orb {
-      position: relative;
-      width: 92px;
-      height: 92px;
-      display: grid;
-      place-items: center;
-    }
-
-    .con-ring-outer {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      border: 2.5px dashed var(--con-color, #94a3b8);
-      opacity: 0.78;
-      animation: conSpin var(--con-spin, 14s) linear infinite;
-    }
-
-    .con-ring-inner {
-      position: absolute;
-      inset: 8px;
-      border-radius: 50%;
-      border: 1.5px solid var(--con-color, #94a3b8);
-      background: radial-gradient(circle, var(--con-glow, rgba(148,163,184,0.2)) 0%, rgba(9,14,28,0.92) 72%);
-      box-shadow: inset 0 0 18px var(--con-glow, rgba(148,163,184,0.25));
-    }
-
-    .con-grade-letter {
-      position: relative;
-      z-index: 2;
-      font-size: 32px;
-      font-weight: 900;
-      letter-spacing: -1px;
-      color: var(--con-color, #94a3b8);
-      text-shadow: 0 0 16px var(--con-glow, rgba(148,163,184,0.6));
-      line-height: 1;
-    }
-
-    .con-seal-panel.is-prismatic .con-grade-letter {
-      background: linear-gradient(90deg, #f472b6, #fde047, #38bdf8, #a855f7, #f472b6);
-      background-size: 200% auto;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: rainbowShift 2.6s linear infinite;
-    }
-
-    .con-pulse-ring {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      border: 3px solid var(--con-color, #38bdf8);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .con-seal-panel.pulsing .con-pulse-ring {
-      animation: conShockwave 0.65s ease-out forwards;
-    }
-
-    .con-seal-sub {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--con-color, #cbd5e1);
-    }
-
-    .con-seal-hint {
-      font-size: 10px;
-      color: var(--muted);
-    }
-
+    .con-seal-panel { width: 142px; flex-shrink: 0; background: rgba(9,14,28,0.84); border: 1px solid rgba(148,163,184,0.25); border-radius: 16px; padding: 14px 10px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+    .con-orb { position: relative; width: 86px; height: 86px; display: grid; place-items: center; }
+    .con-ring-outer { position: absolute; inset: 0; border-radius: 50%; border: 2.5px dashed var(--con-color); animation: conSpin var(--con-spin, 14s) linear infinite; }
+    .con-ring-inner { position: absolute; inset: 8px; border-radius: 50%; border: 1.5px solid var(--con-color); background: rgba(9,14,28,0.92); }
+    .con-grade-letter { position: relative; z-index: 2; font-size: 30px; font-weight: 900; color: var(--con-color); }
     @keyframes conSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes rainbowShift { from { background-position: 0% center; } to { background-position: 200% center; } }
-    @keyframes conShockwave { 0% { transform: scale(0.85); opacity: 0.95; } 100% { transform: scale(1.75); opacity: 0; } }
 
-    .radar-axis-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; margin: -4px 0 14px; }
+    .abilities-box { background: rgba(15,23,42,0.72); border: 1px solid rgba(148,163,184,0.2); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+    .abilities-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .ability-chip { position: relative; font-size: 12px; font-weight: 600; color: #f1f5f9; background: rgba(30,41,59,0.9); border: 1px solid rgba(56,189,248,0.35); padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+    .ability-tooltip { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: max-content; max-width: 260px; background: #090e1c; border: 1px solid #38bdf8; color: #e2e8f0; font-size: 12px; padding: 8px 10px; border-radius: 10px; opacity: 0; visibility: hidden; pointer-events: none; z-index: 40; }
+    .ability-chip:hover .ability-tooltip, .ability-chip.open .ability-tooltip { opacity: 1; visibility: visible; }
 
-    .stats-table { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
-    .stat-item { background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 8px; padding: 7px 10px; }
-    .stat-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
-    .stat-bar-bg { height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 999px; overflow: hidden; }
-    .stat-bar-fill { height: 100%; border-radius: 999px; transition: width 0.6s ease-out; }
+    /* ===== 5v5 DRAFT MODE (PRIORITY 1-4: AUGMENTS, REROLL, CAPTAIN, SPECIAL ARENA, SUDDEN DEATH) ===== */
+    .draft-view { display: none; }
+    .draft-view.active { display: block; animation: fadeInUp 0.35s ease-out; }
+    .draft-top-banner { background: var(--surface); border: 1px solid rgba(253,224,71,0.4); border-radius: 16px; padding: 18px 22px; margin-bottom: 18px; backdrop-filter: blur(12px); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .draft-title { font-size: 20px; font-weight: 900; color: #fde047; }
+    .draft-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .active-aug-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(245,158,11,0.16); border: 1px solid rgba(253,224,71,0.5); font-size: 12px; font-weight: 800; color: #fde68a; margin-top: 8px; }
 
-    .calc-box { margin-top: 14px; background: rgba(9, 14, 28, 0.78); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 12px; padding: 12px 14px; font-size: 12.5px; color: #cbd5e1; }
-    .calc-title { font-size: 12px; font-weight: 800; color: #fde68a; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .calc-step { padding: 6px 0; border-top: 1px dashed rgba(148, 163, 184, 0.16); display: flex; flex-direction: column; gap: 2px; }
-    .calc-step:first-of-type { border-top: none; padding-top: 0; }
-    .calc-step-label { font-size: 11.5px; font-weight: 700; color: #f8fafc; }
-    .calc-formula { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: #93c5fd; background: rgba(30, 41, 59, 0.7); padding: 4px 8px; border-radius: 6px; margin-top: 3px; word-break: break-word; }
+    .draft-stage-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 20px; backdrop-filter: blur(12px); }
+    .draft-teams-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+    .draft-team-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; backdrop-filter: blur(12px); }
+    .draft-team-box.player { border-top: 4px solid var(--p1); }
+    .draft-team-box.bot { border-top: 4px solid var(--p2); }
+    .draft-team-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 14px; font-weight: 800; }
 
-    .calc-info-tag {
-      position: relative; display: inline-flex; align-items: center; gap: 4px; margin-left: 6px;
-      padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
-      color: #7dd3fc; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4);
-      cursor: pointer; user-select: none; vertical-align: middle;
-    }
-    .calc-info-tag:hover, .calc-info-tag:focus-visible, .calc-info-tag.open { background: rgba(56, 189, 248, 0.28); border-color: #38bdf8; color: #fff; outline: none; }
-    .calc-tooltip {
-      position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%) translateY(4px);
-      width: max-content; max-width: min(290px, 78vw); background: rgba(9, 14, 28, 0.98); border: 1px solid #38bdf8;
-      color: #e2e8f0; font-size: 12px; font-weight: 500; line-height: 1.5; padding: 9px 12px; border-radius: 10px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72); opacity: 0; visibility: hidden; pointer-events: none;
-      transition: opacity 0.16s ease, transform 0.16s ease; z-index: 60; text-align: left; white-space: normal;
-    }
-    .calc-info-tag:hover .calc-tooltip, .calc-info-tag:focus-visible .calc-tooltip, .calc-info-tag.open .calc-tooltip {
-      opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0);
-    }
+    .draft-slot-list { display: flex; flex-direction: column; gap: 8px; }
+    .draft-slot-row { display: flex; align-items: center; gap: 10px; background: rgba(15,23,42,0.78); border: 1px solid rgba(148,163,184,0.2); border-radius: 10px; padding: 8px 10px; min-height: 64px; }
+    .draft-slot-row.draggable-slot { cursor: grab; touch-action: none; user-select: none; }
+    .draft-slot-row.dragging { opacity: 0.45; border-color: #38bdf8; }
+    .draft-slot-row.drag-over { border-color: #fde047; background: rgba(245,158,11,0.22); }
+    .drag-handle { font-size: 16px; color: #94a3b8; cursor: grab; }
+    .draft-slot-num { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.1); display: grid; place-items: center; font-size: 12px; font-weight: 900; flex-shrink: 0; }
+    .draft-order-btns { display: flex; gap: 4px; margin-left: auto; align-items: center; flex-wrap: wrap; }
+    .draft-order-btn { font-family: inherit; font-size: 12px; font-weight: 800; width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border); background: rgba(30,41,59,0.9); color: #f8fafc; cursor: pointer; }
+    .draft-order-btn:disabled { opacity: 0.3; cursor: default; }
+    .btn-cap { font-family: inherit; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: rgba(30,41,59,0.9); color: #94a3b8; cursor: pointer; white-space: nowrap; }
+    .btn-cap.active { background: rgba(245,158,11,0.28); border-color: #fde047; color: #fde047; }
+    .btn-con-up { font-family: inherit; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 6px; border: 1px solid #a855f7; background: rgba(168,85,247,0.22); color: #e9d5ff; cursor: pointer; white-space: nowrap; }
+    .special-slot-badge { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(56,189,248,0.2); border: 1px solid #38bdf8; color: #7dd3fc; margin-top: 2px; }
 
-    .matchup-summary { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-bottom: 20px; backdrop-filter: blur(12px); }
-    .matchup-summary-title { font-size: 14px; font-weight: 800; color: #fde68a; margin-bottom: 10px; }
-    .matchup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
-    .matchup-item { background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 10px; padding: 10px 12px; }
-    .matchup-item-k { font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
-    .matchup-item-v { font-size: 13px; font-weight: 800; color: #f8fafc; }
+    .draft-scoreboard { display: flex; justify-content: center; align-items: center; gap: 22px; flex-wrap: wrap; background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(251,113,133,0.16)); border: 2px solid #fde047; border-radius: 16px; padding: 16px 24px; margin-bottom: 18px; text-align: center; }
+    .draft-score-num { font-size: 38px; font-weight: 900; line-height: 1; }
+    .draft-battle-list { display: flex; flex-direction: column; gap: 10px; }
+    .draft-match-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; background: rgba(15,23,42,0.85); border: 1px solid rgba(148,163,184,0.22); border-radius: 12px; padding: 12px 14px; cursor: pointer; }
+    .draft-match-row:hover { border-color: #fde047; background: rgba(30,41,59,0.95); }
+    .draft-match-row.win-p { border-left: 5px solid var(--p1); }
+    .draft-match-row.win-b { border-right: 5px solid var(--p2); }
+    .draft-match-fighter { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .draft-match-fighter.bot { flex-direction: row-reverse; text-align: right; }
+    .draft-match-mid { text-align: center; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.08); white-space: nowrap; }
 
-    .scale-legend { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; margin-bottom: 20px; backdrop-filter: blur(10px); }
-    .scale-legend-title { font-size: 13px; font-weight: 700; color: #fde68a; margin-bottom: 10px; }
-    .scale-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .scale-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(148, 163, 184, 0.2); color: #e2e8f0; }
-    .scale-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    /* GOLDEN SPATULA / TFT-STYLE POP-UP MODAL (AUGMENTS + DRAFT SHOP + SUDDEN DEATH) */
+    .draft-pick-modal { position: fixed; inset: 0; z-index: 95; background: rgba(4,7,18,0.88); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 18px; }
+    .draft-pick-modal.active { display: flex; animation: fadeInUp 0.22s ease-out; }
+    .gs-shop-box { width: 100%; max-width: 1060px; background: linear-gradient(180deg, #131c33 0%, #0b1121 100%); border: 2px solid #fde047; border-radius: 18px; padding: 22px 20px; box-shadow: 0 0 48px rgba(245,158,11,0.35); max-height: 92vh; overflow-y: auto; }
+    .gs-shop-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; border-bottom: 1px solid rgba(253,224,71,0.28); padding-bottom: 12px; }
+    .gs-shop-title { font-size: 20px; font-weight: 900; color: #fde047; }
+    .gs-shop-sub { font-size: 12.5px; color: #94a3b8; }
+    .btn-reroll { font-family: inherit; font-size: 13px; font-weight: 800; padding: 7px 16px; border-radius: 999px; border: 1.5px solid #38bdf8; background: rgba(14,165,233,0.18); color: #7dd3fc; cursor: pointer; }
+    .btn-reroll:hover:not(:disabled) { background: #0284c7; color: #fff; }
+    .btn-reroll:disabled { opacity: 0.35; cursor: not-allowed; }
 
-    .results-actions { text-align: center; }
+    .gs-shop-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    .gs-shop-grid.cols-3 { grid-template-columns: repeat(3, 1fr); max-width: 720px; margin: 0 auto; }
+    .gs-champ-card { position: relative; height: 265px; border-radius: 14px; overflow: hidden; border: 2px solid rgba(253,224,71,0.45); background: #0f172a; cursor: pointer; transition: transform 0.18s ease, border-color 0.18s ease; animation: gsPopIn 0.36s cubic-bezier(0.2,0.9,0.25,1) backwards; }
+    .gs-champ-card:hover { transform: translateY(-8px) scale(1.03); border-color: #fde047; box-shadow: 0 14px 32px rgba(245,158,11,0.5); }
+    .gs-champ-card .portrait-layer, .gs-champ-card svg, .gs-champ-card img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .gs-champ-overlay { position: absolute; inset: auto 0 0 0; padding: 34px 10px 12px; background: linear-gradient(180deg, transparent 0%, rgba(7,11,24,0.92) 55%, rgba(7,11,24,0.99) 100%); text-align: left; }
+    .gs-champ-media { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 4px; background: rgba(245,158,11,0.25); color: #fde68a; margin-bottom: 5px; }
+    .gs-champ-name { font-size: 14px; font-weight: 900; color: #fff; }
+    .gs-champ-series { font-size: 11px; color: #94a3b8; }
+
+    .gs-aug-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .gs-aug-card { background: linear-gradient(180deg, #1b2540 0%, #0f172a 100%); border: 2px solid rgba(253,224,71,0.45); border-radius: 16px; padding: 20px 16px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 10px; transition: transform 0.18s ease, border-color 0.18s ease; animation: gsPopIn 0.35s cubic-bezier(0.2,0.9,0.25,1) backwards; }
+    .gs-aug-card:hover { transform: translateY(-6px); border-color: #fde047; box-shadow: 0 12px 28px rgba(245,158,11,0.45); }
+    .gs-aug-svg { width: 82px; height: 82px; display: grid; place-items: center; border-radius: 50%; background: rgba(15,23,42,0.95); border: 2px solid rgba(253,224,71,0.6); padding: 12px; }
+    .gs-aug-svg svg { width: 100%; height: 100%; display: block; }
+    .gs-aug-name { font-size: 16px; font-weight: 900; color: #fde047; }
+    .gs-aug-series { font-size: 11px; font-weight: 700; color: #7dd3fc; text-transform: uppercase; letter-spacing: 0.6px; }
+    .gs-aug-desc { font-size: 12.5px; color: #e2e8f0; line-height: 1.45; }
+    @keyframes gsPopIn { from { opacity: 0; transform: translateY(28px) scale(0.88); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
     @media (max-width: 900px) {
-      .vs-stage { grid-template-columns: 1fr; }
-      .fighter-slot.p1, .fighter-slot.p2 { clip-path: none; }
-      .results-grid { grid-template-columns: 1fr; }
+      .vs-stage, .results-grid, .draft-teams-grid, .gs-aug-grid { grid-template-columns: 1fr; }
+      .gs-shop-grid, .gs-shop-grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+      .gs-champ-card { height: 210px; }
       .clash-fighter { width: 145px; height: 220px; }
-      .clash-text { font-size: 36px; }
-    }
-
-    @media (max-width: 520px) {
-      .result-head { flex-direction: column; align-items: center; text-align: center; }
-      .result-portrait { width: 165px; height: 245px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Dragon Ball World Martial Arts Tournament (Tenkaichi Budokai) Detailed Background -->
   <div class="arena-bg" aria-hidden="true">
     <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
       <defs>
-        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#070d1f"/>
-          <stop offset="35%" stop-color="#14234a"/>
-          <stop offset="65%" stop-color="#6b3222"/>
-          <stop offset="84%" stop-color="#d9772c"/>
-          <stop offset="100%" stop-color="#f6c978"/>
-        </linearGradient>
-        <linearGradient id="ringFloor" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#e4d4b5"/>
-          <stop offset="55%" stop-color="#bfa982"/>
-          <stop offset="100%" stop-color="#8c7855"/>
-        </linearGradient>
-        <radialGradient id="sunGlow" cx="50%" cy="58%" r="36%">
-          <stop offset="0%" stop-color="#fef08a" stop-opacity="0.62"/>
-          <stop offset="50%" stop-color="#f97316" stop-opacity="0.22"/>
-          <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
-        </radialGradient>
-        <linearGradient id="beamL" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#fef08a" stop-opacity="0.22"/>
-          <stop offset="100%" stop-color="#fef08a" stop-opacity="0"/>
-        </linearGradient>
-        <linearGradient id="beamR" x1="1" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#fef08a" stop-opacity="0.22"/>
-          <stop offset="100%" stop-color="#fef08a" stop-opacity="0"/>
-        </linearGradient>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#070d1f"/><stop offset="40%" stop-color="#14234a"/><stop offset="75%" stop-color="#8b4222"/><stop offset="100%" stop-color="#f6c978"/></linearGradient>
       </defs>
       <rect width="1440" height="900" fill="url(#skyGrad)"/>
-      <rect width="1440" height="900" fill="url(#sunGlow)"/>
-      <polygon points="180,0 320,0 760,650 540,650" fill="url(#beamL)"/>
-      <polygon points="1260,0 1120,0 680,650 900,650" fill="url(#beamR)"/>
-      <g fill="#fde68a" opacity="0.16">
-        <ellipse cx="210" cy="195" rx="175" ry="26"/>
-        <ellipse cx="1190" cy="170" rx="200" ry="30"/>
-        <ellipse cx="720" cy="128" rx="235" ry="24"/>
-      </g>
-      <path d="M0 540 L140 455 L290 515 L470 465 L650 520 L840 450 L1040 510 L1250 455 L1440 500 L1440 620 L0 620 Z" fill="#18162b" opacity="0.65"/>
-      <path d="M0 568 L190 495 L380 548 L560 505 L740 540 L960 488 L1190 545 L1440 498 L1440 620 L0 620 Z" fill="#1e1b2e" opacity="0.82"/>
-      <g fill="#161426" stroke="#f59e0b" stroke-opacity="0.38" stroke-width="1.6">
-        <path d="M510 578 L534 495 L906 495 L930 578 Z"/>
-        <path d="M460 502 Q720 442 980 502 L944 516 Q720 472 496 516 Z"/>
-        <path d="M542 462 Q720 416 898 462 L874 474 Q720 442 566 474 Z"/>
-        <circle cx="720" cy="422" r="8" fill="#f59e0b" opacity="0.8"/>
-      </g>
-      <rect x="684" y="486" width="72" height="32" rx="6" fill="#7f1d1d" stroke="#fde047" stroke-width="1.5" opacity="0.9"/>
+      <rect x="684" y="486" width="72" height="32" rx="6" fill="#7f1d1d" stroke="#fde047" stroke-width="1.5"/>
       <text x="720" y="508" text-anchor="middle" fill="#fde047" font-size="18" font-weight="900" font-family="serif">天下</text>
-      <rect x="0" y="575" width="1440" height="325" fill="#1b3529" opacity="0.72"/>
-      <polygon points="230,592 1210,592 1430,900 10,900" fill="url(#ringFloor)" opacity="0.62" stroke="#fef3c7" stroke-width="3.5" stroke-opacity="0.55"/>
+      <polygon points="230,592 1210,592 1430,900 10,900" fill="#d9c6a3" opacity="0.45" stroke="#fef3c7" stroke-width="3"/>
     </svg>
   </div>
-  <!-- Dynamic Winner / World-Rule Background Layer -->
   <div class="winner-bg-layer" id="winnerBgLayer" aria-hidden="true"></div>
   <div class="arena-vignette" aria-hidden="true"></div>
 
-  <!-- Header -->
   <header class="topbar">
     <div class="brand">
       <div class="brand-emblem">ONS</div>
       <div>
         <h1>ONS 2.1 — สนามประลองยุทธภพ</h1>
-        <div class="brand-sub">ระบบเปรียบเทียบพลังตัวละคร (กราฟ 6 แกนใหม่ + ตราผนึก CON + กฎโลกเฉพาะทาง)</div>
+        <div class="brand-sub">1v1 Battle Arena &amp; 5v5 Draft Mode (Augments • Reroll • Captain • Special Arena • Sudden Death)</div>
       </div>
     </div>
     <div class="topbar-right">
+      <nav class="mode-nav" aria-label="การนำทาง">
+        <button id="btnNavBack" class="nav-hist-btn" onclick="navStep(-1)" disabled title="ย้อนกลับ">◀ ย้อนกลับ</button>
+        <button id="btnNavFwd" class="nav-hist-btn" onclick="navStep(1)" disabled title="ไปข้างหน้า">ไปข้างหน้า ▶</button>
+        <button id="btnMode1v1" class="mode-nav-btn active" onclick="switchAppMode('1v1')">⚔️ ประลองปกติ 1v1</button>
+        <button id="btnModeDraft" class="mode-nav-btn" onclick="switchAppMode('draft')">🃏 ดราฟต์ทีม 5v5 vs บอท</button>
+      </nav>
       <button id="btnSoundToggle" class="btn-sound" onclick="toggleSound()">🔊 เสียงอนิเมะ: เปิด</button>
-      <div class="db-badge" id="dbCountBadge">กำลังโหลดฐานข้อมูล...</div>
+      <div class="db-badge" id="dbCountBadge">กำลังโหลด...</div>
     </div>
   </header>
 
   <main class="container">
-    <!-- SELECTION VIEW -->
+    <!-- 1v1 SELECTION VIEW -->
     <section id="selectionView">
       <div class="vs-stage">
         <div class="fighter-slot p1 active-pick" id="slotP1" onclick="setActiveSlot(1)">
           <span class="slot-label">PLAYER 1 (ฝั่งซ้าย)</span>
-          <div class="portrait-box" id="p1Portrait"><span class="empty-slot-text">P1</span></div>
-          <div class="fighter-info" id="p1Info">
-            <div class="fighter-name">เลือกตัวละครฝั่งซ้าย</div>
-            <div class="fighter-series">คลิกเลือกตัวละครจากฐานข้อมูลด้านล่าง</div>
-          </div>
+          <div class="portrait-box" id="p1Portrait"><span style="color:var(--muted)">P1</span></div>
+          <div class="fighter-info" id="p1Info"><div class="fighter-name">เลือกตัวละครฝั่งซ้าย</div><div class="fighter-series">คลิกเลือกจากฐานข้อมูลด้านล่าง</div></div>
         </div>
-
         <div class="vs-center">
           <div class="vs-emblem">VS</div>
           <button id="btnStartBattle" class="btn-battle hidden" onclick="startBattle()">⚔️ เริ่มประลอง</button>
-          <button id="btnRandomGuess" class="btn-random" onclick="randomGuessMatchup()">🎲 สุ่มคู่ทายผล</button>
+          <button class="btn-random" onclick="switchAppMode('draft')">🃏 ไปโหมดดราฟต์ 5v5</button>
         </div>
-
         <div class="fighter-slot p2" id="slotP2" onclick="setActiveSlot(2)">
           <span class="slot-label">PLAYER 2 (ฝั่งขวา)</span>
-          <div class="portrait-box" id="p2Portrait"><span class="empty-slot-text">P2</span></div>
-          <div class="fighter-info" id="p2Info">
-            <div class="fighter-name">เลือกตัวละครฝั่งขวา</div>
-            <div class="fighter-series">คลิกเลือกตัวละครจากฐานข้อมูลด้านล่าง</div>
-          </div>
+          <div class="portrait-box" id="p2Portrait"><span style="color:var(--muted)">P2</span></div>
+          <div class="fighter-info" id="p2Info"><div class="fighter-name">เลือกตัวละครฝั่งขวา</div><div class="fighter-series">คลิกเลือกจากฐานข้อมูลด้านล่าง</div></div>
         </div>
       </div>
 
-      <!-- Guess Who Wins Panel -->
-      <div class="guess-panel" id="guessPanel">
-        <div class="guess-title">🤔 สุ่มคู่ตัวละครที่ตัวคูณสเกลใกล้เคียงกันแล้ว — คุณทายว่าฝ่ายไหนจะชนะ?</div>
-        <div class="guess-options">
-          <button class="guess-btn p1" id="btnGuessP1" onclick="pickGuess(1)">ทายฝั่งซ้าย (P1)</button>
-          <button class="guess-btn draw" id="btnGuessDraw" onclick="pickGuess(0)">🤝 มีโอกาสเสมอ</button>
-          <button class="guess-btn p2" id="btnGuessP2" onclick="pickGuess(2)">ทายฝั่งขวา (P2)</button>
-        </div>
-      </div>
-
-      <!-- Search & Character Roster -->
       <div class="roster-panel">
         <div class="roster-controls">
-          <div class="search-wrap">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="searchInput" class="search-input" placeholder="ค้นหาชื่อตัวละคร หรือชื่อเรื่อง (เช่น Rimuru, Gokuu, Ayanokouji, Arisu Sakayanagi)...">
-          </div>
+          <div class="search-wrap"><span class="search-icon">🔍</span><input type="text" id="searchInput" class="search-input" placeholder="ค้นหาชื่อตัวละคร หรือชื่อเรื่อง..."></div>
           <div class="filter-pills" id="mediaFilters">
             <button class="filter-btn active" data-media="ALL">ทั้งหมด</button>
             <button class="filter-btn" data-media="Anime">Anime</button>
@@ -736,62 +294,37 @@
             <button class="filter-btn" data-media="Manhwa">Manhwa</button>
           </div>
         </div>
-
-        <div class="roster-meta">
-          <span id="rosterStatus">กำลังแสดงตัวละคร...</span>
-          <span>ONS 2.1: กราฟ 6 แกน (ATK/DUR/SPD/STR/TEC/INT ตัวเลข) + แยกตราผนึก CON + ค่าสถานะอิงวีรกรรมจริง</span>
-        </div>
-
         <div class="roster-grid" id="rosterGrid"></div>
-        <div class="load-more-wrap" id="loadMoreWrap">
-          <button class="btn-secondary" id="btnLoadMore" onclick="loadMore()">แสดงตัวละครเพิ่มเติม</button>
-        </div>
       </div>
     </section>
 
-    <!-- RESULTS VIEW -->
+    <!-- 1v1 / DRAFT MATCH DETAIL RESULTS VIEW -->
     <section id="resultsView" class="results-view">
-      <div class="winner-banner" id="winnerBanner">
-        <div class="winner-kicker" id="winnerKicker">ผลการประลอง ONS 2.1</div>
+      <div class="winner-banner">
+        <div id="winnerKicker" style="font-size:13px;font-weight:800;color:#fde047;letter-spacing:1.5px;">ผลการประลอง ONS 2.1</div>
         <div class="winner-title" id="winnerTitle">-</div>
         <div class="winner-reason" id="winnerReason">-</div>
-        <div id="guessOutcome"></div>
       </div>
-
-      <!-- World-Rule Condition Bar -->
-      <div class="world-rule-bar" id="worldRuleBar"></div>
-
-      <!-- Two Separate Detailed Result Cards -->
       <div class="results-grid">
         <div class="result-card" id="resCardP1"></div>
         <div class="result-card" id="resCardP2"></div>
       </div>
-
-      <!-- Head-to-Head Matchup Breakdown -->
-      <div class="matchup-summary" id="matchupSummary"></div>
-
-      <!-- Scale Multiplier Color Code Legend -->
-      <div class="scale-legend">
-        <div class="scale-legend-title">รหัสสีตัวคูณสเกลพลัง (Scale Multiplier Color Code)</div>
-        <div class="scale-chips">
-          <span class="scale-chip"><span class="scale-dot" style="background:#C0C0C0"></span>x1 Silver (1–500)</span>
-          <span class="scale-chip"><span class="scale-dot" style="background:#10B981"></span>x10 Emerald (501–10,000)</span>
-          <span class="scale-chip"><span class="scale-dot" style="background:#00BFFF"></span>x100 Azure (10,001–35,000)</span>
-          <span class="scale-chip"><span class="scale-dot" style="background:#A855F7"></span>x1,000 Violet (35,001–350,000)</span>
-          <span class="scale-chip"><span class="scale-dot" style="background:#F59E0B"></span>x10,000 Gold (350,001–650,000)</span>
-          <span class="scale-chip"><span class="scale-dot" style="background:#EF4444"></span>x100,000 Crimson (650,001–1,000,000)</span>
-          <span class="scale-chip"><span class="scale-dot" style="background:#FFFFFF"></span>∞ Prismatic (ไม่สามารถประเมินได้)</span>
-        </div>
-      </div>
-
-      <div class="results-actions" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
-        <button class="btn-battle" onclick="backToSelection()">🔄 เลือกคู่ประลองใหม่</button>
-        <button class="btn-battle" style="background:linear-gradient(135deg,#0284c7,#2563eb);border-color:#7dd3fc;" onclick="backToSelection(); randomGuessMatchup();">🎲 สุ่มคู่ทายผลใหม่</button>
+      <div style="text-align:center;">
+        <button class="btn-battle" onclick="backToSelection()">🔄 กลับไปหน้าหลัก</button>
       </div>
     </section>
+
+    <!-- SEPARATE 5v5 DRAFT MODE VIEW -->
+    <section id="draftView" class="draft-view"></section>
   </main>
 
-  <!-- 2-Second Battle Motion Graphic Overlay -->
+  <div class="floating-dock" id="floatingBattleDock">
+    <div class="floating-dock-names" id="floatingDockNames">P1 vs P2</div>
+    <button class="btn-battle" style="padding:8px 18px;font-size:14px;" onclick="startBattle()">⚔️ เริ่มประลอง</button>
+  </div>
+
+  <div class="draft-pick-modal" id="draftPickModal"></div>
+
   <div class="clash-overlay" id="clashOverlay">
     <div class="speed-lines"></div>
     <div class="clash-fighter left" id="clashLeft"></div>
@@ -804,151 +337,132 @@
   </div>
 
   <script>
-    // ===== 10 CLASSIC ANIME SOUND EFFECTS ENGINE (WEB AUDIO API) =====
-    let soundEnabled = true;
-    let audioCtx = null;
-
-    function getAudioCtx() {
-      if (!soundEnabled) return null;
-      try {
-        if (!audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) audioCtx = new AC();
-        }
-        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-        return audioCtx;
-      } catch (e) { return null; }
-    }
-
+    // ===== ANIME SFX ENGINE =====
+    let soundEnabled = true, audioCtx = null;
     function toggleSound() {
       soundEnabled = !soundEnabled;
-      const btn = document.getElementById('btnSoundToggle');
-      if (btn) {
-        btn.textContent = soundEnabled ? '🔊 เสียงอนิเมะ: เปิด' : '🔇 เสียงอนิเมะ: ปิด';
-        btn.classList.toggle('muted', !soundEnabled);
-      }
-      if (soundEnabled) AnimeSFX.play('selectChar');
+      const b = document.getElementById('btnSoundToggle');
+      b.textContent = soundEnabled ? '🔊 เสียงอนิเมะ: เปิด' : '🔇 เสียงอนิเมะ: ปิด';
+      b.classList.toggle('muted', !soundEnabled);
     }
-
     const AnimeSFX = {
       play(type) {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const tone = (freq, endFreq, dur, wave = 'sine', vol = 0.14, delay = 0) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = wave;
-          osc.frequency.setValueAtTime(freq, now + delay);
-          if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + delay + dur);
-          gain.gain.setValueAtTime(vol, now + delay);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + delay);
-          osc.stop(now + delay + dur + 0.02);
-        };
-        const noise = (dur, filterFreq, endFilterFreq, vol = 0.18, delay = 0) => {
-          const bufSize = Math.floor(ctx.sampleRate * dur);
-          const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-          const data = buf.getChannelData(0);
-          for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
-          const src = ctx.createBufferSource();
-          src.buffer = buf;
-          const filter = ctx.createBiquadFilter();
-          filter.type = 'bandpass';
-          filter.frequency.setValueAtTime(filterFreq, now + delay);
-          if (endFilterFreq !== filterFreq) filter.frequency.exponentialRampToValueAtTime(Math.max(60, endFilterFreq), now + delay + dur);
-          const gain = ctx.createGain();
-          gain.gain.setValueAtTime(vol, now + delay);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
-          src.connect(filter);
-          filter.connect(gain);
-          gain.connect(ctx.destination);
-          src.start(now + delay);
-        };
-        switch (type) {
-          case 'selectChar': tone(520, 780, 0.09, 'triangle', 0.14, 0); tone(880, 1040, 0.11, 'sine', 0.11, 0.06); break;
-          case 'randomRoll': [330, 440, 554, 659, 880].forEach((f, idx) => tone(f, f * 1.05, 0.07, 'square', 0.07, idx * 0.055)); break;
-          case 'guessLock': tone(220, 440, 0.12, 'sawtooth', 0.10, 0); tone(440, 660, 0.18, 'triangle', 0.14, 0.09); break;
-          case 'powerUp': tone(110, 480, 0.55, 'sawtooth', 0.09, 0); tone(165, 720, 0.55, 'triangle', 0.08, 0.05); noise(0.5, 400, 1800, 0.08, 0); break;
-          case 'flashStep': noise(0.28, 2400, 320, 0.20, 0); tone(900, 180, 0.22, 'sine', 0.10, 0); break;
-          case 'clashImpact': tone(160, 36, 0.45, 'sine', 0.28, 0); tone(95, 28, 0.35, 'sawtooth', 0.16, 0); noise(0.38, 1200, 180, 0.24, 0); break;
-          case 'victory': tone(523.25, 523.25, 0.13, 'triangle', 0.15, 0); tone(659.25, 659.25, 0.13, 'triangle', 0.15, 0.13); tone(783.99, 783.99, 0.13, 'triangle', 0.15, 0.26); tone(1046.5, 1046.5, 0.38, 'triangle', 0.18, 0.39); break;
-          case 'guessCorrect': [660, 880, 1108, 1320].forEach((f, idx) => tone(f, f, 0.14, 'sine', 0.13, idx * 0.07)); break;
-          case 'guessWrong': tone(340, 260, 0.18, 'sawtooth', 0.10, 0); tone(240, 140, 0.32, 'sawtooth', 0.11, 0.18); break;
-          case 'scouterBeep': tone(1480, 1480, 0.045, 'square', 0.07, 0); tone(1960, 1960, 0.055, 'square', 0.07, 0.06); break;
-        }
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const tone = (f1, f2, dur, w='sine', v=0.14, d=0) => {
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = w; o.frequency.setValueAtTime(f1, now+d);
+            if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now+d+dur);
+            g.gain.setValueAtTime(v, now+d); g.gain.exponentialRampToValueAtTime(0.001, now+d+dur);
+            o.connect(g); g.connect(audioCtx.destination); o.start(now+d); o.stop(now+d+dur+0.02);
+          };
+          if (type === 'selectChar') { tone(520, 780, 0.09, 'triangle'); tone(880, 1040, 0.11, 'sine', 0.11, 0.06); }
+          else if (type === 'randomRoll') [330,440,554,659,880].forEach((f,i)=>tone(f,f*1.05,0.07,'square',0.07,i*0.05));
+          else if (type === 'powerUp') { tone(110, 480, 0.45, 'sawtooth', 0.09); tone(165, 720, 0.45, 'triangle', 0.08, 0.05); }
+          else if (type === 'flashStep') tone(900, 180, 0.22, 'sine', 0.12);
+          else if (type === 'clashImpact') { tone(160, 36, 0.45, 'sine', 0.28); tone(95, 28, 0.35, 'sawtooth', 0.16); }
+          else if (type === 'victory') [523,659,784,1046].forEach((f,i)=>tone(f,f,i===3?0.36:0.13,'triangle',0.15,i*0.13));
+          else if (type === 'scouterBeep') { tone(1480,1480,0.04,'square',0.06); tone(1960,1960,0.05,'square',0.06,0.05); }
+        } catch(e){}
       }
     };
 
-    // ===== ONS 2.1 GRADE, CON VISUAL STYLE & SCALE MULTIPLIER SYSTEM =====
+    // ===== ONS 2.1 SCALE & GRADE SYSTEM =====
     const GRADE_LIST = ['F','E','D','C','B','B+','A','A+','S','S+','SS','SS+'];
-    const GRADE_VAL = {};
-    GRADE_LIST.forEach((g, i) => { GRADE_VAL[g] = Math.round(((i + 1) / 12) * 100); });
-
-    function getConGradeStyle(grade) {
-      const map = {
-        'F':   { color: '#64748b', glow: 'rgba(100,116,139,0.28)', spin: '24s', label: 'ไร้พลังพิเศษ (Normal)' },
-        'E':   { color: '#94a3b8', glow: 'rgba(148,163,184,0.32)', spin: '20s', label: 'พลังพิเศษระดับเริ่มต้น' },
-        'D':   { color: '#34d399', glow: 'rgba(52,211,153,0.35)',  spin: '16s', label: 'พลังพิเศษระดับพื้นฐาน' },
-        'C':   { color: '#10b981', glow: 'rgba(16,185,129,0.40)',  spin: '14s', label: 'พลังพิเศษเชิงยุทธวิธี' },
-        'B':   { color: '#2dd4bf', glow: 'rgba(45,212,191,0.42)',  spin: '12s', label: 'พลังพิเศษระดับกลาง' },
-        'B+':  { color: '#38bdf8', glow: 'rgba(56,189,248,0.45)',  spin: '10s', label: 'พลังพิเศษระดับสูง' },
-        'A':   { color: '#00bfff', glow: 'rgba(0,191,255,0.50)',   spin: '8.5s', label: 'แทรกแซงกฎเกณฑ์ระดับ A' },
-        'A+':  { color: '#60a5fa', glow: 'rgba(96,165,250,0.55)',  spin: '7.5s', label: 'แทรกแซงกฎเกณฑ์ระดับ A+' },
-        'S':   { color: '#a855f7', glow: 'rgba(168,85,247,0.60)',  spin: '6s',   label: 'Hax ระดับ S (พลิกเกม)' },
-        'S+':  { color: '#f59e0b', glow: 'rgba(245,158,11,0.65)',  spin: '5s',   label: 'Hax ระดับ S+ (เหนือสามัญ)' },
-        'SS':  { color: '#ef4444', glow: 'rgba(239,68,68,0.72)',   spin: '4s',   label: 'คอนเซ็ปต์ระดับ SS (สัมบูรณ์)' },
-        'SS+': { color: '#ffffff', glow: 'rgba(244,114,182,0.85)', spin: '3s',   label: 'ระดับผู้สร้าง (Prismatic)', prismatic: true }
-      };
-      return map[grade] || map['F'];
-    }
+    const GRADE_VAL = {}; GRADE_LIST.forEach((g,i)=> GRADE_VAL[g] = Math.round(((i+1)/12)*100));
+    const MULT_RANK = { 'x1': 0, 'x10': 1, 'x100': 2, 'x1,000': 3, 'x10,000': 4, 'x100,000': 5, '∞': 6 };
+    const MULT_ICON = { 'x1': '', 'x10': '◆ ', 'x100': '✦ ', 'x1,000': '★ ', 'x10,000': '👑 ', 'x100,000': '🔥 ', '∞': '✨ ' };
 
     function getScaleTier(ons) {
-      if (ons < 0) return { mult: '∞', name: 'Prismatic', color: '#FFFFFF', text: '#0f172a', label: '∞ Prismatic (ไม่สามารถประเมินได้)' };
-      if (ons <= 500) return { mult: 'x1', name: 'Silver', color: '#C0C0C0', text: '#0f172a', label: 'x1 Silver (1–500)' };
-      if (ons <= 10000) return { mult: 'x10', name: 'Emerald', color: '#10B981', text: '#0f172a', label: 'x10 Emerald (501–10k)' };
-      if (ons <= 35000) return { mult: 'x100', name: 'Azure', color: '#00BFFF', text: '#0f172a', label: 'x100 Azure (10k–35k)' };
-      if (ons <= 350000) return { mult: 'x1,000', name: 'Violet', color: '#A855F7', text: '#ffffff', label: 'x1,000 Violet (35k–350k)' };
-      if (ons <= 650000) return { mult: 'x10,000', name: 'Gold', color: '#F59E0B', text: '#0f172a', label: 'x10,000 Gold (350k–650k)' };
-      return { mult: 'x100,000', name: 'Crimson', color: '#EF4444', text: '#ffffff', label: 'x100,000 Crimson (650k–1M)' };
+      if (ons < 0) return { mult: '∞', name: 'Prismatic', color: '#FFFFFF', text: '#0f172a' };
+      if (ons <= 500) return { mult: 'x1', name: 'Silver', color: '#C0C0C0', text: '#0f172a' };
+      if (ons <= 10000) return { mult: 'x10', name: 'Emerald', color: '#10B981', text: '#0f172a' };
+      if (ons <= 35000) return { mult: 'x100', name: 'Azure', color: '#00BFFF', text: '#0f172a' };
+      if (ons <= 350000) return { mult: 'x1,000', name: 'Violet', color: '#A855F7', text: '#ffffff' };
+      if (ons <= 650000) return { mult: 'x10,000', name: 'Gold', color: '#F59E0B', text: '#0f172a' };
+      return { mult: 'x100,000', name: 'Crimson', color: '#EF4444', text: '#ffffff' };
+    }
+    function getConGradeStyle(g) {
+      const m = { 'F':'#64748b','E':'#94a3b8','D':'#34d399','C':'#10b981','B':'#2dd4bf','B+':'#38bdf8','A':'#00bfff','A+':'#60a5fa','S':'#a855f7','S+':'#f59e0b','SS':'#ef4444','SS+':'#ffffff' };
+      return { color: m[g] || '#64748b', spin: g.includes('S') ? '5s' : '16s' };
+    }
+    function upgradeConGrade(g) {
+      const idx = GRADE_LIST.indexOf(g);
+      return idx >= 0 && idx < GRADE_LIST.length - 1 ? GRADE_LIST[idx + 1] : g;
     }
 
-    function hasHaxOverride(ons, conGrade) {
-      return ons >= 0 && ons <= 350000 && GRADE_LIST.indexOf(conGrade) >= GRADE_LIST.indexOf('S');
-    }
+    // ===== 5 ANIME EMBLEM AUGMENTS (OPTION A: CUSTOM INLINE SVG EMBLEMS) =====
+    const DRAFT_AUGMENTS = [
+      {
+        id: 'wings',
+        name: 'Wings of Freedom',
+        series: 'Attack on Titan',
+        desc: 'ตราปีกแห่งอิสรภาพ (หน่วยสำรวจ): แอบเปิดดูตำแหน่งตัวละครของบอทได้ 2 ช่อง ในช่วงจัดเรียงลำดับ',
+        svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><path d="M32 6 L52 14 L48 42 L32 58 L16 42 L12 14 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5"/><path d="M30 14 C18 16 14 28 20 42 C24 36 27 32 30 30 Z" fill="#f8fafc"/><path d="M34 14 C46 16 50 28 44 42 C40 36 37 32 34 30 Z" fill="#38bdf8"/></svg>`
+      },
+      {
+        id: 'merry',
+        name: "Going Merry's Voyage",
+        series: 'One Piece',
+        desc: 'สัญลักษณ์เรือแมรี่ / กลุ่มหมวกฟาง: เพิ่มโควตาปุ่ม Reroll ในหน้าต่างดราฟต์เป็น 4 ครั้ง ในเกมนี้',
+        svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><ellipse cx="32" cy="36" rx="26" ry="9" fill="#f59e0b" stroke="#fde047" stroke-width="2"/><path d="M16 34 C16 18 48 18 48 34 Z" fill="#fbbf24" stroke="#fde047" stroke-width="2"/><rect x="16" y="29" width="32" height="5" fill="#dc2626"/></svg>`
+      },
+      {
+        id: 'arrow',
+        name: 'Stand Arrow',
+        series: "JoJo's Bizarre Adventure",
+        desc: 'ศรธนูปลุกพลังสแตนด์: อัปเกรดระดับ CON ของตัวละครในทีมคุณ 1 ตัวขึ้น +1 ขั้นในช่วงจัดเรียงลำดับ',
+        svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><line x1="12" y1="52" x2="46" y2="18" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/><polygon points="54,10 34,14 50,30" fill="#fde047" stroke="#b45309" stroke-width="2"/><circle cx="38" cy="26" r="4" fill="#a855f7"/></svg>`
+      },
+      {
+        id: 'drill',
+        name: 'Core Drill',
+        series: 'Gurren Lagann',
+        desc: 'สว่านแกนกลางกูเร็นดัน: หากตัวละครฝั่งเราที่สเกลต่ำกว่าเอาชนะบอทได้ รับ +2 แต้ม ทันที!',
+        svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><polygon points="32,58 18,16 46,16" fill="#22c55e" stroke="#fde047" stroke-width="2.2"/><line x1="20" y1="24" x2="44" y2="28" stroke="#fef08a" stroke-width="2.5"/><line x1="23" y1="35" x2="41" y2="39" stroke="#fef08a" stroke-width="2.5"/><rect x="24" y="8" width="16" height="8" rx="3" fill="#f59e0b"/></svg>`
+      },
+      {
+        id: 'king',
+        name: "Blank's King Piece",
+        series: 'No Game No Life',
+        desc: 'หมากรุกตัวราชาแห่ง Disboard: เพิ่มสนามประลองกฎโลกปัญญาอีก 1 คู่ (รวมเป็น 2 คู่ในเกมนี้)',
+        svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><line x1="32" y1="6" x2="32" y2="18" stroke="#f472b6" stroke-width="4"/><line x1="26" y1="12" x2="38" y2="12" stroke="#f472b6" stroke-width="4"/><path d="M22 20 L42 20 L38 44 L26 44 Z" fill="#ec4899" stroke="#fde047" stroke-width="2"/><rect x="16" y="46" width="32" height="10" rx="4" fill="#db2777" stroke="#fde047" stroke-width="2"/></svg>`
+      }
+    ];
 
-    function formatPowerCode(c) {
-      if (c.ons < 0) return `ไม่สามารถประเมินได้ | (Creator-Adjacent: ${c.tag})`;
-      const hax = hasHaxOverride(c.ons, c.con) ? '⚡' : '';
-      return `${c.ons.toLocaleString()} / 1,000,000 | INT: ${GRADE_VAL[c.int]} | TEC: ${c.tec} | CON: ${c.con}${hax} | (${c.tag})`;
-    }
+    const SPECIAL_DRAFT_ARENAS = [
+      { id: 'ngnl', name: 'โลก No Game No Life (วัด INT 100%)', scoreFn: x => GRADE_VAL[x.int] || 50 },
+      { id: 'cote', name: 'โลก Classroom of the Elite (วัด INT 75% + ทักษะ 25%)', scoreFn: x => (GRADE_VAL[x.int]||50)*0.75 + ((x.spd+x.tec)/2)*0.25 },
+      { id: 'deathnote', name: 'โลก Death Note (วัด INT 75% + CON 25%)', scoreFn: x => (GRADE_VAL[x.int]||50)*0.75 + (GRADE_VAL[x.con]||20)*0.25 }
+    ];
 
-    // ===== FEAT-BASED STAT OVERRIDES (REQUIREMENT 2: REALISTIC STATS FOR DISABLED / NON-COMBATANTS) =====
+    // ===== FULL 740-CHARACTER DATABASE (RESTORED) =====
     const FEAT_STAT_OVERRIDES = {
-      "Arisu Sakayanagi":     { ons: 12, atk: 8,  dur: 10, spd: 8,  str: 8,  tec: 15 },
-      "Sora & Shiro":         { ons: 14, atk: 12, dur: 14, spd: 18, str: 10, tec: 25 },
-      "Senkuu Ishigami":      { ons: 18, atk: 14, dur: 22, spd: 24, str: 14, tec: 28 },
-      "King":                 { ons: 15, atk: 12, dur: 18, spd: 20, str: 14, tec: 12 },
-      "Light Yagami":         { ons: 24, atk: 20, dur: 24, spd: 28, str: 20, tec: 34 },
-      "L Lawliet":            { ons: 32, atk: 32, dur: 30, spd: 40, str: 28, tec: 52 },
-      "Lelouch Lamperouge":   { ons: 24, atk: 16, dur: 18, spd: 22, str: 16, tec: 32 },
-      "Johan Liebert":        { ons: 28, atk: 26, dur: 30, spd: 34, str: 26, tec: 48 },
-      "Baku Madarame":        { ons: 26, atk: 22, dur: 24, spd: 30, str: 20, tec: 42 },
-      "Subaru Natsuki":       { ons: 34, atk: 24, dur: 32, spd: 36, str: 28, tec: 40 },
-      "Conan Edogawa":        { ons: 38, atk: 26, dur: 30, spd: 42, str: 20, tec: 58 },
-      "Crayon Shin-chan":     { ons: 10, atk: 10, dur: 16, spd: 22, str: 10, tec: 18 },
-      "Mumen Rider":          { ons: 32, atk: 26, dur: 46, spd: 34, str: 28, tec: 42 },
-      "Historia Reiss":       { ons: 28, atk: 22, dur: 26, spd: 34, str: 22, tec: 38 },
-      "Kikyo Kushida":        { ons: 24, atk: 22, dur: 26, spd: 30, str: 22, tec: 28 },
-      "Kei Karuizawa":        { ons: 18, atk: 16, dur: 22, spd: 24, str: 16, tec: 20 },
-      "Honami Ichinose":      { ons: 22, atk: 20, dur: 24, spd: 28, str: 20, tec: 26 },
-      "Hiyori Shiina":        { ons: 15, atk: 14, dur: 18, spd: 20, str: 14, tec: 18 },
-      "Rachel":               { ons: 25, atk: 18, dur: 22, spd: 24, str: 18, tec: 30 }
+      "Arisu Sakayanagi": { ons: 12, atk: 8, dur: 10, spd: 8, str: 8, tec: 15 },
+      "Sora & Shiro": { ons: 14, atk: 12, dur: 14, spd: 18, str: 10, tec: 25 },
+      "Senkuu Ishigami": { ons: 18, atk: 14, dur: 22, spd: 24, str: 14, tec: 28 },
+      "King": { ons: 15, atk: 12, dur: 18, spd: 20, str: 14, tec: 12 },
+      "Light Yagami": { ons: 24, atk: 20, dur: 24, spd: 28, str: 20, tec: 34 },
+      "L Lawliet": { ons: 32, atk: 32, dur: 30, spd: 40, str: 28, tec: 52 },
+      "Lelouch Lamperouge": { ons: 24, atk: 16, dur: 18, spd: 22, str: 16, tec: 32 },
+      "Johan Liebert": { ons: 28, atk: 26, dur: 30, spd: 34, str: 26, tec: 48 },
+      "Baku Madarame": { ons: 26, atk: 22, dur: 24, spd: 30, str: 20, tec: 42 },
+      "Subaru Natsuki": { ons: 34, atk: 24, dur: 32, spd: 36, str: 28, tec: 40 },
+      "Conan Edogawa": { ons: 38, atk: 26, dur: 30, spd: 42, str: 20, tec: 58 },
+      "Crayon Shin-chan": { ons: 10, atk: 10, dur: 16, spd: 22, str: 10, tec: 18 },
+      "Mumen Rider": { ons: 32, atk: 26, dur: 46, spd: 34, str: 28, tec: 42 },
+      "Historia Reiss": { ons: 28, atk: 22, dur: 26, spd: 34, str: 22, tec: 38 },
+      "Kikyo Kushida": { ons: 24, atk: 22, dur: 26, spd: 30, str: 22, tec: 28 },
+      "Kei Karuizawa": { ons: 18, atk: 16, dur: 22, spd: 24, str: 16, tec: 20 },
+      "Honami Ichinose": { ons: 22, atk: 20, dur: 24, spd: 28, str: 20, tec: 26 },
+      "Hiyori Shiina": { ons: 15, atk: 14, dur: 18, spd: 20, str: 14, tec: 18 },
+      "Rachel": { ons: 25, atk: 18, dur: 22, spd: 24, str: 18, tec: 30 }
     };
 
-    // ===== CURATED CHARACTERS DATABASE =====
     const CORE_CHARACTERS = [
       ["Rimuru Tempest (EOS / Ultimate Slime)", "Tensura", "Light Novel", -1, "SS+", "SS+", "Turn Null & Ciel", 100, 100, 100, 100],
       ["Rimuru Tempest (Awakened Demon Lord)", "Tensura", "Light Novel", 18630, "SS", "S", "Multi-Continent / Raphael", 78, 85, 82, 72],
@@ -1217,1008 +731,652 @@
       ["Classic & Modern Shonen (Human)", "Manga", 110, "A+", "F", "Peak Human / Assassin", ["Karma Akabane","Nagisa Shiota","Kenshin Himura (Rurouni Kenshin)","Makoto Shishio","Tsukasa Shishio","Detective Kindaichi","Lupin III","Crayon Shin-chan"]]
     ];
 
-    function hashNum(str) {
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return Math.abs(h);
-    }
-
-    function computeDefaultTec(atk, spd, intGrade, ons) {
-      if (ons < 0) return 100;
-      const intScore = GRADE_VAL[intGrade] || 50;
-      return Math.max(12, Math.min(99, Math.round(atk * 0.35 + spd * 0.35 + intScore * 0.30)));
-    }
-
-    const CHARACTERS = [];
-    let idCounter = 1;
-
+    function hashNum(s) { let h = 2166136261; for (let i=0;i<s.length;i++) { h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return Math.abs(h); }
+    const CHARACTERS = []; let idC = 1;
     CORE_CHARACTERS.forEach(r => {
       const ov = FEAT_STAT_OVERRIDES[r[0]] || {};
       const ons = ov.ons !== undefined ? ov.ons : r[3];
-      const atk = ov.atk !== undefined ? ov.atk : r[7];
-      const dur = ov.dur !== undefined ? ov.dur : r[8];
-      const spd = ov.spd !== undefined ? ov.spd : r[9];
-      const str = ov.str !== undefined ? ov.str : r[10];
-      const tec = ov.tec !== undefined ? ov.tec : computeDefaultTec(atk, spd, r[4], ons);
-      CHARACTERS.push({
-        id: idCounter++, name: r[0], series: r[1], media: r[2], ons,
-        int: r[4], con: r[5], tag: r[6], atk, dur, spd, str, tec
-      });
+      const atk = ov.atk !== undefined ? ov.atk : r[7], dur = ov.dur !== undefined ? ov.dur : r[8], spd = ov.spd !== undefined ? ov.spd : r[9], str = ov.str !== undefined ? ov.str : r[10];
+      const tec = ov.tec !== undefined ? ov.tec : (ons < 0 ? 100 : Math.max(12, Math.min(99, Math.round(atk*0.35 + spd*0.35 + (GRADE_VAL[r[4]]||50)*0.3))));
+      CHARACTERS.push({ id: idC++, name: r[0], series: r[1], media: r[2], ons, int: r[4], con: r[5], tag: r[6], atk, dur, spd, str, tec });
     });
-
-    EXTRA_ROSTER.forEach(group => {
-      const [series, media, baseOns, defInt, defCon, tag, names] = group;
+    EXTRA_ROSTER.forEach(g => {
+      const [series, media, baseOns, intG, conG, tag, names] = g;
       names.forEach(name => {
         const ov = FEAT_STAT_OVERRIDES[name] || {};
-        const h = hashNum(name + series);
-        const factor = 0.55 + ((h % 90) / 100);
-        const ons = ov.ons !== undefined ? ov.ons : Math.max(12, Math.min(980000, Math.round(baseOns * factor)));
-        // Realistic physical stat ceiling for street/human tiers
-        const isHumanTier = baseOns <= 250;
-        const baseMin = isHumanTier ? 38 : 56;
-        const baseSpan = isHumanTier ? 36 : 36;
-        const atk = ov.atk !== undefined ? ov.atk : baseMin + (h % baseSpan);
-        const dur = ov.dur !== undefined ? ov.dur : baseMin + ((h >> 3) % baseSpan);
-        const spd = ov.spd !== undefined ? ov.spd : baseMin + ((h >> 6) % baseSpan);
-        const str = ov.str !== undefined ? ov.str : baseMin + ((h >> 9) % baseSpan);
-        const tec = ov.tec !== undefined ? ov.tec : computeDefaultTec(atk, spd, defInt, ons);
-        CHARACTERS.push({
-          id: idCounter++, name, series, media, ons,
-          int: defInt, con: defCon, tag, atk, dur, spd, str, tec
-        });
+        const h = hashNum(name+series);
+        const ons = ov.ons !== undefined ? ov.ons : Math.max(12, Math.min(980000, Math.round(baseOns * (0.55 + (h%90)/100))));
+        const atk = ov.atk !== undefined ? ov.atk : (baseOns<=250?38:56)+(h%36);
+        const dur = ov.dur !== undefined ? ov.dur : (baseOns<=250?38:56)+((h>>3)%36);
+        const spd = ov.spd !== undefined ? ov.spd : (baseOns<=250?38:56)+((h>>6)%36);
+        const str = ov.str !== undefined ? ov.str : (baseOns<=250?38:56)+((h>>9)%36);
+        const tec = ov.tec !== undefined ? ov.tec : Math.max(12, Math.min(99, Math.round(atk*0.35 + spd*0.35 + (GRADE_VAL[intG]||50)*0.3)));
+        CHARACTERS.push({ id: idC++, name, series, media, ons, int: intG, con: conG, tag, atk, dur, spd, str, tec });
       });
     });
 
-    // ===== SVG PORTRAIT GENERATOR =====
-    function getInitials(name) {
-      const clean = name.replace(/\(.*?\)/g, '').trim();
-      const parts = clean.split(/\s+/);
-      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-    }
-
-    function createPortraitSVG(c) {
-      const tier = getScaleTier(c.ons);
-      const h = hashNum(c.name);
-      const hue1 = h % 360;
-      const hue2 = (hue1 + 42) % 360;
-      const initials = getInitials(c.name);
-      const uid = `g${c.id}_${h % 999}`;
-      return `
-        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="hsl(${hue1}, 55%, 24%)"/>
-              <stop offset="100%" stop-color="hsl(${hue2}, 65%, 12%)"/>
-            </linearGradient>
-          </defs>
-          <rect width="120" height="120" fill="url(#${uid})"/>
-          <circle cx="60" cy="54" r="36" fill="none" stroke="${tier.color}" stroke-width="2" stroke-opacity="0.5" stroke-dasharray="6 4"/>
-          <circle cx="60" cy="44" r="18" fill="#0f172a" stroke="${tier.color}" stroke-width="2.2"/>
-          <path d="M26 112 C28 80 42 70 60 70 C78 70 92 80 94 112 Z" fill="#0f172a" stroke="${tier.color}" stroke-width="2.2"/>
-          <text x="60" y="50" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="900" font-family="sans-serif">${initials}</text>
-        </svg>
-      `;
-    }
-
-    // ===== FAST IMAGE LOADER (images.json + ANILIST BATCH + JIKAN V4 WEBP) =====
+    // ===== PORTRAIT & IMAGE CACHE =====
     const IMG_CACHE_KEY = 'ons2_char_img_cache_v2';
     let IMAGE_CACHE = {};
-    try { const saved = localStorage.getItem(IMG_CACHE_KEY); if (saved) IMAGE_CACHE = JSON.parse(saved); } catch (e) {}
-
-    const IN_FLIGHT = new Set();
-    const FETCH_QUEUE = [];
-    let batchTimer = null;
-    let isBatchRunning = false;
-
-    function saveImageCache() { try { localStorage.setItem(IMG_CACHE_KEY, JSON.stringify(IMAGE_CACHE)); } catch (e) {} }
-    function getCleanSearchName(rawName) {
-      let n = rawName.replace(/\(.*?\)/g, '').trim();
-      if (n.includes('/')) n = n.split('/').pop().trim();
-      if (n.includes('&')) n = n.split('&')[0].trim();
-      return n;
+    try { const s = localStorage.getItem(IMG_CACHE_KEY); if (s) IMAGE_CACHE = JSON.parse(s); } catch(e){}
+    function saveImageCache() { try { localStorage.setItem(IMG_CACHE_KEY, JSON.stringify(IMAGE_CACHE)); } catch(e){} }
+    function getInitials(n) { const p = n.replace(/\(.*?\)/g,'').trim().split(/\s+/); return p.length===1 ? p[0].slice(0,2).toUpperCase() : (p[0][0]+p[p.length-1][0]).toUpperCase(); }
+    function createPortraitSVG(c) {
+      const t = getScaleTier(c.ons), h = hashNum(c.name);
+      return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="120" fill="hsl(${h%360},48%,18%)"/><circle cx="60" cy="44" r="18" fill="#0f172a" stroke="${t.color}" stroke-width="2.2"/><path d="M26 112 C28 80 42 70 60 70 C78 70 92 80 94 112 Z" fill="#0f172a" stroke="${t.color}" stroke-width="2.2"/><text x="60" y="50" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="900" font-family="sans-serif">${getInitials(c.name)}</text></svg>`;
     }
-    function handleImgError(imgEl) { if (imgEl) imgEl.remove(); }
-
     function renderPortraitHTML(c) {
-      const url = IMAGE_CACHE[c.id];
-      const svg = createPortraitSVG(c);
-      if (url && url !== 'NONE') {
-        const safeName = c.name.replace(/"/g, '&quot;');
-        return `<div class="portrait-layer">${svg}<img class="img-fade" src="${url}" alt="${safeName}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('loaded')" onerror="handleImgError(this)"></div>`;
-      }
+      const u = IMAGE_CACHE[c.id], svg = createPortraitSVG(c);
+      if (u && u !== 'NONE') return `<div class="portrait-layer">${svg}<img class="img-fade" src="${u}" alt="${c.name.replace(/"/g,'&quot;')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('loaded')" onerror="this.remove()"></div>`;
       return `<div class="portrait-layer">${svg}</div>`;
     }
 
-    function updatePortraitsInDOM(c) {
-      const url = IMAGE_CACHE[c.id];
-      if (!url || url === 'NONE') return;
-      const safeName = c.name.replace(/"/g, '&quot;');
-      const pre = new Image();
-      pre.referrerPolicy = 'no-referrer';
-      pre.decoding = 'async';
-      pre.onload = () => {
-        document.querySelectorAll(`[data-char-portrait="${c.id}"]`).forEach(el => {
-          const existing = el.querySelector('img.img-fade');
-          if (existing && existing.src === url) { existing.classList.add('loaded'); return; }
-          const layer = el.querySelector('.portrait-layer') || el;
-          const img = document.createElement('img');
-          img.className = 'img-fade'; img.src = url; img.alt = safeName; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
-          img.onerror = () => img.remove();
-          layer.appendChild(img);
-          requestAnimationFrame(() => img.classList.add('loaded'));
-        });
-      };
-      pre.src = url;
-    }
+    // ===== 1v1 LOGIC & WINNER EVALUATION =====
+    let activeSlot = 1, selectedP1 = null, selectedP2 = null, currentMedia = 'ALL', searchQuery = '', viewingDraftDetail = false;
+    document.getElementById('dbCountBadge').textContent = `ฐานข้อมูล: ${CHARACTERS.length} ตัวละคร`;
 
-    function pickBestAniListCandidate(candidates, charObj) {
-      if (!Array.isArray(candidates) || candidates.length === 0) return null;
-      const seriesTokens = (charObj.series || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 3);
-      const cleanName = getCleanSearchName(charObj.name).toLowerCase();
-      let best = candidates[0], bestScore = -1;
-      candidates.forEach((cand, idx) => {
-        const img = cand && cand.image && (cand.image.large || cand.image.medium);
-        if (!img) return;
-        let score = 10 - idx;
-        const full = (cand.name && cand.name.full || '').toLowerCase();
-        if (full === cleanName) score += 25;
-        else if (full.includes(cleanName) || cleanName.includes(full)) score += 10;
-        const mediaText = ((cand.media && cand.media.nodes) || []).map(m => `${m.title && m.title.romaji || ''} ${m.title && m.title.english || ''}`).join(' ').toLowerCase();
-        seriesTokens.forEach(tok => { if (mediaText.includes(tok)) score += 30; });
-        if (score > bestScore) { bestScore = score; best = cand; }
-      });
-      return (best && best.image && (best.image.large || best.image.medium)) || null;
+    function setActiveSlot(s) { activeSlot = s; document.getElementById('slotP1').classList.toggle('active-pick', s===1); document.getElementById('slotP2').classList.toggle('active-pick', s===2); }
+    function updateFloatingDock() {
+      const d = document.getElementById('floatingBattleDock');
+      if (selectedP1 && selectedP2 && document.getElementById('selectionView').style.display !== 'none') {
+        document.getElementById('floatingDockNames').textContent = `${selectedP1.name} VS ${selectedP2.name}`;
+        d.classList.add('visible');
+      } else d.classList.remove('visible');
     }
-
-    async function fetchBatchFromAniList(batch) {
-      const varDefs = batch.map((_, i) => `$s${i}: String`).join(', ');
-      const fields = batch.map((_, i) => `c${i}: Page(perPage: 5) { characters(search: $s${i}, sort: FAVOURITES_DESC) { name { full } image { large medium } media(perPage: 5) { nodes { title { romaji english } } } } }`).join('\n');
-      const variables = {};
-      batch.forEach((c, i) => { variables[`s${i}`] = getCleanSearchName(c.name); });
-      const res = await fetch('https://graphql.anilist.co', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ query: `query (${varDefs}) { ${fields} }`, variables })
-      });
-      if (!res.ok) return {};
-      const json = await res.json();
-      const data = (json && json.data) || {};
-      const results = {};
-      batch.forEach((c, i) => { results[c.id] = pickBestAniListCandidate(data[`c${i}`] && data[`c${i}`].characters, c); });
-      return results;
+    function selectCharacter(id) {
+      const c = CHARACTERS.find(x => x.id === id); if (!c) return;
+      AnimeSFX.play('selectChar');
+      if (activeSlot === 1) { selectedP1 = c; renderSlot(1, c); if (!selectedP2) setActiveSlot(2); }
+      else { selectedP2 = c; renderSlot(2, c); if (!selectedP1) setActiveSlot(1); }
+      document.getElementById('btnStartBattle').classList.toggle('hidden', !(selectedP1 && selectedP2));
+      updateFloatingDock(); renderRoster();
     }
-
-    async function fetchFromJikan(charObj) {
-      const q = encodeURIComponent(getCleanSearchName(charObj.name));
-      const res = await fetch(`https://api.jikan.moe/v4/characters?q=${q}&order_by=favorites&sort=desc&limit=3`);
-      if (!res.ok) return null;
-      const json = await res.json();
-      const first = json && json.data && json.data[0];
-      return (first && first.images && ((first.images.webp && first.images.webp.image_url) || (first.images.jpg && first.images.jpg.image_url))) || null;
+    function renderSlot(slot, c) {
+      document.getElementById(`p${slot}Portrait`).innerHTML = renderPortraitHTML(c);
+      document.getElementById(`p${slot}Info`).innerHTML = `<div class="fighter-name">${c.name}</div><div class="fighter-series">${c.series}</div><span class="pill">${c.media}</span>`;
     }
-
-    let rosterImgObserver = null;
-    function initRosterObserver() {
-      if (typeof IntersectionObserver === 'undefined') return null;
-      if (rosterImgObserver) rosterImgObserver.disconnect();
-      rosterImgObserver = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          if (!entry.isIntersecting) return;
-          const id = Number(entry.target.getAttribute('data-char-portrait'));
-          const c = CHARACTERS.find(x => x.id === id);
-          if (c) ensureCharacterImage(c, false);
-          rosterImgObserver.unobserve(entry.target);
-        });
-      }, { root: document.getElementById('rosterGrid'), rootMargin: '180px 0px' });
-      return rosterImgObserver;
+    function renderRoster() {
+      const q = searchQuery.trim().toLowerCase();
+      const list = CHARACTERS.filter(c => (currentMedia==='ALL'||c.media===currentMedia) && (!q || c.name.toLowerCase().includes(q) || c.series.toLowerCase().includes(q)));
+      document.getElementById('rosterGrid').innerHTML = list.slice(0, 80).map(c => `<div class="char-card ${selectedP1&&selectedP1.id===c.id?'selected-p1':''} ${selectedP2&&selectedP2.id===c.id?'selected-p2':''}" onclick="selectCharacter(${c.id})"><div class="mini-avatar">${renderPortraitHTML(c)}</div><div class="char-card-text"><div class="char-card-name">${c.name}</div><div class="char-card-series">${c.series} • ${c.media}</div></div></div>`).join('');
     }
+    document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; renderRoster(); });
+    document.getElementById('mediaFilters').addEventListener('click', e => {
+      const b = e.target.closest('.filter-btn'); if (!b) return;
+      document.querySelectorAll('.filter-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+      currentMedia = b.dataset.media; renderRoster();
+    });
 
-    async function flushBatchQueue() {
-      if (isBatchRunning || FETCH_QUEUE.length === 0) return;
-      isBatchRunning = true;
-      let rateLimited = false;
-      try {
-        const batch = [];
-        while (batch.length < 12 && FETCH_QUEUE.length > 0) {
-          const c = FETCH_QUEUE.shift();
-          if (!IMAGE_CACHE[c.id] && !IN_FLIGHT.has(c.id)) { IN_FLIGHT.add(c.id); batch.push(c); }
-        }
-        if (batch.length === 0) return;
-        let aniResults = {}, aniOk = false;
-        try { aniResults = await fetchBatchFromAniList(batch); aniOk = Object.keys(aniResults).length > 0; } catch (e) {}
-        let updated = false;
-        for (const c of batch) {
-          let url = aniResults[c.id] || null;
-          if (!url) { try { url = await fetchFromJikan(c); } catch (e) { rateLimited = true; } }
-          if (url) { IMAGE_CACHE[c.id] = url; updated = true; updatePortraitsInDOM(c); }
-          else if (aniOk && !rateLimited) { IMAGE_CACHE[c.id] = 'NONE'; }
-          IN_FLIGHT.delete(c.id);
-        }
-        if (updated) saveImageCache();
-      } finally {
-        isBatchRunning = false;
-        if (FETCH_QUEUE.length > 0) setTimeout(flushBatchQueue, rateLimited ? 900 : 220);
+    function evaluateWinner(p1, p2) {
+      if (p1.ons < 0 && p2.ons < 0) return { winner: 0, title: "เสมอ — ไม่สามารถประเมินได้ทั้งคู่", reason: "ระดับ Creator-Adjacent ทั้งคู่" };
+      if (p1.ons < 0) return { winner: 1, title: `🏆 ผู้ชนะ: ${p1.name}`, reason: `ระดับ ∞ Prismatic` };
+      if (p2.ons < 0) return { winner: 2, title: `🏆 ผู้ชนะ: ${p2.name}`, reason: `ระดับ ∞ Prismatic` };
+      if ((p1.con !== 'F') !== (p2.con !== 'F')) {
+        const conU = p1.con !== 'F' ? p1 : p2, noU = p1.con !== 'F' ? p2 : p1, side = p1.con !== 'F' ? 1 : 2;
+        if (noU.ons <= 500) return { winner: side, title: `🏆 ผู้ชนะ (CON Advantage): ${conU.name}`, reason: `${conU.name} มี CON ${conU.con} เหนือกว่า ${noU.name} ที่ไร้พลังพิเศษ` };
       }
+      if (p1.ons === p2.ons) return { winner: 0, title: "🤝 เสมอกัน!", reason: `คะแนนเท่ากันที่ ${p1.ons.toLocaleString()}` };
+      const w = p1.ons > p2.ons ? 1 : 2, winC = w===1?p1:p2, loseC = w===1?p2:p1;
+      return { winner: w, title: `🏆 ผู้ชนะ: ${winC.name}`, reason: `คะแนน ONS 2.1: ${winC.ons.toLocaleString()} ต่อ ${loseC.ons.toLocaleString()}` };
     }
-
-    function ensureCharacterImage(c, highPriority = false) {
-      if (!c || IMAGE_CACHE[c.id] || IN_FLIGHT.has(c.id)) return;
-      if (FETCH_QUEUE.some(x => x.id === c.id)) return;
-      if (highPriority) FETCH_QUEUE.unshift(c); else FETCH_QUEUE.push(c);
-      clearTimeout(batchTimer);
-      batchTimer = setTimeout(flushBatchQueue, highPriority ? 25 : 80);
-    }
-
-    // ===== ONS 2.1 6-AXIS HEXAGON RADAR CHART (ATK, DUR, SPD, STR, TEC, NUMERIC INT) =====
-    function getGradeScaleTier(grade) {
-      if (grade === 'SS+') return getScaleTier(-1);
-      if (grade === 'SS') return getScaleTier(700000);
-      if (grade === 'S+') return getScaleTier(400000);
-      if (grade === 'S') return getScaleTier(50000);
-      if (grade === 'A+' || grade === 'A') return getScaleTier(15000);
-      if (grade === 'B+' || grade === 'B' || grade === 'C' || grade === 'D') return getScaleTier(1000);
-      return getScaleTier(100);
-    }
-
-    function getPhysicalAxisTier(c, statVal) {
-      if (c.ons < 0) return getScaleTier(-1);
-      const effectiveOns = Math.max(1, Math.min(1000000, Math.round(c.ons * Math.pow(Math.max(10, statVal) / 72, 2.2))));
-      return getScaleTier(effectiveOns);
-    }
-
-    function getCharacterAxisStats(c) {
-      const intNum = GRADE_VAL[c.int] || 50;
-      return [
-        { key: 'ATK', label: 'ATK (พลังโจมตี)', val: c.atk, disp: `${c.atk}`, tier: getPhysicalAxisTier(c, c.atk) },
-        { key: 'DUR', label: 'DUR (ความทนทาน)', val: c.dur, disp: `${c.dur}`, tier: getPhysicalAxisTier(c, c.dur) },
-        { key: 'SPD', label: 'SPD (ความเร็ว)', val: c.spd, disp: `${c.spd}`, tier: getPhysicalAxisTier(c, c.spd) },
-        { key: 'STR', label: 'STR (พละกำลัง)', val: c.str, disp: `${c.str}`, tier: getPhysicalAxisTier(c, c.str) },
-        { key: 'TEC', label: 'TEC (ทักษะต่อสู้)', val: c.tec, disp: `${c.tec}`, tier: getPhysicalAxisTier(c, c.tec) },
-        { key: 'INT', label: 'INT (สติปัญญา)', val: intNum, disp: `${intNum}`, tier: getGradeScaleTier(c.int) }
-      ];
-    }
-
-    const MULT_RANK = { 'x1': 0, 'x10': 1, 'x100': 2, 'x1,000': 3, 'x10,000': 4, 'x100,000': 5, '∞': 6 };
 
     function createHexagonRadarSVG(c) {
-      const overallTier = getScaleTier(c.ons);
-      const cx = 150, cy = 150, R = 100;
-      const stats = getCharacterAxisStats(c);
-      const maxRank = Math.max(...stats.map(s => MULT_RANK[s.tier.mult] || 0));
-
-      function pt(i, ratio) {
-        const angle = (-90 + i * 60) * Math.PI / 180;
-        return [cx + R * ratio * Math.cos(angle), cy + R * ratio * Math.sin(angle)];
-      }
-
-      let gridSvg = '';
-      [0.25, 0.5, 0.75, 1].forEach((r, idx) => {
-        const pts = stats.map((_, i) => pt(i, r).join(',')).join(' ');
-        gridSvg += `<polygon points="${pts}" fill="${idx === 3 ? 'rgba(15,23,42,0.82)' : 'none'}" stroke="${idx === 3 ? 'rgba(148,163,184,0.45)' : 'rgba(148,163,184,0.2)'}" stroke-width="${idx === 3 ? 1.8 : 1}" stroke-dasharray="${idx === 3 ? '' : '3 3'}"/>`;
-      });
-
-      // Scale visual radius by Scale Multiplier rank so higher-multiplier axes ALWAYS visually dominate lower-multiplier axes
-      const dataPts = stats.map((s, i) => {
-        const rank = MULT_RANK[s.tier.mult] || 0;
-        const rankDiff = maxRank - rank;
-        const baseRatio = Math.max(0.12, s.val / 100);
-        const visualRatio = rankDiff === 0
-          ? Math.max(0.55, baseRatio)
-          : Math.max(0.10, baseRatio * Math.pow(0.60, rankDiff));
-        return pt(i, Math.min(1.0, visualRatio));
-      });
-
-      let sectorsSvg = '';
-      stats.forEach((s, i) => {
-        const rank = MULT_RANK[s.tier.mult] || 0;
-        const isTopTier = rank === maxRank;
-        const prev = dataPts[(i + 5) % 6], curr = dataPts[i], next = dataPts[(i + 1) % 6];
-        const midPrev = [(prev[0] + curr[0]) / 2, (prev[1] + curr[1]) / 2];
-        const midNext = [(curr[0] + next[0]) / 2, (curr[1] + next[1]) / 2];
-        const poly = `${cx},${cy} ${midPrev[0]},${midPrev[1]} ${curr[0]},${curr[1]} ${midNext[0]},${midNext[1]}`;
-        sectorsSvg += `<polygon points="${poly}" fill="${s.tier.color}" fill-opacity="${isTopTier ? 0.48 : 0.22}" stroke="${s.tier.color}" stroke-width="${isTopTier ? 2.4 : 1.2}" stroke-linejoin="round"/>`;
-      });
-
-      let axesSvg = '';
-      stats.forEach((s, i) => {
-        const rank = MULT_RANK[s.tier.mult] || 0;
-        const isTopTier = rank === maxRank;
-        const [x2, y2] = pt(i, 1);
-        const [lx, ly] = pt(i, 1.25);
-        axesSvg += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="${s.tier.color}" stroke-opacity="${isTopTier ? 0.72 : 0.35}" stroke-width="${isTopTier ? 1.8 : 1.1}"/>`;
-        axesSvg += `
-          <text x="${lx}" y="${ly - 5}" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="900" font-family="sans-serif">${s.key} ${s.disp}</text>
-          <text x="${lx}" y="${ly + 10}" text-anchor="middle" fill="${s.tier.color}" font-size="${isTopTier ? 10.5 : 9.5}" font-weight="900" font-family="sans-serif">${s.tier.mult}</text>
-        `;
-      });
-
-      const polyStr = dataPts.map(p => p.join(',')).join(' ');
-      const dotsSvg = dataPts.map((p, i) => {
-        const isTopTier = (MULT_RANK[stats[i].tier.mult] || 0) === maxRank;
-        return `<circle cx="${p[0]}" cy="${p[1]}" r="${isTopTier ? 5.6 : 3.8}" fill="${isTopTier ? stats[i].tier.color : '#0f172a'}" stroke="${isTopTier ? '#ffffff' : stats[i].tier.color}" stroke-width="${isTopTier ? 2.2 : 2}"/>`;
-      }).join('');
-      const filterId = `glow_${c.id}_${Math.floor(Math.random()*9999)}`;
-
-      return `
-        <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <filter id="${filterId}" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="3.5" result="blur"/>
-              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-          </defs>
-          ${gridSvg}
-          ${axesSvg}
-          <g filter="url(#${filterId})">${sectorsSvg}</g>
-          <polygon points="${polyStr}" fill="none" stroke="${overallTier.color}" stroke-width="1.4" stroke-opacity="0.7" stroke-dasharray="4 3"/>
-          ${dotsSvg}
-          <circle cx="${cx}" cy="${cy}" r="3.5" fill="#f8fafc" stroke="${overallTier.color}" stroke-width="1.5"/>
-        </svg>
-      `;
+      const stats = [
+        { k:'ATK', v:c.atk, t:getScaleTier(c.ons) }, { k:'DUR', v:c.dur, t:getScaleTier(c.ons) },
+        { k:'SPD', v:c.spd, t:getScaleTier(c.ons) }, { k:'STR', v:c.str, t:getScaleTier(c.ons) },
+        { k:'TEC', v:c.tec, t:getScaleTier(c.ons) }, { k:'INT', v:GRADE_VAL[c.int]||50, t:getScaleTier(c.int==='SS+'?-1:(c.int==='S+'?400000:(c.int==='S'?50000:15000))) }
+      ];
+      const cx=150, cy=150, R=95, pt=(i,r)=>{const a=(-90+i*60)*Math.PI/180; return [cx+R*r*Math.cos(a), cy+R*r*Math.sin(a)];};
+      const pts = stats.map((s,i)=>pt(i, Math.max(0.12, s.v/100)));
+      const grid = [0.5,1].map(r=>`<polygon points="${stats.map((_,i)=>pt(i,r).join(',')).join(' ')}" fill="none" stroke="rgba(148,163,184,0.3)"/>`).join('');
+      const labels = stats.map((s,i)=>{const [x,y]=pt(i,1.24); return `<text x="${x}" y="${y}" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">${s.k} ${s.v}</text>`;}).join('');
+      return `<svg viewBox="0 0 300 300">${grid}${labels}<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${getScaleTier(c.ons).color}" fill-opacity="0.32" stroke="${getScaleTier(c.ons).color}" stroke-width="2.2"/></svg>`;
     }
 
-    function triggerConPulse(el) {
-      if (!el) return;
-      AnimeSFX.play('powerUp');
-      el.classList.remove('pulsing');
-      void el.offsetWidth;
-      el.classList.add('pulsing');
-    }
-
-    function createConSealHTML(c) {
-      const style = getConGradeStyle(c.con);
-      const hax = hasHaxOverride(c.ons, c.con) ? '⚡' : '';
-      return `
-        <div class="con-seal-panel ${style.prismatic ? 'is-prismatic' : ''}"
-             style="--con-color:${style.color};--con-glow:${style.glow};--con-spin:${style.spin};"
-             onclick="triggerConPulse(this)">
-          <div class="con-seal-title">CONCEPT / HAX</div>
-          <div class="con-orb">
-            <div class="con-ring-outer"></div>
-            <div class="con-ring-inner"></div>
-            <div class="con-pulse-ring"></div>
-            <div class="con-grade-letter">${c.con}${hax}</div>
-          </div>
-          <div class="con-seal-sub">${style.label}</div>
-        </div>
-      `;
-    }
-
-    // ===== STATE & SELECTION LOGIC =====
-    let activeSlot = 1, selectedP1 = null, selectedP2 = null;
-    let currentMedia = 'ALL', searchQuery = '', visibleLimit = 60;
-    let guessMode = false, userGuess = null;
-
-    document.getElementById('dbCountBadge').textContent = `ฐานข้อมูลตัวละคร: ${CHARACTERS.length} ตัวละคร`;
-
-    function setActiveSlot(slot) {
-      activeSlot = slot;
-      document.getElementById('slotP1').classList.toggle('active-pick', slot === 1);
-      document.getElementById('slotP2').classList.toggle('active-pick', slot === 2);
-    }
-
-    function resetGuessMode() {
-      guessMode = false; userGuess = null;
-      document.getElementById('guessPanel').classList.remove('active');
-      ['btnGuessP1','btnGuessDraw','btnGuessP2'].forEach(id => document.getElementById(id).classList.remove('picked'));
-    }
-
-    function randomGuessMatchup() {
-      AnimeSFX.play('randomRoll');
-      const TIER_ORDER = ['x1', 'x10', 'x100', 'x1,000', 'x10,000', 'x100,000'];
-      const numericChars = CHARACTERS.filter(c => c.ons > 0);
-      const c1 = numericChars[Math.floor(Math.random() * numericChars.length)];
-      const idx1 = TIER_ORDER.indexOf(getScaleTier(c1.ons).mult);
-      let candidates = numericChars.filter(c => c.id !== c1.id && c.ons !== c1.ons && TIER_ORDER.indexOf(getScaleTier(c.ons).mult) === idx1);
-      if (candidates.length === 0) candidates = numericChars.filter(c => c.id !== c1.id && c.ons !== c1.ons && Math.abs(TIER_ORDER.indexOf(getScaleTier(c.ons).mult) - idx1) <= 1);
-      const c2 = candidates[Math.floor(Math.random() * candidates.length)];
-
-      selectedP1 = c1; selectedP2 = c2;
-      renderSlot(1, c1); renderSlot(2, c2);
-      guessMode = true; userGuess = null;
-      document.getElementById('btnGuessP1').textContent = `ทายฝั่งซ้าย (P1): ${c1.name}`;
-      document.getElementById('btnGuessP2').textContent = `ทายฝั่งขวา (P2): ${c2.name}`;
-      ['btnGuessP1','btnGuessDraw','btnGuessP2'].forEach(id => document.getElementById(id).classList.remove('picked'));
-      document.getElementById('guessPanel').classList.add('active');
-      document.getElementById('btnStartBattle').classList.add('hidden');
-      renderRoster();
-    }
-
-    function pickGuess(side) {
-      AnimeSFX.play('guessLock');
-      userGuess = side;
-      document.getElementById('btnGuessP1').classList.toggle('picked', side === 1);
-      document.getElementById('btnGuessDraw').classList.toggle('picked', side === 0);
-      document.getElementById('btnGuessP2').classList.toggle('picked', side === 2);
-      document.getElementById('btnStartBattle').classList.remove('hidden');
-    }
-
-    function selectCharacter(id) {
-      const char = CHARACTERS.find(c => c.id === id);
-      if (!char) return;
-      AnimeSFX.play('selectChar');
-      resetGuessMode();
-      if (activeSlot === 1) { selectedP1 = char; renderSlot(1, char); if (!selectedP2) setActiveSlot(2); }
-      else { selectedP2 = char; renderSlot(2, char); if (!selectedP1) setActiveSlot(1); }
-      document.getElementById('btnStartBattle').classList.toggle('hidden', !(selectedP1 && selectedP2));
-      renderRoster();
-    }
-
-    function renderSlot(slot, c) {
-      const box = document.getElementById(`p${slot}Portrait`);
-      box.setAttribute('data-char-portrait', c.id);
-      box.innerHTML = renderPortraitHTML(c);
-      ensureCharacterImage(c, true);
-      document.getElementById(`p${slot}Info`).innerHTML = `
-        <div class="fighter-name">${c.name}</div>
-        <div class="fighter-series">${c.series}</div>
-        <div class="fighter-tags"><span class="pill">${c.media}</span></div>
-      `;
-    }
-
-    function getFilteredCharacters() {
-      const q = searchQuery.trim().toLowerCase();
-      return CHARACTERS.filter(c => {
-        if (currentMedia !== 'ALL' && c.media !== currentMedia) return false;
-        if (!q) return true;
-        return c.name.toLowerCase().includes(q) || c.series.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q);
-      });
-    }
-
-    function renderRoster() {
-      const list = getFilteredCharacters();
-      const grid = document.getElementById('rosterGrid');
-      const slice = list.slice(0, visibleLimit);
-      document.getElementById('rosterStatus').textContent = `พบ ${list.length} ตัวละคร (แสดง ${slice.length} จาก ${list.length}) — กำลังเลือกให้: Player ${activeSlot}`;
-      if (slice.length === 0) {
-        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:28px;color:#94a3b8;">ไม่พบตัวละครที่ตรงกับคำค้นหา</div>`;
-        document.getElementById('loadMoreWrap').style.display = 'none';
-        return;
-      }
-      grid.innerHTML = slice.map(c => {
-        const clsP1 = selectedP1 && selectedP1.id === c.id ? 'selected-p1' : '';
-        const clsP2 = selectedP2 && selectedP2.id === c.id ? 'selected-p2' : '';
-        return `
-          <div class="char-card ${clsP1} ${clsP2}" onclick="selectCharacter(${c.id})">
-            <div class="mini-avatar" data-char-portrait="${c.id}">${renderPortraitHTML(c)}</div>
-            <div class="char-card-text">
-              <div class="char-card-name" title="${c.name}">${c.name}</div>
-              <div class="char-card-series" title="${c.series}">${c.series} • ${c.media}</div>
-            </div>
-          </div>
-        `;
-      }).join('');
-      const obs = initRosterObserver();
-      if (obs) grid.querySelectorAll('.mini-avatar[data-char-portrait]').forEach(el => obs.observe(el));
-      else slice.slice(0, 24).forEach(c => ensureCharacterImage(c, false));
-      document.getElementById('loadMoreWrap').style.display = list.length > visibleLimit ? 'block' : 'none';
-    }
-
-    function loadMore() { visibleLimit += 80; renderRoster(); }
-    document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; visibleLimit = 60; renderRoster(); });
-    document.getElementById('mediaFilters').addEventListener('click', e => {
-      const btn = e.target.closest('.filter-btn'); if (!btn) return;
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active'); currentMedia = btn.dataset.media; visibleLimit = 60; renderRoster();
-    });
-
-    // ===== SPECIAL WORLD-RULE ENGINE + DYNAMIC WORLD THEMES (REQUIREMENT 4) =====
-    let activeWorldRuleMode = 'NEUTRAL';
-
-    function getWorldRule(c) {
-      if (!c || !c.series) return null;
-      const s = c.series.toLowerCase();
-      if (s.includes('no game no life')) {
-        return { id: 'ngnl', worldName: 'No Game No Life (Disboard — กฎ 10 ข้อของพระเจ้าเทต)', shortName: 'โลก No Game No Life', desc: 'กฎ 10 ข้อของพระเจ้าเทต (Ten Pledges) ห้ามใช้ความรุนแรงทุกรูปแบบ ทุกข้อพิพาทต้องตัดสินด้วย "เกม" ล้วน ๆ (วัดสติปัญญา INT 100%)', scoreFn: x => GRADE_VAL[x.int] || 50 };
-      }
-      if (s.includes('classroom of the elite')) {
-        return { id: 'cote', worldName: 'Classroom of the Elite (ระบบ S-System)', shortName: 'โลก Classroom of the Elite', desc: 'กฎโรงเรียนโคโดอิคุเซห้ามใช้กำลังต่อหน้ากล้อง การเอาชนะกันตัดสินผ่านการสอบพิเศษ การวางแผนชักใย และไหวพริบ (วัด INT 75% + ทักษะแฝง 25%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.75 + ((x.spd + x.tec) / 2) * 0.25 };
-      }
-      if (s.includes('death note')) {
-        return { id: 'deathnote', worldName: 'Death Note (กฎสมุดมรณะ & สงครามสืบสวน)', shortName: 'โลก Death Note', desc: 'การต่อสู้ตัดสินด้วยการสืบหาตัวตน ชื่อจริง และการวางกับดักทางความคิดภายใต้กฎสมุดมรณะ (วัด INT 75% + CON 25%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.75 + (GRADE_VAL[x.con] || 20) * 0.25 };
-      }
-      if (s.includes('yu-gi-oh')) {
-        return { id: 'yugioh', worldName: 'Yu-Gi-Oh! (กฎเกมแห่งความมืด / Shadow Game)', shortName: 'โลก Yu-Gi-Oh!', desc: 'การประลองต้องดำเนินผ่านกติกาดูเอลมอนสเตอร์ภายใต้พันธสัญญาเกมแห่งความมืด (วัด INT 60% + CON/โชคชะตา 40%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.60 + (GRADE_VAL[x.con] || 20) * 0.40 };
-      }
-      if (s.includes('usogui') || s.includes('monster') || s.includes('code geass') || s.includes('detective conan')) {
-        return { id: 'mindgame', worldName: `${c.series} (สนามประลองปัญญาและจิตวิทยา)`, shortName: `โลก ${c.series}`, desc: 'เซตติ้งที่ตัดสินผลแพ้ชนะด้วยการวางแผน จิตวิทยา การอ่านใจ และกับดักทางปัญญาเป็นหลัก (วัด INT 85% + กลยุทธ์/CON 15%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.85 + (GRADE_VAL[x.con] || 20) * 0.15 };
-      }
-      if (s.includes('omniscient reader')) {
-        return { id: 'orv', worldName: 'ORV (กฎซีนาริโอ Star Stream)', shortName: 'โลก ORV (Star Stream)', desc: 'ระบบซีนาริโอและค่าความน่าจะเป็น (Probability) บีบลดช่องว่างพลังกายภาพดิบ ให้ตัดสินกันที่การแก้เกม สติปัญญา และคอนเซ็ปต์ (วัด INT 45% + CON 35% + TEC 20%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.45 + (GRADE_VAL[x.con] || 20) * 0.35 + x.tec * 0.20 };
-      }
-      if (s.includes('sword art online')) {
-        return { id: 'sao', worldName: 'Sword Art Online (โลกในเกม VRMMO)', shortName: 'โลก Sword Art Online', desc: 'การต่อสู้อยู่ภายใต้กรอบระบบเกม ค่าสถานะ ปฏิกิริยา และทักษะในเกม (วัด SPD 35% + TEC 35% + INT 30%)', scoreFn: x => x.spd * 0.35 + x.tec * 0.35 + (GRADE_VAL[x.int] || 50) * 0.30 };
-      }
-      return null;
-    }
-
-    function applyWorldThemeBackground(rule) {
-      const layer = document.getElementById('winnerBgLayer');
-      const resView = document.getElementById('resultsView');
-      resView.className = 'results-view active' + (rule ? ` theme-${rule.id}` : '');
-      if (!rule) return false;
-
-      let top = '#0a1222', mid = '#16243d', bot = '#1e293b', accent = '#38bdf8', motif = '';
-      if (rule.id === 'cote') {
-        top = '#07111f'; mid = '#0f2138'; bot = '#1e293b'; accent = '#38bdf8';
-        motif = `
-          <g stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1">
-            <line x1="0" y1="150" x2="1440" y2="150"/><line x1="0" y1="300" x2="1440" y2="300"/>
-            <line x1="0" y1="450" x2="1440" y2="450"/><line x1="0" y1="600" x2="1440" y2="600"/>
-            <line x1="240" y1="0" x2="240" y2="900"/><line x1="480" y1="0" x2="480" y2="900"/>
-            <line x1="720" y1="0" x2="720" y2="900"/><line x1="960" y1="0" x2="960" y2="900"/><line x1="1200" y1="0" x2="1200" y2="900"/>
-          </g>
-          <text x="720" y="470" text-anchor="middle" fill="#38bdf8" opacity="0.09" font-size="110" font-weight="900" font-family="sans-serif">S-SYSTEM • ANHS</text>
-        `;
-      } else if (rule.id === 'ngnl') {
-        top = '#1a062b'; mid = '#3b0764'; bot = '#0e7490'; accent = '#f472b6';
-        motif = `
-          <g fill="#f472b6" opacity="0.12">
-            <rect x="0" y="600" width="180" height="150"/><rect x="360" y="600" width="180" height="150"/><rect x="720" y="600" width="180" height="150"/><rect x="1080" y="600" width="180" height="150"/>
-            <rect x="180" y="750" width="180" height="150"/><rect x="540" y="750" width="180" height="150"/><rect x="900" y="750" width="180" height="150"/><rect x="1260" y="750" width="180" height="150"/>
-          </g>
-          <text x="720" y="440" text-anchor="middle" fill="#fde047" opacity="0.12" font-size="115" font-weight="900" font-family="serif">DISBOARD • ♔</text>
-        `;
-      } else if (rule.id === 'deathnote') {
-        top = '#09090b'; mid = '#1f0a0d'; bot = '#450a0a'; accent = '#ef4444';
-        motif = `<text x="720" y="460" text-anchor="middle" fill="#ef4444" opacity="0.12" font-size="110" font-weight="900" font-family="serif">DEATH NOTE</text>`;
-      } else if (rule.id === 'yugioh') {
-        top = '#160926'; mid = '#3b0764'; bot = '#78350f'; accent = '#fbbf24';
-        motif = `<polygon points="720,160 440,680 1000,680" fill="none" stroke="#fbbf24" stroke-width="4" opacity="0.25"/><circle cx="720" cy="460" r="65" fill="none" stroke="#fbbf24" stroke-width="3" opacity="0.3"/>`;
-      } else if (rule.id === 'orv') {
-        top = '#030712'; mid = '#0f172a'; bot = '#1e3a8a'; accent = '#60a5fa';
-        motif = `<g fill="#93c5fd" opacity="0.65"><circle cx="220" cy="180" r="2.5"/><circle cx="480" cy="120" r="2"/><circle cx="880" cy="160" r="3"/><circle cx="1180" cy="240" r="2.5"/><circle cx="720" cy="300" r="3"/></g><text x="720" y="460" text-anchor="middle" fill="#60a5fa" opacity="0.11" font-size="95" font-weight="900" font-family="sans-serif">[STAR STREAM]</text>`;
-      } else if (rule.id === 'sao') {
-        top = '#04121f'; mid = '#082f49'; bot = '#0f172a'; accent = '#22d3ee';
-        motif = `<circle cx="720" cy="450" r="280" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="18 10" opacity="0.25"/><text x="720" y="465" text-anchor="middle" fill="#22d3ee" opacity="0.11" font-size="100" font-weight="900" font-family="sans-serif">LINK START</text>`;
-      } else {
-        top = '#051914'; mid = '#064e3b'; bot = '#0f172a'; accent = '#34d399';
-        motif = `<text x="720" y="460" text-anchor="middle" fill="#34d399" opacity="0.10" font-size="95" font-weight="900" font-family="serif">MIND ARENA</text>`;
-      }
-
-      layer.innerHTML = `
-        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="worldBgG" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${top}"/><stop offset="55%" stop-color="${mid}"/><stop offset="100%" stop-color="${bot}"/>
-            </linearGradient>
-            <radialGradient id="worldAura" cx="50%" cy="40%" r="55%">
-              <stop offset="0%" stop-color="${accent}" stop-opacity="0.30"/><stop offset="100%" stop-color="${accent}" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="1440" height="900" fill="url(#worldBgG)"/>
-          <rect width="1440" height="900" fill="url(#worldAura)"/>
-          ${motif}
-        </svg>
-      `;
-      layer.classList.add('active');
-      return true;
-    }
-
-    function evaluateUnderWorldRule(p1, p2, rule) {
-      const s1 = Math.round(rule.scoreFn(p1) * 10) / 10;
-      const s2 = Math.round(rule.scoreFn(p2) * 10) / 10;
-      if (Math.abs(s1 - s2) < 1.5) {
-        return { winner: 0, title: `🤝 เสมอกันภายใต้กฎ${rule.shortName}!`, reason: `ภายใต้เงื่อนไข "${rule.worldName}" ทั้งคู่ได้คะแนนประเมินใกล้เคียงกันมาก (${p1.name}: ${s1} vs ${p2.name}: ${s2})` };
-      }
-      const w = s1 > s2 ? 1 : 2;
-      const winChar = w === 1 ? p1 : p2, loseChar = w === 1 ? p2 : p1;
-      const wScore = w === 1 ? s1 : s2, lScore = w === 1 ? s2 : s1;
-      return {
-        winner: w,
-        title: `🏆 ผู้ชนะ (${rule.shortName}): ${winChar.name}`,
-        reason: `เมื่อใช้กฎของ ${rule.worldName} — ${winChar.name} ชนะด้วยคะแนนกฎโลก ${wScore} ต่อ ${lScore} (INT: ${GRADE_VAL[winChar.int]} vs ${GRADE_VAL[loseChar.int]}, CON: ${winChar.con} vs ${loseChar.con})`
-      };
-    }
-
-    function renderWorldRuleBar(p1, p2) {
-      const bar = document.getElementById('worldRuleBar');
-      const r1 = getWorldRule(p1), r2 = getWorldRule(p2);
-      if (!r1 && !r2) { bar.classList.remove('active'); bar.innerHTML = ''; return; }
-      const sameWorld = r1 && r2 && r1.id === r2.id;
-      let activeRule = activeWorldRuleMode === 'P1' ? r1 : (activeWorldRuleMode === 'P2' ? r2 : null);
-
-      let btns = `<button class="world-rule-btn ${activeWorldRuleMode === 'NEUTRAL' ? 'active' : ''}" onclick="setWorldRuleMode('NEUTRAL')">⚔️ สนามกลางปกติ (ONS 2.1)</button>`;
-      if (r1) btns += `<button class="world-rule-btn ${activeWorldRuleMode === 'P1' ? 'active' : ''}" onclick="setWorldRuleMode('P1')">🌐 ประลองใน${r1.shortName}</button>`;
-      if (r2 && !sameWorld) btns += `<button class="world-rule-btn ${activeWorldRuleMode === 'P2' ? 'active' : ''}" onclick="setWorldRuleMode('P2')">🌐 ประลองใน${r2.shortName}</button>`;
-
-      bar.innerHTML = `
-        <div class="world-rule-title">🌐 ตรวจพบตัวละครจากเซตติ้งโลกที่มีกฎเฉพาะ — เลือกสนามประลองเพื่อสลับธีมและวิเคราะห์ผลใหม่:</div>
-        <div class="world-rule-btns">${btns}</div>
-        ${activeRule ? `<div class="world-rule-desc"><strong>กติกาที่กำลังใช้งาน (${activeRule.worldName}):</strong> ${activeRule.desc}</div>` : ''}
-      `;
-      bar.classList.add('active');
-    }
-
-    function setWorldRuleMode(modeKey) {
-      AnimeSFX.play('guessLock');
-      activeWorldRuleMode = modeKey;
-      applyResultsOutcome();
-    }
-
-    // ===== WINNER EVALUATION WITH REQUIREMENT 3 (CON ADVANTAGE IN NORMAL WORLD ONLY) =====
-    function evaluateWinner(p1, p2) {
-      if (p1.ons < 0 && p2.ons < 0) return { winner: 0, title: "เสมอ — ไม่สามารถประเมินได้ทั้งคู่", reason: "ทั้งสองตัวละครอยู่ในเทียร์ Creator-Adjacent (∞ Prismatic) เหนือขอบเขตการวัดด้วยตัวเลข" };
-      if (p1.ons < 0) return { winner: 1, title: `🏆 ผู้ชนะ: ${p1.name}`, reason: `อยู่ในเทียร์ "ไม่สามารถประเมินได้ (∞ Prismatic)" เหนือกว่าคะแนน ${p2.ons.toLocaleString()} ของ ${p2.name}` };
-      if (p2.ons < 0) return { winner: 2, title: `🏆 ผู้ชนะ: ${p2.name}`, reason: `อยู่ในเทียร์ "ไม่สามารถประเมินได้ (∞ Prismatic)" เหนือกว่าคะแนน ${p1.ons.toLocaleString()} ของ ${p1.name}` };
-
-      // Requirement 3: CON Advantage Rule (Normal World Only)
-      const p1HasCon = p1.con !== 'F';
-      const p2HasCon = p2.con !== 'F';
-      if (p1HasCon !== p2HasCon) {
-        const conUser = p1HasCon ? p1 : p2;
-        const noConUser = p1HasCon ? p2 : p1;
-        const conSide = p1HasCon ? 1 : 2;
-        const isSupernatural = noConUser.ons > 500; // > x1 Silver (human/street ceiling)
-        if (!isSupernatural) {
-          return {
-            winner: conSide,
-            title: `🏆 ผู้ชนะ (กฎ CON Advantage): ${conUser.name}`,
-            reason: `${conUser.name} ครอบครองพลังพิเศษ (CON: ${conUser.con}) ขณะที่ ${noConUser.name} ไม่มีพลังพิเศษ (CON: F) และค่าพลังด้านอื่นยังอยู่ในขอบเขตมนุษย์ (ONS ${noConUser.ons.toLocaleString()} ≤ 500) จึงถือว่าฝ่ายที่มีพลังพิเศษได้เปรียบและชนะไปเลย`
-          };
-        }
-      }
-
-      if (p1.ons === p2.ons) return { winner: 0, title: "🤝 เสมอกัน!", reason: `ทั้งสองฝ่ายมีคะแนนพลัง ONS 2.1 เท่ากันที่ ${p1.ons.toLocaleString()} / 1,000,000` };
-
-      const w = p1.ons > p2.ons ? 1 : 2;
-      const winChar = w === 1 ? p1 : p2, loseChar = w === 1 ? p2 : p1;
-      const diff = (winChar.ons - loseChar.ons).toLocaleString();
-      const loseHax = hasHaxOverride(loseChar.ons, loseChar.con);
-      const TIER_ORDER = ['x1', 'x10', 'x100', 'x1,000', 'x10,000', 'x100,000'];
-      const tierGap = Math.abs(TIER_ORDER.indexOf(getScaleTier(winChar.ons).mult) - TIER_ORDER.indexOf(getScaleTier(loseChar.ons).mult));
-      const conSuperior = GRADE_LIST.indexOf(loseChar.con) > GRADE_LIST.indexOf(winChar.con);
-
-      if (loseHax && tierGap <= 1 && conSuperior) {
-        return {
-          winner: 0,
-          haxContest: true,
-          title: `⚡ สูสี / ขึ้นอยู่กับเงื่อนไข Hax Override!`,
-          reason: `${winChar.name} นำด้านคะแนนพลัง ONS (${winChar.ons.toLocaleString()} ต่อ ${loseChar.ons.toLocaleString()}) แต่ ${loseChar.name} อยู่ห่างไม่เกิน 1 สเกลและถือครอง Hax Override ระดับ CON ${loseChar.con}⚡ เหนือกว่า (${winChar.con})`
-        };
-      }
-
-      const haxNote = loseHax ? ` (หมายเหตุ: ${loseChar.name} มี CON ระดับ ${loseChar.con}⚡ ที่อาจพลิกเกมได้ด้วย Hax)` : '';
-      return {
-        winner: w,
-        title: `🏆 ผู้ชนะ: ${winChar.name}`,
-        reason: `เหนือกว่าด้วยคะแนน ONS 2.1 ที่ ${winChar.ons.toLocaleString()} ต่อ ${loseChar.ons.toLocaleString()} (ห่างกัน ${diff} หน่วย)${haxNote}`
-      };
-    }
-
-    // ===== DESCRIPTIONS, ABILITIES, CALCULATIONS & WINNER BACKGROUND =====
-    const CUSTOM_POWER_DESC = {
-      "Rimuru Tempest (EOS / Ultimate Slime)": "ครอบครองพลังงานต้นกำเนิด Turn Null ที่สร้างและลบจักรวาลได้นับหมื่นครั้ง ผสานแก่นปัญญา Manas: Ciel ระดับเกือบสัพพัญญู และการควบคุมกฎเกณฑ์/คอนเซ็ปต์ระดับสูงสุด (Type 1)",
-      "Rimuru Tempest (Awakened Demon Lord)": "จอมมารแท้จริงผู้ถือครองอัลติเมทสกิล Raphael, Beelzebuth และ Uriel",
-      "Kiyotaka Ayanokouji": "ผลผลิตสมบูรณ์แบบจาก White Room รุ่นที่ 4 เชี่ยวชาญศิลปะการต่อสู้ระดับปรมาจารย์ ความเร็วออกตัวระยะประชิดระดับ Subsonic และสติปัญญาการวางแผนชักใยจิตวิทยาระดับเหนือมนุษย์",
-      "Satoru Gojou": "ผู้ใช้ไสยเวทระดับพิเศษเจ้าของดวงตาริคุกันและมุเก็น (Infinity) พร้อมอาณาเขตพรมแดนไร้เขต (Unlimited Void) และ Hollow Purple",
-      "Gokuu Son (MUI)": "ยอดนักรบชาวไซย่าในร่าง Ultra Instinct สมบูรณ์ ตอบสนองอัตโนมัติด้วยความเร็วระดับ MFTL+ พร้อมพลังทำลายล้างระดับพหุจักรวาลตอนต้น",
-      "Ryoumen Sukuna (Heian Form)": "ราชาคำสาปในร่างสมบูรณ์สี่แขน ใช้เทคนิคฟันเฉือน, คมดาบผ่าโลก (World-Cutting Slash), เพลิงฟูกะ และ Malevolent Shrine",
-      "Saitama": "ฮีโร่ผู้ก้าวข้ามขีดจำกัดทางกายภาพ มีพละกำลังและความทนทานระดับมหาศาล พร้อมอัตราการเติบโตแบบก้าวกระโดด",
-      "Jin-Woo Sung (Shadow Monarch)": "จักรพรรดิเงาผู้บัญชาการกองทัพทหารเงาอันไร้ขีดจำกัด มีความคล่องตัวสูงมากและควบคุมมิติเงา",
-      "Monkey D. Luffy (Gear 5)": "ผู้ใช้พลังผลโกมุ โกมุ ตื่นขึ้น (Toon Force) ผสานฮาคิราชันย์และฮาคิเกราะขั้นสูง",
-      "Naruto Uzumaki (Baryon Mode)": "โฮคาเงะรุ่นที่ 7 ในร่างแบริออนโหมดที่ผสานจักระเก้าหางเพื่อสร้างความเร็วและพลังปะทะขั้นสูงสุด"
-    };
-
-    function getGeneralPowerDescription(c) {
-      if (CUSTOM_POWER_DESC[c.name]) return CUSTOM_POWER_DESC[c.name];
-      const tier = getScaleTier(c.ons);
-      if (c.ons < 0) return `ตัวละครระดับผู้สร้างหรือเหนือกรอบการวัด (${c.tag}) จากเรื่อง ${c.series}`;
-      return `ตัวละครสาย ${c.tag} จากเรื่อง ${c.series} (${c.media}) จัดอยู่ในระดับสเกล ${tier.mult} ${tier.name} ค่าสติปัญญา INT ${GRADE_VAL[c.int]}/100 ทักษะต่อสู้ TEC ${c.tec}/100 และระดับพลังพิเศษ CON ${c.con}`;
-    }
-
-    function applyWinnerBackground(winnerChar) {
-      const layer = document.getElementById('winnerBgLayer');
-      if (!winnerChar) { layer.classList.remove('active'); return; }
-      const tier = getScaleTier(winnerChar.ons);
-      const accent = tier.color;
-      layer.innerHTML = `
-        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="winBgGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#080e1e"/><stop offset="55%" stop-color="#141e36"/><stop offset="100%" stop-color="#0f172a"/>
-            </linearGradient>
-            <radialGradient id="winAura" cx="50%" cy="40%" r="52%">
-              <stop offset="0%" stop-color="${accent}" stop-opacity="0.34"/><stop offset="100%" stop-color="${accent}" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="1440" height="900" fill="url(#winBgGrad)"/>
-          <rect width="1440" height="900" fill="url(#winAura)"/>
-          <polygon points="230,610 1210,610 1430,900 10,900" fill="${accent}" opacity="0.10" stroke="${accent}" stroke-width="2" stroke-opacity="0.32"/>
-        </svg>
-      `;
-      layer.classList.add('active');
-    }
-
-    function calcTip(label, text) {
-      const safe = text.replace(/"/g, '&quot;');
-      return `<span class="calc-info-tag" tabindex="0" onclick="toggleCalcTip(this, event)" onmouseenter="AnimeSFX.play('scouterBeep')">ℹ️ ${label}<span class="calc-tooltip">${safe}</span></span>`;
-    }
-
-    function toggleCalcTip(el, e) {
-      if (e) e.stopPropagation();
-      const wasOpen = el.classList.contains('open');
-      document.querySelectorAll('.calc-info-tag.open, .ability-chip.open').forEach(x => x.classList.remove('open'));
-      if (!wasOpen) { el.classList.add('open'); AnimeSFX.play('scouterBeep'); }
-    }
-
-    function getEnergyBenchmarkThai(log10E) {
-      if (log10E < 3) return 'ระดับมนุษย์ทั่วไป–นักกีฬา (Athlete / Street)';
-      if (log10E < 6) return 'ระดับกำแพง–ห้อง (Wall / Small Room)';
-      if (log10E < 10) return 'ระดับอาคาร–ย่านตึก (Building – City Block)';
-      if (log10E < 15) return 'ระดับเมือง–มหานคร (Town – City)';
-      if (log10E < 20) return 'ระดับภูเขา–เกาะ (Mountain – Island)';
-      if (log10E < 26) return 'ระดับประเทศ–ทวีป (Country – Multi-Continent)';
-      if (log10E < 33) return 'ระดับดวงจันทร์–ดาวเคราะห์ (Moon – Planet)';
-      if (log10E < 46) return 'ระดับดาวฤกษ์–ระบบสุริยะ (Star – Solar System)';
-      if (log10E < 68) return 'ระดับกาแล็กซี–กลุ่มกาแล็กซี (Galaxy – Multi-Galaxy)';
-      return 'ระดับจักรวาล (Universe – High Universe)';
-    }
-
-    function getDetailedCalculationHTML(c) {
-      const tier = getScaleTier(c.ons);
-      const hax = hasHaxOverride(c.ons, c.con);
-      const tipIntCon = calcTip(
-        `ที่มา INT ${GRADE_VAL[c.int]} / CON ${c.con}`,
-        `INT ของ ${c.name} แปลงเป็นตัวเลขได้ ${GRADE_VAL[c.int]}/100 และแยก CON ระดับ ${c.con} ออกมาแสดงเป็นตราผนึกข้างกราฟ`
-      );
-      if (c.ons < 0) {
-        return `
-          <div class="calc-box">
-            <div class="calc-title"><span>🧮 การคำนวณพลัง ONS 2.1</span><span style="color:${tier.color}">Creator Gate</span></div>
-            <div class="calc-step">
-              <span class="calc-step-label">1. ด่านที่ 0 (Creator Gate): ผ่านเงื่อนไขระดับผู้สร้าง</span>
-              <div class="calc-formula">Result = Unmeasurable (∞ Prismatic) | INT: ${GRADE_VAL[c.int]} | TEC: ${c.tec} | CON: ${c.con}</div>
-            </div>
-          </div>
-        `;
-      }
-      let step2HTML = '';
-      if (c.ons <= 330000) {
-        const spdMod = Math.round(((c.spd - 65) / 35) * 0.05 * 1000) / 1000;
-        const durMod = Math.round(((c.dur - 65) / 35) * 0.03 * 1000) / 1000;
-        const strMod = Math.round(((c.str - 65) / 35) * 0.02 * 1000) / 1000;
-        const tecMod = Math.round(((c.tec - 65) / 35) * 0.02 * 1000) / 1000;
-        const mPhysRaw = 1.0 + spdMod + durMod + strMod + tecMod;
-        const mPhys = Math.max(0.85, Math.min(1.12, Math.round(mPhysRaw * 100) / 100));
-        const eBase = Math.round((c.ons / mPhys) * 10) / 10;
-        const log10E = Math.round(Math.pow(Math.max(1, eBase / 4.5), 1 / 2.45) * 100) / 100;
-        const bench = getEnergyBenchmarkThai(log10E);
-        step2HTML = `
-          <div class="calc-step">
-            <span class="calc-step-label">2. ฐานพลังงานลอการิทึม (Zone 1A) ${calcTip(`ที่มาของ ${log10E}`, `พลังงานอ้างอิง ≈ 10^${log10E} จูล (${bench}) จากวีรกรรมในเรื่อง ${c.series}`)}</span>
-            <div class="calc-formula">E_base = 4.5 × (${log10E})^2.45 ≈ ${eBase.toLocaleString()} หน่วย</div>
-          </div>
-          <div class="calc-step">
-            <span class="calc-step-label">3. ตัวคูณสมรรถนะกายภาพ & ทักษะ (M_phys) ${calcTip(`ที่มาของ ${mPhys.toFixed(2)}x`, `คำนวณจาก SPD(${c.spd}), DUR(${c.dur}), STR(${c.str}), TEC(${c.tec}) → จำกัดช่วง [0.85x, 1.12x] ได้ ${mPhys.toFixed(2)}x`)}</span>
-            <div class="calc-formula">ONS 2.1 Score = ${eBase.toLocaleString()} × ${mPhys.toFixed(2)} = ${c.ons.toLocaleString()} / 1,000,000</div>
-          </div>
-        `;
-      } else {
-        step2HTML = `
-          <div class="calc-step">
-            <span class="calc-step-label">2. สมการลู่เข้าย่านมิติสูง / พหุจักรวาล (Zone 1B–2D)</span>
-            <div class="calc-formula">ONS 2.1 Score = ${c.ons.toLocaleString()} / 1,000,000 (${c.tag})</div>
-          </div>
-        `;
-      }
-      return `
-        <div class="calc-box">
-          <div class="calc-title"><span>🧮 การคำนวณพลัง ONS 2.1 อย่างละเอียด</span><span style="color:${tier.color}">${tier.mult} ${tier.name}</span></div>
-          ${step2HTML}
-          <div class="calc-step">
-            <span class="calc-step-label">4. ค่า INT (ตัวเลข), TEC (ทักษะต่อสู้) และตราผนึก CON ${tipIntCon}</span>
-            <div>INT: <strong>${GRADE_VAL[c.int]}/100</strong> • TEC: <strong>${c.tec}/100</strong> • CON: <strong>${c.con}${hax ? '⚡' : ''}</strong></div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderMatchupSummary(p1, p2) {
-      const t1 = getScaleTier(p1.ons), t2 = getScaleTier(p2.ons);
-      let ratioText = 'ไม่สามารถเทียบอัตราส่วนได้';
-      if (p1.ons > 0 && p2.ons > 0) {
-        const hi = Math.max(p1.ons, p2.ons), lo = Math.min(p1.ons, p2.ons);
-        const who = p1.ons === p2.ons ? 'เท่ากัน' : (p1.ons > p2.ons ? p1.name : p2.name);
-        ratioText = p1.ons === p2.ons ? '1.00x (เท่ากัน)' : `${(hi / lo).toFixed(2)}x (${who} สูงกว่า)`;
-      }
-      const cmp = (v1, v2) => v1 === v2 ? 'เสมอกัน' : (v1 > v2 ? `${p1.name} (+${v1 - v2})` : `${p2.name} (+${v2 - v1})`);
-      document.getElementById('matchupSummary').innerHTML = `
-        <div class="matchup-summary-title">📊 สรุปการเปรียบเทียบจุดได้เปรียบ-เสียเปรียบ (Head-to-Head ONS 2.1)</div>
-        <div class="matchup-grid">
-          <div class="matchup-item"><div class="matchup-item-k">อัตราส่วนคะแนน ONS 2.1</div><div class="matchup-item-v" style="color:#fde047">${ratioText}</div></div>
-          <div class="matchup-item"><div class="matchup-item-k">สเกลตัวคูณ (P1 vs P2)</div><div class="matchup-item-v"><span style="color:${t1.color}">${t1.mult}</span> vs <span style="color:${t2.color}">${t2.mult}</span></div></div>
-          <div class="matchup-item"><div class="matchup-item-k">ได้เปรียบ ATK / DUR</div><div class="matchup-item-v">${cmp(p1.atk + p1.dur, p2.atk + p2.dur)}</div></div>
-          <div class="matchup-item"><div class="matchup-item-k">ได้เปรียบทักษะต่อสู้ (TEC)</div><div class="matchup-item-v">${cmp(p1.tec, p2.tec)}</div></div>
-          <div class="matchup-item"><div class="matchup-item-k">ได้เปรียบสติปัญญา (INT)</div><div class="matchup-item-v">${cmp(GRADE_VAL[p1.int], GRADE_VAL[p2.int])}</div></div>
-          <div class="matchup-item"><div class="matchup-item-k">ระดับพลังพิเศษ (CON)</div><div class="matchup-item-v">${p1.con} vs ${p2.con}</div></div>
-        </div>
-      `;
-    }
-
-    const CUSTOM_ABILITIES = {
-      "Rimuru Tempest (EOS / Ultimate Slime)": ["Turn Null", "Manas: Ciel", "Azathoth", "Conceptual Manipulation Type 1"],
-      "Rimuru Tempest (Awakened Demon Lord)": ["Raphael: Lord of Wisdom", "Beelzebuth: Lord of Gluttony", "Uriel: Lord of Vows"],
-      "Kiyotaka Ayanokouji": ["ศิลปะการต่อสู้ White Room รุ่นที่ 4", "ความเร็วออกตัว Subsonic", "Perfect Memory & จิตวิทยา"],
-      "Satoru Gojou": ["มุเก็น (Infinity)", "ดวงตาริคุกัน (Six Eyes)", "Unlimited Void", "Hollow Purple"],
-      "Gokuu Son (MUI)": ["Mastered Ultra Instinct", "Kamehameha", "Instant Transmission", "Hakai"],
-      "Ryoumen Sukuna (Heian Form)": ["Cleave & Dismantle", "World-Cutting Slash", "Malevolent Shrine", "Divine Flame: Fuga"]
-    };
-
-    function getSignatureAbilities(c) {
-      if (CUSTOM_ABILITIES[c.name]) return CUSTOM_ABILITIES[c.name];
-      const list = (c.tag || '').split(/[\/&]/).map(s => s.trim()).filter(Boolean).slice(0, 2);
-      list.push(`ทักษะต่อสู้ TEC ${c.tec}/100`);
-      if (c.con !== 'F') list.push(`พลังพิเศษ CON ระดับ ${c.con}`);
-      return list.slice(0, 4);
-    }
-
-    function toggleAbilityTip(el, e) {
-      if (e) e.stopPropagation();
-      const wasOpen = el.classList.contains('open');
-      document.querySelectorAll('.ability-chip.open').forEach(x => x.classList.remove('open'));
-      if (!wasOpen) { el.classList.add('open'); AnimeSFX.play('scouterBeep'); }
-    }
-
-    document.addEventListener('click', () => {
-      document.querySelectorAll('.ability-chip.open, .calc-info-tag.open').forEach(x => x.classList.remove('open'));
-    });
-
-    function renderResultCard(elId, c, sideLabel, isWinner) {
-      const tier = getScaleTier(c.ons);
-      const scoreText = c.ons < 0 ? 'ไม่สามารถประเมินได้' : `${c.ons.toLocaleString()} / 1,000,000`;
-      const abilities = getSignatureAbilities(c);
-      const axisStats = getCharacterAxisStats(c);
-
-      const card = document.getElementById(elId);
-      card.className = 'result-card' + (isWinner ? ' is-winner' : '');
-      card.innerHTML = `
+    function renderResultCard(elId, c, side, isWin) {
+      const t = getScaleTier(c.ons), cs = getConGradeStyle(c.con);
+      document.getElementById(elId).className = 'result-card' + (isWin ? ' is-winner' : '');
+      document.getElementById(elId).innerHTML = `
         <div class="result-head">
-          <div class="result-portrait" data-char-portrait="${c.id}">${renderPortraitHTML(c)}</div>
-          <div class="result-head-info">
-            <div>
-              <div style="font-size:11px;font-weight:800;color:${sideLabel === 'P1' ? 'var(--p1)' : 'var(--p2)'};letter-spacing:1px;">
-                ${sideLabel} ${isWinner ? '• WINNER 🏆' : ''}
-              </div>
-              <div class="result-name">${c.name}</div>
-              <div class="result-series">${c.series} • ${c.media}</div>
-            </div>
-            <div class="ons-score-box" style="margin-bottom:0;">
-              <div class="ons-score-row">
-                <div class="ons-score-num" style="color:${tier.color}">${scoreText}</div>
-                <span class="tier-badge" style="background:${tier.color};color:${tier.text}">${tier.mult} ${tier.name}</span>
-              </div>
-              <div class="power-code">${formatPowerCode(c)}</div>
-            </div>
+          <div class="result-portrait">${renderPortraitHTML(c)}</div>
+          <div style="flex:1;">
+            <div style="font-size:11px;font-weight:800;color:${side==='P1'?'var(--p1)':'var(--p2)'}">${side} ${isWin?'• WINNER 🏆':''}</div>
+            <div style="font-size:20px;font-weight:900;">${c.name}</div>
+            <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">${c.series} • ${c.media}</div>
+            <div style="font-size:22px;font-weight:900;color:${t.color}">${c.ons<0?'ไม่สามารถประเมินได้':c.ons.toLocaleString()} (${t.mult})</div>
           </div>
         </div>
-
-        <div class="power-desc-box" style="border-left-color:${tier.color}">
-          <div class="power-desc-title">ข้อมูลพลังทั่วไปและความสามารถ</div>
-          <div>${getGeneralPowerDescription(c)}</div>
-        </div>
-
         <div class="abilities-box">
-          <div class="abilities-title">⚡ ความสามารถเด่นของตัวละคร (ชี้เมาส์หรือแตะเพื่อดูคำอธิบาย)</div>
-          <div class="abilities-list">
-            ${abilities.map(ab => `<span class="ability-chip" tabindex="0" onclick="toggleAbilityTip(this, event)" onmouseenter="AnimeSFX.play('scouterBeep')">${ab}<span class="ability-tooltip">ความสามารถสำคัญของ ${c.name} จากเรื่อง ${c.series} (${ab})</span></span>`).join('')}
-          </div>
+          <div style="font-size:11px;font-weight:800;color:#38bdf8;">⚡ จุดเด่น: ${c.tag}</div>
         </div>
-
-        <!-- ONS 2.1: 6-Axis Radar Chart (ATK/DUR/SPD/STR/TEC/INT) + Separate CON Seal with Gimmick -->
         <div class="radar-con-layout">
           <div class="radar-wrap">${createHexagonRadarSVG(c)}</div>
-          ${createConSealHTML(c)}
+          <div class="con-seal-panel" style="--con-color:${cs.color};--con-spin:${cs.spin};">
+            <div style="font-size:10px;color:var(--muted);font-weight:800;">CONCEPT / HAX</div>
+            <div class="con-orb"><div class="con-ring-outer"></div><div class="con-ring-inner"></div><div class="con-grade-letter">${c.con}</div></div>
+          </div>
         </div>
-
-        <div class="radar-axis-legend">
-          <span style="font-size:11px;color:#94a3b8;">🎨 กราฟ 6 เหลี่ยมแสดง <strong style="color:#fde68a">ATK, DUR, SPD, STR, TEC และ INT (ตัวเลข)</strong> • แยกเกรด <strong style="color:#7dd3fc">CON</strong> ไว้ที่ตราผนึกด้านข้าง</span>
-        </div>
-
-        <div class="stats-table">
-          ${axisStats.map(s => `
-            <div class="stat-item">
-              <div class="stat-top">
-                <span style="color:#e2e8f0">${s.label}</span>
-                <span style="color:${s.tier.color}">${s.disp} <small style="opacity:0.85">(${s.tier.mult})</small></span>
-              </div>
-              <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${s.val}%;background:${s.tier.color}"></div></div>
-            </div>
-          `).join('')}
-        </div>
-
-        ${getDetailedCalculationHTML(c)}
       `;
     }
 
     function startBattle() {
       if (!selectedP1 || !selectedP2) return;
-      const leftEl = document.getElementById('clashLeft');
-      const rightEl = document.getElementById('clashRight');
-      leftEl.setAttribute('data-char-portrait', selectedP1.id);
-      rightEl.setAttribute('data-char-portrait', selectedP2.id);
-      leftEl.innerHTML = renderPortraitHTML(selectedP1);
-      rightEl.innerHTML = renderPortraitHTML(selectedP2);
-
-      const overlay = document.getElementById('clashOverlay');
-      overlay.classList.add('active');
-      AnimeSFX.play('powerUp');
-      setTimeout(() => AnimeSFX.play('flashStep'), 320);
-      setTimeout(() => AnimeSFX.play('clashImpact'), 620);
-      setTimeout(() => { overlay.classList.remove('active'); showResults(); }, 2000);
+      document.getElementById('floatingBattleDock').classList.remove('visible');
+      document.getElementById('clashLeft').innerHTML = renderPortraitHTML(selectedP1);
+      document.getElementById('clashRight').innerHTML = renderPortraitHTML(selectedP2);
+      const ov = document.getElementById('clashOverlay');
+      ov.classList.add('active');
+      AnimeSFX.play('powerUp'); setTimeout(()=>AnimeSFX.play('flashStep'),320); setTimeout(()=>AnimeSFX.play('clashImpact'),620);
+      setTimeout(()=>{ ov.classList.remove('active'); showResults(); }, 2000);
     }
 
-    function applyResultsOutcome(playAudio = false) {
-      const r1 = getWorldRule(selectedP1), r2 = getWorldRule(selectedP2);
-      let activeRule = activeWorldRuleMode === 'P1' ? r1 : (activeWorldRuleMode === 'P2' ? r2 : null);
+    // ===== IN-APP BACK / FORWARD NAVIGATION HISTORY =====
+    let navHistory = ['1v1'];
+    let navIndex = 0;
 
-      const outcome = activeRule
-        ? evaluateUnderWorldRule(selectedP1, selectedP2, activeRule)
-        : evaluateWinner(selectedP1, selectedP2);
-
-      document.getElementById('winnerKicker').textContent = activeRule ? `🌐 ผลการประลองภายใต้${activeRule.shortName}` : 'ผลการประลอง ONS 2.1 (โลกปกติ)';
-      document.getElementById('winnerTitle').textContent = outcome.title;
-      document.getElementById('winnerReason').textContent = outcome.reason;
-      renderWorldRuleBar(selectedP1, selectedP2);
-
-      const guessOutcomeEl = document.getElementById('guessOutcome');
-      if (activeWorldRuleMode === 'NEUTRAL' && guessMode && userGuess !== null) {
-        const pickedLabel = userGuess === 0 ? 'มีโอกาสเสมอ / สูสี' : `${userGuess === 1 ? selectedP1.name : selectedP2.name} ชนะ`;
-        if (outcome.winner === userGuess) {
-          guessOutcomeEl.innerHTML = `<span class="guess-result-badge correct">🎉 คุณทายถูก! (คุณทายว่า ${pickedLabel})</span>`;
-          if (playAudio) AnimeSFX.play('guessCorrect');
-        } else {
-          guessOutcomeEl.innerHTML = `<span class="guess-result-badge wrong">❌ คุณทายผิด! (คุณทายว่า ${pickedLabel})</span>`;
-          if (playAudio) AnimeSFX.play('guessWrong');
-        }
-      } else {
-        guessOutcomeEl.innerHTML = '';
-        if (playAudio) AnimeSFX.play('victory');
-      }
-
-      renderResultCard('resCardP1', selectedP1, 'P1', outcome.winner === 1);
-      renderResultCard('resCardP2', selectedP2, 'P2', outcome.winner === 2);
-      renderMatchupSummary(selectedP1, selectedP2);
-
-      // Requirement 4: Apply World Theme when a special world is selected, otherwise normal winner background
-      if (!applyWorldThemeBackground(activeRule)) {
-        const winnerChar = outcome.winner === 1 ? selectedP1 : (outcome.winner === 2 ? selectedP2 : selectedP1);
-        applyWinnerBackground(winnerChar);
-      }
+    function updateNavButtons() {
+      const bBack = document.getElementById('btnNavBack');
+      const bFwd = document.getElementById('btnNavFwd');
+      if (bBack) bBack.disabled = navIndex <= 0;
+      if (bFwd) bFwd.disabled = navIndex >= navHistory.length - 1;
     }
 
-    function showResults() {
-      activeWorldRuleMode = 'NEUTRAL';
-      applyResultsOutcome(true);
+    function pushNavView(viewName) {
+      if (navHistory[navIndex] === viewName) { updateNavButtons(); return; }
+      navHistory = navHistory.slice(0, navIndex + 1);
+      navHistory.push(viewName);
+      navIndex = navHistory.length - 1;
+      updateNavButtons();
+    }
+
+    function applyNavView(viewName) {
+      closeDraftPickModal();
+      clearTimeout(draftBattleTimer);
+      document.getElementById('clashOverlay').classList.remove('active');
+      document.getElementById('selectionView').style.display = viewName === '1v1' ? 'block' : 'none';
+      document.getElementById('resultsView').className = viewName === 'results' ? 'results-view active' : 'results-view';
+      document.getElementById('draftView').classList.toggle('active', viewName === 'draft');
+      document.getElementById('btnMode1v1').classList.toggle('active', viewName !== 'draft');
+      document.getElementById('btnModeDraft').classList.toggle('active', viewName === 'draft');
+      if (viewName === '1v1') updateFloatingDock();
+      else document.getElementById('floatingBattleDock').classList.remove('visible');
+      if (viewName === 'draft') {
+        if (draftPhase === 'IDLE') startNewDraftGame(); else renderDraftView();
+      }
+      updateNavButtons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function navStep(delta) {
+      const nextIdx = navIndex + delta;
+      if (nextIdx < 0 || nextIdx >= navHistory.length) return;
+      AnimeSFX.play('selectChar');
+      navIndex = nextIdx;
+      applyNavView(navHistory[navIndex]);
+    }
+
+    function showResults(customOutcome = null) {
+      const out = customOutcome || evaluateWinner(selectedP1, selectedP2);
+      document.getElementById('winnerTitle').textContent = out.title;
+      document.getElementById('winnerReason').textContent = out.reason;
+      renderResultCard('resCardP1', selectedP1, 'P1', out.winner===1);
+      renderResultCard('resCardP2', selectedP2, 'P2', out.winner===2);
       document.getElementById('selectionView').style.display = 'none';
       document.getElementById('resultsView').classList.add('active');
+      pushNavView('results');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function backToSelection() {
-      applyWinnerBackground(null);
       document.getElementById('resultsView').className = 'results-view';
+      if (viewingDraftDetail) {
+        viewingDraftDetail = false;
+        document.getElementById('draftView').classList.add('active');
+        pushNavView('draft');
+        return;
+      }
       document.getElementById('selectionView').style.display = 'block';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      updateFloatingDock();
+      pushNavView('1v1');
     }
 
-    // Initial Render + Prebuilt images.json Loader
-    fetch('./images.json')
-      .then(r => r.ok ? r.json() : null)
-      .then(map => {
-        if (!map) return;
-        CHARACTERS.forEach(c => {
-          const url = map[c.id] || map[c.name];
-          if (url && url !== 'NONE') IMAGE_CACHE[c.id] = url;
+    // ===== 5v5 DRAFT MODE (PRIORITY 1-4: AUGMENTS, REROLL, CAPTAIN, SPECIAL ARENA, SUDDEN DEATH) =====
+    let draftPhase = 'IDLE'; // 'AUGMENT' | 'DRAFTING' | 'ORDERING' | 'BATTLING' | 'SUDDEN_DEATH' | 'FINISHED'
+    let draftAugmentChoices = [], activeDraftAugment = null;
+    let draftRerollsLeft = 2;
+    let draftQuotas = [], draftRound = 0, draftPool = [];
+    let draftPlayerTeam = [], draftBotTeam = [];
+    let draftPlayerCaptainIdx = 0, draftBotCaptainIdx = 0;
+    let draftSpecialSlots = {}; // { slotIdx: specialArenaObj }
+    let draftRevealedBotSlots = new Set();
+    let standArrowUsed = false;
+    let draftMatchResults = [], draftBattleTimer = null, dragSrcIdx = null;
+    let suddenDeathPool = [];
+
+    function shuffleArr(a) { const r=a.slice(); for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];} return r; }
+    function closeDraftPickModal() { const m = document.getElementById('draftPickModal'); m.classList.remove('active'); m.innerHTML = ''; }
+
+    function switchAppMode(mode) {
+      AnimeSFX.play('selectChar'); viewingDraftDetail = false; closeDraftPickModal();
+      clearTimeout(draftBattleTimer); document.getElementById('clashOverlay').classList.remove('active');
+      document.getElementById('btnMode1v1').classList.toggle('active', mode==='1v1');
+      document.getElementById('btnModeDraft').classList.toggle('active', mode==='draft');
+      if (mode === 'draft') {
+        document.getElementById('selectionView').style.display = 'none';
+        document.getElementById('resultsView').className = 'results-view';
+        document.getElementById('floatingBattleDock').classList.remove('visible');
+        document.getElementById('draftView').classList.add('active');
+        if (draftPhase === 'IDLE') startNewDraftGame(); else renderDraftView();
+      } else {
+        document.getElementById('draftView').classList.remove('active');
+        document.getElementById('selectionView').style.display = 'block';
+        updateFloatingDock();
+      }
+      pushNavView(mode);
+    }
+
+    function getDraftTierCandidates(mult, excludeIds) {
+      const ORDER = ['x1','x10','x100','x1,000','x10,000','x100,000'];
+      const ti = ORDER.indexOf(mult);
+      let list = CHARACTERS.filter(c => c.ons > 0 && !excludeIds.has(c.id) && getScaleTier(c.ons).mult === mult);
+      if (list.length < 6) list = CHARACTERS.filter(c => c.ons > 0 && !excludeIds.has(c.id) && Math.abs(ORDER.indexOf(getScaleTier(c.ons).mult)-ti)<=1);
+      return list;
+    }
+
+    function startNewDraftGame() {
+      clearTimeout(draftBattleTimer); closeDraftPickModal();
+      document.getElementById('clashOverlay').classList.remove('active');
+      AnimeSFX.play('randomRoll');
+      const TIERS = ['x1','x10','x100','x1,000','x10,000'];
+      draftQuotas = Array.from({length:5}, () => TIERS[Math.floor(Math.random()*TIERS.length)]);
+      draftRound = 0; draftPool = []; draftPlayerTeam = []; draftBotTeam = []; draftMatchResults = [];
+      draftPlayerCaptainIdx = 0; draftBotCaptainIdx = Math.floor(Math.random()*5);
+      draftRerollsLeft = 2; activeDraftAugment = null; standArrowUsed = false;
+      draftRevealedBotSlots = new Set();
+
+      // Pick 1 Special Intelligence Arena slot randomly (0..4)
+      draftSpecialSlots = {};
+      const spSlot = Math.floor(Math.random()*5);
+      draftSpecialSlots[spSlot] = SPECIAL_DRAFT_ARENAS[Math.floor(Math.random()*SPECIAL_DRAFT_ARENAS.length)];
+
+      // Phase 1: Offer 3 random Anime Emblem Augments
+      draftAugmentChoices = shuffleArr(DRAFT_AUGMENTS).slice(0, 3);
+      draftPhase = 'AUGMENT';
+      renderDraftView();
+      openAugmentModal();
+    }
+
+    function openAugmentModal() {
+      const m = document.getElementById('draftPickModal');
+      m.innerHTML = `
+        <div class="gs-shop-box">
+          <div class="gs-shop-head">
+            <div>
+              <div class="gs-shop-title">✨ เลือกการ์ด Augment ประจำเกม (เลือก 1 จาก 3 ใบ)</div>
+              <div class="gs-shop-sub">การ์ดเสริมกลยุทธ์อิงสัญลักษณ์อนิเมะดัง — มีผลตลอดทั้งเกมดราฟต์ 5v5 นี้</div>
+            </div>
+          </div>
+          <div class="gs-aug-grid">
+            ${draftAugmentChoices.map((a, idx) => `
+              <div class="gs-aug-card" style="animation-delay:${idx*70}ms" onclick="pickDraftAugment('${a.id}')">
+                <div class="gs-aug-svg">${a.svg}</div>
+                <div class="gs-aug-series">${a.series}</div>
+                <div class="gs-aug-name">${a.name}</div>
+                <div class="gs-aug-desc">${a.desc}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      m.classList.add('active');
+    }
+
+    function pickDraftAugment(augId) {
+      const aug = DRAFT_AUGMENTS.find(x => x.id === augId); if (!aug) return;
+      AnimeSFX.play('powerUp');
+      activeDraftAugment = aug;
+      if (aug.id === 'merry') draftRerollsLeft = 4;
+      if (aug.id === 'king') {
+        const freeSlots = [0,1,2,3,4].filter(i => !draftSpecialSlots[i]);
+        const extra = freeSlots[Math.floor(Math.random()*freeSlots.length)];
+        draftSpecialSlots[extra] = SPECIAL_DRAFT_ARENAS[Math.floor(Math.random()*SPECIAL_DRAFT_ARENAS.length)];
+      }
+      if (aug.id === 'wings') {
+        const slots = shuffleArr([0,1,2,3,4]).slice(0, 2);
+        draftRevealedBotSlots = new Set(slots);
+      }
+      closeDraftPickModal();
+      draftPhase = 'DRAFTING';
+      renderDraftView();
+    }
+
+    function openDraftPickModal() {
+      const m = document.getElementById('draftPickModal');
+      m.innerHTML = `
+        <div class="gs-shop-box">
+          <div class="gs-shop-head">
+            <div>
+              <div class="gs-shop-title">✨ DRAFT SHOP — รอบที่ ${draftRound + 1} / 5</div>
+              <div class="gs-shop-sub">เลือก 1 ตัวละครเข้าทีม (ทั้ง 5 ตัวอยู่ในสเกลใกล้เคียงกัน และซ่อนค่าพลังไว้ก่อน)</div>
+            </div>
+            <button class="btn-reroll" onclick="rerollDraftPool()" ${draftRerollsLeft <= 0 ? 'disabled' : ''}>🔄 Reroll (เหลือ ${draftRerollsLeft} ครั้ง)</button>
+          </div>
+          <div class="gs-shop-grid">
+            ${draftPool.map((c, idx) => `
+              <div class="gs-champ-card" style="animation-delay:${idx*60}ms" onclick="pickDraftCharacter(${c.id})">
+                <div class="portrait-layer">${renderPortraitHTML(c)}</div>
+                <div class="gs-champ-overlay">
+                  <div class="gs-champ-media">${c.media}</div>
+                  <div class="gs-champ-name">${c.name}</div>
+                  <div class="gs-champ-series">${c.series}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      m.classList.add('active');
+    }
+
+    function rollDraftRound() {
+      if (draftPhase !== 'DRAFTING' || draftRound >= 5) return;
+      AnimeSFX.play('randomRoll');
+      const used = new Set([...draftPlayerTeam.map(x=>x.id), ...draftBotTeam.map(x=>x.id)]);
+      draftPool = shuffleArr(getDraftTierCandidates(draftQuotas[draftRound], used)).slice(0, 5);
+      openDraftPickModal();
+    }
+
+    function rerollDraftPool() {
+      if (draftRerollsLeft <= 0 || draftPhase !== 'DRAFTING') return;
+      draftRerollsLeft--;
+      AnimeSFX.play('randomRoll');
+      const used = new Set([...draftPlayerTeam.map(x=>x.id), ...draftBotTeam.map(x=>x.id), ...draftPool.map(x=>x.id)]);
+      const next = shuffleArr(getDraftTierCandidates(draftQuotas[draftRound], used)).slice(0, 5);
+      if (next.length > 0) draftPool = next;
+      openDraftPickModal();
+    }
+
+    function pickDraftCharacter(charId) {
+      if (draftPhase !== 'DRAFTING') return;
+      const picked = draftPool.find(c => c.id === charId); if (!picked) return;
+      AnimeSFX.play('selectChar'); closeDraftPickModal();
+      draftPlayerTeam.push({ ...picked });
+      const used = new Set([...draftPlayerTeam.map(x=>x.id), ...draftBotTeam.map(x=>x.id)]);
+      const botCand = shuffleArr(getDraftTierCandidates(draftQuotas[draftRound], used));
+      if (botCand.length > 0) draftBotTeam.push({ ...botCand[0] });
+      draftPool = []; draftRound++;
+      if (draftRound >= 5) { draftBotTeam = shuffleArr(draftBotTeam); draftPhase = 'ORDERING'; }
+      renderDraftView();
+    }
+
+    function setDraftCaptain(idx) {
+      if (draftPhase !== 'ORDERING') return;
+      AnimeSFX.play('scouterBeep'); draftPlayerCaptainIdx = idx; renderDraftView();
+    }
+
+    function useStandArrowOn(idx) {
+      if (draftPhase !== 'ORDERING' || standArrowUsed || !activeDraftAugment || activeDraftAugment.id !== 'arrow') return;
+      AnimeSFX.play('powerUp');
+      const c = draftPlayerTeam[idx];
+      c.con = upgradeConGrade(c.con);
+      c._arrowUpgraded = true;
+      standArrowUsed = true;
+      renderDraftView();
+    }
+
+    function moveDraftOrder(idx, dir) {
+      const t = idx + dir; if (t < 0 || t >= draftPlayerTeam.length) return;
+      AnimeSFX.play('scouterBeep');
+      [draftPlayerTeam[idx], draftPlayerTeam[t]] = [draftPlayerTeam[t], draftPlayerTeam[idx]];
+      if (draftPlayerCaptainIdx === idx) draftPlayerCaptainIdx = t;
+      else if (draftPlayerCaptainIdx === t) draftPlayerCaptainIdx = idx;
+      renderDraftView();
+    }
+
+    function reorderDraftPlayerTeam(fromIdx, toIdx) {
+      if (fromIdx === toIdx) return;
+      AnimeSFX.play('scouterBeep');
+      const capChar = draftPlayerTeam[draftPlayerCaptainIdx];
+      const [moved] = draftPlayerTeam.splice(fromIdx, 1);
+      draftPlayerTeam.splice(toIdx, 0, moved);
+      draftPlayerCaptainIdx = draftPlayerTeam.indexOf(capChar);
+      renderDraftView();
+    }
+
+    function attachDraftDragEvents() {
+      if (draftPhase !== 'ORDERING') return;
+      document.querySelectorAll('#draftPlayerSlotList .draft-slot-row.draggable-slot').forEach(row => {
+        const idx = Number(row.dataset.slotIdx);
+        row.addEventListener('dragstart', e => { dragSrcIdx = idx; row.classList.add('dragging'); });
+        row.addEventListener('dragover', e => { e.preventDefault(); row.classList.add('drag-over'); });
+        row.addEventListener('dragleave', () => row.classList.remove('drag-over'));
+        row.addEventListener('drop', e => { e.preventDefault(); row.classList.remove('drag-over'); if (dragSrcIdx!==null) reorderDraftPlayerTeam(dragSrcIdx, idx); dragSrcIdx=null; });
+        row.addEventListener('dragend', () => { row.classList.remove('dragging'); dragSrcIdx=null; });
+        let tIdx = null;
+        row.addEventListener('touchstart', e => { if (e.target.closest('button')) return; dragSrcIdx = idx; tIdx = idx; row.classList.add('dragging'); }, { passive: true });
+        row.addEventListener('touchmove', e => {
+          if (dragSrcIdx === null) return; e.preventDefault();
+          const el = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+          const over = el ? el.closest('#draftPlayerSlotList .draft-slot-row.draggable-slot') : null;
+          document.querySelectorAll('#draftPlayerSlotList .drag-over').forEach(x=>x.classList.remove('drag-over'));
+          if (over) { over.classList.add('drag-over'); tIdx = Number(over.dataset.slotIdx); }
+        }, { passive: false });
+        row.addEventListener('touchend', () => {
+          row.classList.remove('dragging');
+          document.querySelectorAll('#draftPlayerSlotList .drag-over').forEach(x=>x.classList.remove('drag-over'));
+          if (dragSrcIdx!==null && tIdx!==null && dragSrcIdx!==tIdx) reorderDraftPlayerTeam(dragSrcIdx, tIdx);
+          dragSrcIdx=null; tIdx=null;
         });
-        saveImageCache();
-        renderRoster();
-      })
-      .catch(() => {});
+      });
+    }
+
+    function runSingleClash(pChar, bChar, label, onDone) {
+      document.getElementById('clashLeft').innerHTML = renderPortraitHTML(pChar);
+      document.getElementById('clashRight').innerHTML = renderPortraitHTML(bChar);
+      const ov = document.getElementById('clashOverlay');
+      ov.querySelector('.clash-sub').textContent = `${label}: ${pChar.name} VS ${bChar.name}`;
+      ov.classList.add('active');
+      AnimeSFX.play('powerUp'); setTimeout(()=>AnimeSFX.play('flashStep'),320); setTimeout(()=>AnimeSFX.play('clashImpact'),620);
+      draftBattleTimer = setTimeout(() => { ov.classList.remove('active'); onDone(); }, 2000);
+    }
+
+    function startDraftBattle() {
+      if (draftPhase !== 'ORDERING') return;
+      draftPhase = 'BATTLING'; draftMatchResults = []; renderDraftView();
+      let idx = 0;
+      function nextPair() {
+        if (idx >= 5) {
+          const pPts = draftMatchResults.reduce((s,m)=>s+m.pPts, 0);
+          const bPts = draftMatchResults.reduce((s,m)=>s+m.bPts, 0);
+          if (pPts === bPts) {
+            triggerSuddenDeath();
+          } else {
+            draftPhase = 'FINISHED'; AnimeSFX.play('victory'); renderDraftView();
+          }
+          return;
+        }
+        const pChar = draftPlayerTeam[idx], bChar = draftBotTeam[idx];
+        const spArena = draftSpecialSlots[idx] || null;
+        runSingleClash(pChar, bChar, `คู่ที่ ${idx+1}/5${spArena?' (สนามพิเศษ)':''}`, () => {
+          let res;
+          if (spArena) {
+            const s1 = spArena.scoreFn(pChar), s2 = spArena.scoreFn(bChar);
+            const w = Math.abs(s1-s2)<1.5 ? 0 : (s1>s2?1:2);
+            res = { winner: w, title: w===0?'🤝 เสมอในสนามพิเศษ':`🏆 ชนะใน${spArena.name}`, reason: `คะแนนกฎโลก ${Math.round(s1)} vs ${Math.round(s2)}` };
+          } else {
+            res = evaluateWinner(pChar, bChar);
+          }
+          let pPts = 0, bPts = 0, bonusNote = '';
+          if (res.winner === 1) {
+            pPts = 1;
+            if (idx === draftPlayerCaptainIdx) { pPts = 2; bonusNote = '⭐ กัปตัน +2'; }
+            if (activeDraftAugment && activeDraftAugment.id === 'drill' && (MULT_RANK[getScaleTier(pChar.ons).mult] < MULT_RANK[getScaleTier(bChar.ons).mult])) {
+              pPts = Math.max(pPts, 2); bonusNote = '🌀 Core Drill +2';
+            }
+          } else if (res.winner === 2) {
+            bPts = 1;
+            if (idx === draftBotCaptainIdx) { bPts = 2; bonusNote = '⭐ กัปตันบอท +2'; }
+          }
+          draftMatchResults.push({ round: `คู่ที่ ${idx+1}`, pChar, bChar, winner: res.winner, pPts, bPts, bonusNote, spArena, customOutcome: res });
+          renderDraftView();
+          idx++;
+          draftBattleTimer = setTimeout(nextPair, 700);
+        });
+      }
+      nextPair();
+    }
+
+    function triggerSuddenDeath() {
+      draftPhase = 'SUDDEN_DEATH';
+      renderDraftView();
+      const used = new Set([...draftPlayerTeam.map(x=>x.id), ...draftBotTeam.map(x=>x.id)]);
+      const randTier = ['x10','x100','x1,000','x10,000'][Math.floor(Math.random()*4)];
+      suddenDeathPool = shuffleArr(getDraftTierCandidates(randTier, used)).slice(0, 3);
+      const m = document.getElementById('draftPickModal');
+      m.innerHTML = `
+        <div class="gs-shop-box" style="border-color:#ef4444;">
+          <div class="gs-shop-head">
+            <div>
+              <div class="gs-shop-title" style="color:#fda4af;">⚡ SUDDEN DEATH! แต้มเท่ากัน — ดราฟต์ฉุกเฉิน 1 ตัวตัดสินแชมป์</div>
+              <div class="gs-shop-sub">เลือก 1 จาก 3 ตัวละครเพื่อลงสนามตัดสินแพ้ชนะทันที!</div>
+            </div>
+          </div>
+          <div class="gs-shop-grid cols-3">
+            ${suddenDeathPool.map((c, idx) => `
+              <div class="gs-champ-card" style="animation-delay:${idx*70}ms" onclick="pickSuddenDeath(${c.id})">
+                <div class="portrait-layer">${renderPortraitHTML(c)}</div>
+                <div class="gs-champ-overlay">
+                  <div class="gs-champ-media">${c.media}</div>
+                  <div class="gs-champ-name">${c.name}</div>
+                  <div class="gs-champ-series">${c.series}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      m.classList.add('active');
+    }
+
+    function pickSuddenDeath(charId) {
+      const pChar = suddenDeathPool.find(c => c.id === charId); if (!pChar) return;
+      closeDraftPickModal();
+      const used = new Set([...draftPlayerTeam.map(x=>x.id), ...draftBotTeam.map(x=>x.id), pChar.id]);
+      const bChar = shuffleArr(getDraftTierCandidates(getScaleTier(pChar.ons).mult, used))[0] || CHARACTERS[0];
+      runSingleClash(pChar, bChar, '⚡ SUDDEN DEATH', () => {
+        const res = evaluateWinner(pChar, bChar);
+        draftMatchResults.push({ round: '⚡ SD', pChar, bChar, winner: res.winner, pPts: res.winner===1?1:0, bPts: res.winner===2?1:0, bonusNote: 'ตัดสินแชมป์', spArena: null, customOutcome: res });
+        draftPhase = 'FINISHED'; AnimeSFX.play('victory'); renderDraftView();
+      });
+    }
+
+    function openDraftMatchDetail(matchIdx) {
+      const m = draftMatchResults[matchIdx]; if (!m) return;
+      AnimeSFX.play('selectChar');
+      selectedP1 = m.pChar; selectedP2 = m.bChar; viewingDraftDetail = true;
+      document.getElementById('draftView').classList.remove('active');
+      showResults(m.customOutcome);
+    }
+
+    function renderDraftView() {
+      const root = document.getElementById('draftView');
+      const pScore = draftMatchResults.reduce((s,m)=>s+m.pPts, 0);
+      const bScore = draftMatchResults.reduce((s,m)=>s+m.bPts, 0);
+
+      let stageHTML = '';
+      if (draftPhase === 'AUGMENT') {
+        stageHTML = `<div class="draft-stage-panel" style="text-align:center;"><button class="btn-battle" onclick="openAugmentModal()">✨ เปิดหน้าต่างเลือกการ์ด Augment</button></div>`;
+      } else if (draftPhase === 'DRAFTING') {
+        stageHTML = `<div class="draft-stage-panel" style="text-align:center;padding:24px 14px;"><div style="font-size:15px;color:#cbd5e1;margin-bottom:14px;">รอบที่ <strong>${draftRound+1} / 5</strong> • โควตา Reroll คงเหลือ: <strong style="color:#7dd3fc">${draftRerollsLeft} ครั้ง</strong></div><button class="btn-battle" onclick="rollDraftRound()">🎲 กดดราฟต์รอบที่ ${draftRound+1} / 5</button></div>`;
+      } else if (draftPhase === 'ORDERING') {
+        stageHTML = `<div class="draft-stage-panel" style="text-align:center;"><div style="font-size:16px;font-weight:800;color:#fde047;margin-bottom:6px;">📋 จัดเรียงลำดับทีม (ลากขึ้น-ลงด้วยเมาส์/นิ้ว) &amp; เลือกกัปตัน (⭐ +2 แต้ม)</div><div style="font-size:13px;color:#cbd5e1;margin-bottom:14px;">สังเกตป้าย <strong>🌐 สนามพิเศษ</strong> ที่ช่องจัดลำดับเพื่อวางตัวละคร INT สูงให้ถูกคู่!</div><button class="btn-battle" onclick="startDraftBattle()">⚔️ เริ่มต่อสู้ (5 คู่)</button></div>`;
+      } else {
+        const banner = draftPhase === 'FINISHED'
+          ? (pScore > bScore ? `<div style="font-size:24px;font-weight:900;color:#6ee7b7;">🏆 คุณชนะการประลอง 5v5! (${pScore} – ${bScore})</div>`
+            : (bScore > pScore ? `<div style="font-size:24px;font-weight:900;color:#fda4af;">🤖 บอทชนะการประลอง 5v5! (${pScore} – ${bScore})</div>`
+              : `<div style="font-size:24px;font-weight:900;color:#fde047;">🤝 เสมอกัน! (${pScore} – ${bScore})</div>`))
+          : `<div style="font-size:16px;font-weight:800;color:#fde047;">⚔️ กำลังประลอง...</div>`;
+        stageHTML = `
+          <div class="draft-scoreboard">
+            <div><div style="font-size:12px;color:var(--p1);font-weight:800;">ทีมของคุณ</div><div class="draft-score-num" style="color:var(--p1)">${pScore}</div></div>
+            <div style="flex:1;min-width:200px;">${banner}${draftPhase==='FINISHED'?`<div style="margin-top:12px;"><button class="btn-battle" onclick="startNewDraftGame()">🔄 เริ่มดราฟต์เกมใหม่</button></div>`:''}</div>
+            <div><div style="font-size:12px;color:var(--p2);font-weight:800;">ทีมบอท</div><div class="draft-score-num" style="color:var(--p2)">${bScore}</div></div>
+          </div>
+          <div class="draft-stage-panel">
+            <div style="font-size:14px;font-weight:800;color:#fde68a;margin-bottom:12px;">ผลการประลองทีละคู่ (คลิกเพื่อดูหน้าสรุปผล ONS 2.1 แบบละเอียด)</div>
+            <div class="draft-battle-list">
+              ${draftMatchResults.map((m, idx) => `
+                <div class="draft-match-row ${m.winner===1?'win-p':(m.winner===2?'win-b':'')}" onclick="openDraftMatchDetail(${idx})">
+                  <div class="draft-match-fighter"><div class="mini-avatar">${renderPortraitHTML(m.pChar)}</div><div><div style="font-size:13.5px;font-weight:800;">${m.round}: ${m.pChar.name}</div><div style="font-size:11px;color:#94a3b8;">ONS ${m.pChar.ons.toLocaleString()} • CON ${m.pChar.con}</div></div></div>
+                  <div class="draft-match-mid"><div>${m.winner===1?`เรา +${m.pPts}`:(m.winner===2?`บอท +${m.bPts}`:'เสมอ')}</div>${m.bonusNote?`<div style="font-size:10px;color:#fde047;">${m.bonusNote}</div>`:''}</div>
+                  <div class="draft-match-fighter bot"><div class="mini-avatar">${renderPortraitHTML(m.bChar)}</div><div><div style="font-size:13.5px;font-weight:800;">${m.bChar.name}</div><div style="font-size:11px;color:#94a3b8;">ONS ${m.bChar.ons.toLocaleString()} • CON ${m.bChar.con}</div></div></div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const renderSlots = (team, isPlayer) => {
+        let html = '';
+        for (let i = 0; i < 5; i++) {
+          const c = team[i], sp = draftSpecialSlots[i];
+          const spBadge = sp ? `<div class="special-slot-badge">🌐 ${sp.name}</div>` : '';
+          const hideBot = !isPlayer && draftPhase === 'ORDERING' && !draftRevealedBotSlots.has(i);
+          if (!c) {
+            html += `<div class="draft-slot-row" style="opacity:0.55;"><div class="draft-slot-num">${i+1}</div><div><div style="font-size:12.5px;color:var(--muted);">รอดราฟต์รอบที่ ${i+1}</div>${spBadge}</div></div>`;
+          } else if (hideBot) {
+            html += `<div class="draft-slot-row"><div class="draft-slot-num">${i+1}</div><div><div style="font-size:13px;font-weight:700;color:#fda4af;">❓ ซ่อนลำดับของบอท</div>${spBadge}</div></div>`;
+          } else {
+            const canOrder = isPlayer && draftPhase === 'ORDERING';
+            const isCap = isPlayer && i === draftPlayerCaptainIdx;
+            const showArrowBtn = canOrder && activeDraftAugment && activeDraftAugment.id === 'arrow' && !standArrowUsed;
+            html += `
+              <div class="draft-slot-row ${canOrder?'draggable-slot':''}" ${canOrder?`draggable="true" data-slot-idx="${i}"`:''}>
+                ${canOrder?'<span class="drag-handle">☰</span>':''}
+                <div class="draft-slot-num">${i+1}</div>
+                <div class="mini-avatar">${renderPortraitHTML(c)}</div>
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:13px;font-weight:800;color:#f8fafc;">${c.name} ${c._arrowUpgraded?'<span style="color:#c084fc;font-size:11px;">(CON+1)</span>':''}</div>
+                  <div style="font-size:11px;color:var(--muted);">${c.series}${!isPlayer&&draftRevealedBotSlots.has(i)&&draftPhase==='ORDERING'?' • 👁️ สอดแนมเห็นแล้ว':''}</div>
+                  ${spBadge}
+                </div>
+                ${canOrder ? `<div class="draft-order-btns">
+                  <button class="btn-cap ${isCap?'active':''}" onclick="setDraftCaptain(${i})">${isCap?'⭐ กัปตัน (+2)':'ตั้งกัปตัน'}</button>
+                  ${showArrowBtn?`<button class="btn-con-up" onclick="useStandArrowOn(${i})">🏹 CON+1</button>`:''}
+                  <button class="draft-order-btn" onclick="moveDraftOrder(${i},-1)" ${i===0?'disabled':''}>↑</button>
+                  <button class="draft-order-btn" onclick="moveDraftOrder(${i},1)" ${i===4?'disabled':''}>↓</button>
+                </div>` : ''}
+              </div>
+            `;
+          }
+        }
+        return html;
+      };
+
+      root.innerHTML = `
+        <div class="draft-top-banner">
+          <div>
+            <div class="draft-title">🃏 โหมดดราฟต์ทีม 5v5 vs บอท (Golden Spatula Edition)</div>
+            <div class="draft-sub">Augment สัญลักษณ์อนิเมะ • Reroll • กัปตัน (+2 แต้ม) • สนามพิเศษ • Sudden Death</div>
+            ${activeDraftAugment ? `<div class="active-aug-pill"><span style="width:20px;height:20px;display:inline-block;">${activeDraftAugment.svg}</span> Augment: ${activeDraftAugment.name} (${activeDraftAugment.series})</div>` : ''}
+          </div>
+          <button class="btn-secondary" onclick="startNewDraftGame()">🔄 เริ่มดราฟต์ใหม่</button>
+        </div>
+        ${stageHTML}
+        <div class="draft-teams-grid">
+          <div class="draft-team-box player"><div class="draft-team-head"><span style="color:var(--p1)">👤 ทีมของคุณ (${draftPlayerTeam.length}/5)</span></div><div class="draft-slot-list" id="draftPlayerSlotList">${renderSlots(draftPlayerTeam, true)}</div></div>
+          <div class="draft-team-box bot"><div class="draft-team-head"><span style="color:var(--p2)">🤖 ทีมบอท (${draftBotTeam.length}/5)</span></div><div class="draft-slot-list">${renderSlots(draftBotTeam, false)}</div></div>
+        </div>
+      `;
+      attachDraftDragEvents();
+    }
+
+    fetch('./images.json').then(r=>r.ok?r.json():null).then(map=>{
+      if(!map) return;
+      CHARACTERS.forEach(c=>{const u=map[c.id]||map[c.name]; if(u&&u!=='NONE') IMAGE_CACHE[c.id]=u;});
+      saveImageCache(); renderRoster();
+    }).catch(()=>{});
     renderRoster();
   </script>
 </body>
