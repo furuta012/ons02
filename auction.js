@@ -52,7 +52,7 @@
     S.round++; H.retry = 0; draw();
   }
   function draw() {
-    Object.assign(S, { id: H.decks[H.slots[S.round - 1]].pop(), price: 0, leader: null, passed: [false, false], wait: 3, left: 10, msg: S.msg || '' });
+    Object.assign(S, { id: H.decks[H.slots[S.round - 1]].pop(), price: 0, leader: null, passed: [false, false], wait: 4, left: 10, msg: S.msg || '' });
     const c = char(S.id), t = TIERS[tierOf(c)];
     // บอทตั้งเพดานจากราคาเปิดและชื่อเสียงเท่านั้น ไม่อ่าน ONS
     const allowance = 25 * Math.ceil(S.round / 5) - (100 - S.gold[1]);
@@ -118,9 +118,10 @@
       $('aucName').innerHTML = `<b>${c.name}</b><br><small>${c.series} • ${c.media}</small><br>??? / 1,000,000`;
       playCharacterVoice(c.name); AnimeSFX.play('scouterBeep');
     }
-    $('aucHead').textContent = `รอบ ${S.round}/${ROUNDS} • ${S.wait > 0 ? 'เตรียมตัว' : '⏳ ' + S.left}`;
+    const gavel = S.leader !== null && S.left <= 3 ? [' • 🔨 ขาย!', ' • 🔨 ครั้งที่สอง…', ' • 🔨 ครั้งที่หนึ่ง…'][S.left - 1] : '';
+    $('aucHead').textContent = `รอบ ${S.round}/${ROUNDS} • ${S.wait > 0 ? 'เตรียมตัว' : '⏳ ' + S.left + gavel}`;
     $('aucMsg').textContent = S.msg.replace(/\{(\d)\}/, (_, p) => who(+p));
-    const side = p => `<b>${who(p)}</b><div class="big">💰 ${S.gold[p]}</div>${S.passed[p] ? '🛑 ผ่าน<br>' : ''}${S.team[p].map(id => char(id).name).join('<br>')}`;
+    const side = p => `<b>${who(p)}</b><div class="big">💰 ${S.gold[p]} ทอง</div><div class="bar"><i style="width:${S.gold[p]}%"></i></div>${S.passed[p] ? '🛑 ผ่าน' : ''}${Array.from({ length: Math.max(4, S.team[p].length) }, (_, i) => `<div class="slot">${S.team[p][i] !== undefined ? char(S.team[p][i]).name : ''}</div>`).join('')}`;
     $('aucA').innerHTML = side(me); $('aucB').innerHTML = side(o);
     $('aucPrice').textContent = S.leader === null ? `ราคาเปิด ${t[2]} ทอง` : `${S.price} ทอง • ${who(S.leader)} นำอยู่`;
     const off = S.wait > 0 || S.passed[me] || S.leader === me;
@@ -133,13 +134,16 @@
     const o = 1 - me, sum = [0, 0];
     screen(`<h2>🎬 Grand Reveal</h2><div class="cards">${[me, o].map(p => `<div><b>${who(p)}</b><div class="big" id="sum${p}">0</div><div id="list${p}"></div></div>`).join('')}</div><div id="aucEnd"></div>`);
     const queue = [];
+    let fast = false;
+    $('aucEnd').innerHTML = '<button id="aucSkip">ข้าม ⏭</button>';
+    $('aucSkip').onclick = () => { fast = true; clearTimeout(revealTimer); step(); };
     for (let i = 0; i < ROUNDS; i++) [me, o].forEach(p => S.team[p][i] !== undefined && queue.push([p, char(S.team[p][i])]));
     const add = (p, n, text, color) => { sum[p] += n; $('sum' + p).textContent = sum[p].toLocaleString(); $('list' + p).insertAdjacentHTML('beforeend', `<div style="color:${color};animation:fadeInUp .3s">${text} +${n.toLocaleString()}</div>`); };
     const step = () => {
       const item = queue.shift();
       if (item) {
         const [p, c] = item; add(p, c.ons, c.name, getScaleTier(c.ons).color); AnimeSFX.play('scouterBeep');
-        revealTimer = setTimeout(step, 600); return;
+        revealTimer = setTimeout(step, fast ? 0 : queue.length === 2 ? 2000 : 500); return;
       }
       [me, o].forEach(p => add(p, S.gold[p] * BONUS, `💰 ทองเหลือ ${S.gold[p]}`, '#fde047'));
       const draw = sum[me] === sum[o], w = sum[me] >= sum[o] ? me : o;
