@@ -1601,7 +1601,10 @@ function playCharacterVoice(charName) {
 
     currentVoiceAudio = new Audio(voiceUrl);
     currentVoiceAudio.volume = 0.85; // ปรับระดับเสียง (0.0 - 1.0)
-    currentVoiceAudio.play().catch(e => console.log('เสียงเล่นไม่ได้:', e));
+    currentVoiceAudio.play().catch(e => {
+      console.log('เสียงเล่นไม่ได้:', e);
+      if (e.name !== 'AbortError') AnimeSFX.play('selectChar'); // ไฟล์เสียงหาย ให้ใช้เสียงเดิม
+    });
     return true;
   } catch (e) {
     return false;
@@ -1632,10 +1635,10 @@ function playCharacterVoice(charName) {
   }
 
   document.getElementById('btnStartBattle').classList.toggle('hidden', !(selectedP1 && selectedP2));
+  closeRosterModal();
   updateFloatingDock(); 
   renderRoster();
 }
-    }
     function renderSlot(slot, c) {
       document.getElementById(`p${slot}Portrait`).innerHTML = renderPortraitHTML(c);
       document.getElementById(`p${slot}MediaTag`).textContent = c.media;
