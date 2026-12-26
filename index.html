@@ -2085,12 +2085,12 @@ function playCharacterVoice(charName) {
           }
           const sp = draftSpecialSlots[i], spB = sp ? `<div class="special-slot-badge">🌐 ${sp.name}</div>` : '';
           const hideB = !isP && window.draftSee === false && (draftPhase==='DRAFTING' || (draftPhase==='ORDERING' && !draftRevealedBotSlots.has(i)));
-          if (!c) html += `<div class="draft-slot-row" style="opacity:0.55;"><div class="draft-slot-num">${i+1}</div><div><div style="font-size:12.5px;color:var(--muted);">รอดราฟต์รอบที่ ${i+1}</div>${spB}</div></div>`;
-          else if (hideB) html += `<div class="draft-slot-row"><div class="draft-slot-num">${i+1}</div><div><div style="font-size:13px;font-weight:700;color:#fda4af;">❓ ซ่อนตัวของบอท</div>${spB}</div></div>`;
+          if (!c) html += `<div class="draft-slot-row" style="opacity:0.55;"><div class="draft-slot-num">${!isP && (draftPhase==='DRAFTING'||draftPhase==='ORDERING') && !draftRevealedBotSlots.has(i) ? '?' : i+1}</div><div><div style="font-size:12.5px;color:var(--muted);">รอดราฟต์รอบที่ ${i+1}</div>${spB}</div></div>`;
+          else if (hideB) html += `<div class="draft-slot-row"><div class="draft-slot-num">${!isP && (draftPhase==='DRAFTING'||draftPhase==='ORDERING') && !draftRevealedBotSlots.has(i) ? '?' : i+1}</div><div><div style="font-size:13px;font-weight:700;color:#fda4af;">❓ ซ่อนตัวของบอท</div>${spB}</div></div>`;
           else {
             const canO = isP && draftPhase==='ORDERING', isCap = isP && i===draftPlayerCaptainIdx;
             const showA = canO && activeDraftAugment && activeDraftAugment.id==='arrow' && !standArrowUsed;
-            html += `<div class="draft-slot-row ${canO?'draggable-slot':''}" ${canO?`draggable="true" data-slot-idx="${i}"`:''}>${canO?'<span>☰</span>':''}<div class="draft-slot-num">${i+1}</div><div class="mini-avatar">${renderPortraitHTML(c)}</div><div style="min-width:0;flex:1;"><div style="font-size:13px;font-weight:800;">${c.name} ${c._arrowUpgraded?'<span style="color:#c084fc;font-size:11px;">(CON+1)</span>':''}</div><div style="font-size:11px;color:var(--muted);">${c.series}</div>${spB}</div>${canO?`<div class="draft-order-btns"><button class="btn-cap ${isCap?'active':''}" onclick="setDraftCaptain(${i})">${isCap?'⭐ กัปตัน (+2)':'ตั้งกัปตัน'}</button>${showA?`<button class="btn-con-up" onclick="useStandArrowOn(${i})">🏹 CON+1</button>`:''}<button class="draft-order-btn" onclick="moveDraftOrder(${i},-1)" ${i===0?'disabled':''}>↑</button><button class="draft-order-btn" onclick="moveDraftOrder(${i},1)" ${i===4?'disabled':''}>↓</button></div>`:''}</div>`;
+            html += `<div class="draft-slot-row ${canO?'draggable-slot':''}" ${canO?`draggable="true" data-slot-idx="${i}"`:''}>${canO?'<span>☰</span>':''}<div class="draft-slot-num">${!isP && (draftPhase==='DRAFTING'||draftPhase==='ORDERING') && !draftRevealedBotSlots.has(i) ? '?' : i+1}</div><div class="mini-avatar">${renderPortraitHTML(c)}</div><div style="min-width:0;flex:1;"><div style="font-size:13px;font-weight:800;">${c.name} ${c._arrowUpgraded?'<span style="color:#c084fc;font-size:11px;">(CON+1)</span>':''}</div><div style="font-size:11px;color:var(--muted);">${c.series}</div>${spB}</div>${canO?`<div class="draft-order-btns"><button class="btn-cap ${isCap?'active':''}" onclick="setDraftCaptain(${i})">${isCap?'⭐ กัปตัน (+2)':'ตั้งกัปตัน'}</button>${showA?`<button class="btn-con-up" onclick="useStandArrowOn(${i})">🏹 CON+1</button>`:''}<button class="draft-order-btn" onclick="moveDraftOrder(${i},-1)" ${i===0?'disabled':''}>↑</button><button class="draft-order-btn" onclick="moveDraftOrder(${i},1)" ${i===4?'disabled':''}>↓</button></div>`:''}</div>`;
           }
         }
         return html;
@@ -2136,8 +2136,8 @@ function playCharacterVoice(charName) {
   function pickMode(go) { closeModePicker(); go(); }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModePicker(); });
 </script>
-<script src="./online.js"></script>
-<script src="./auction.js"></script>
-<script src="./fx.js"></script>
+<script src="./online.js?v=3"></script>
+<script src="./auction.js?v=3"></script>
+<script src="./fx.js?v=3"></script>
 </body>
 </html>

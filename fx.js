@@ -63,6 +63,53 @@
   @keyframes fxShake{to{transform:translateX(6px)}}
   @keyframes fxBeat{to{transform:scale(1.25)}}
   @media(prefers-reduced-motion:reduce){#clashLeft,#clashRight,#aucHead,#aucMsg{animation:none!important}}
+  /* ดราฟต์: สองทีมอยู่ในจอเดียว */
+  #draftView .draft-top-banner,#draftView .draft-stage-panel,#onlineView .draft-top-banner,#onlineView .draft-stage-panel{padding:8px 12px!important;margin-bottom:8px!important}
+  .draft-teams-grid{gap:8px!important;margin-bottom:8px}
+  .draft-team-box{padding:8px!important}
+  .draft-slot-list{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important}
+  .draft-slot-list .draft-slot-row{min-height:0!important;padding:4px!important;gap:3px!important;margin:0!important}
+  .draft-slot-list .draft-slot-row>span{display:none}
+  .draft-slot-list .draft-slot-num{width:20px;height:20px;font-size:11px}
+  .draft-slot-list .mini-avatar{aspect-ratio:auto!important;height:clamp(80px,15vh,170px)!important}
+  .draft-slot-list .special-slot-badge{font-size:9px!important;max-height:28px;overflow:hidden}
+  .draft-slot-list .draft-order-btns{flex-wrap:wrap;justify-content:center;gap:2px}
+  .draft-slot-list .draft-order-btns button{font-size:10px!important;padding:3px 6px!important;min-width:0}
+  @media(max-width:800px){
+    .draft-slot-list{gap:3px!important}
+    .draft-slot-list .draft-slot-row{padding:2px!important}
+    .draft-slot-list .mini-avatar{height:clamp(68px,11vh,96px)!important}
+    .draft-slot-list .draft-slot-row>div:not([class])>div{font-size:9.5px!important;line-height:1.25;max-height:2.5em;overflow:hidden;overflow-wrap:anywhere}
+    .draft-slot-list .draft-slot-row>div:not([class])>div:nth-child(n+2):not(.special-slot-badge),.draft-slot-list .special-slot-badge{display:none}
+    #draftView .draft-top-banner *{font-size:12px!important}
+  }
+  /* บีบส่วนบนตอนดราฟต์ ให้สองทีมพอดีจอ */
+  body:has(#onlineView.active .draft-teams-grid,#draftView.active .draft-teams-grid) .topbar{padding:4px 10px!important;gap:4px}
+  body:has(#onlineView.active .draft-teams-grid,#draftView.active .draft-teams-grid) .brand,body:has(#onlineView.active .draft-teams-grid,#draftView.active .draft-teams-grid) .topbar>:not(.brand):not(.mode-nav):not(#btnSoundToggle):not(:has(.mode-nav)){display:none!important}
+  body:has(#onlineView.active .draft-teams-grid,#draftView.active .draft-teams-grid) .mode-nav button,body:has(#onlineView.active .draft-teams-grid,#draftView.active .draft-teams-grid) #btnSoundToggle{padding:4px 9px!important;font-size:11px!important}
+  .on-emoji-bar:has(~ .draft-teams-grid){flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!important;padding:4px 8px!important;margin:0 0 6px!important;border-radius:12px!important}
+  .on-emoji-bar:has(~ .draft-teams-grid)>*{flex:none;padding-top:2px;padding-bottom:2px}
+  .draft-scoreboard:has(~ .draft-teams-grid){display:flex!important;flex-direction:row!important;justify-content:space-between;align-items:center;padding:4px 8px!important;margin-bottom:6px!important;gap:6px}
+  .draft-scoreboard:has(~ .draft-teams-grid) .mini-avatar{width:32px!important;height:32px!important}
+  .draft-scoreboard:has(~ .draft-teams-grid) .draft-score-num{font-size:22px!important}
+  .on-card:has(+ .draft-teams-grid),.draft-stage-panel:has(~ .draft-teams-grid){padding:6px 8px!important;margin-bottom:6px!important;font-size:12px}
+  .on-card:has(+ .draft-teams-grid) .btn-battle,.draft-stage-panel:has(~ .draft-teams-grid) .btn-battle{padding:6px 18px!important;font-size:14px!important;margin-top:4px}
+  @media(min-width:1100px){.draft-teams-grid{grid-template-columns:1fr 1fr!important}}
+  @media(max-width:800px){
+    body:has(#onlineView.active .draft-teams-grid,#draftView.active .draft-teams-grid) .topbar>:not(.mode-nav):not(:has(.mode-nav)),body:has(#onlineView.active .draft-teams-grid,#draftView.active .draft-teams-grid) .mode-nav ~ *,body:has(#onlineView.active .draft-teams-grid,#draftView.active .draft-teams-grid) #btnNavBack,body:has(#onlineView.active .draft-teams-grid,#draftView.active .draft-teams-grid) #btnNavFwd,body:has(#onlineView.active .draft-teams-grid,#draftView.active .draft-teams-grid) #btnSoundToggle,body:has(#onlineView.active .draft-teams-grid,#draftView.active .draft-teams-grid) #btnSoundToggle ~ *{display:none!important}
+    .draft-scoreboard:has(~ .draft-teams-grid){flex-wrap:nowrap!important}
+    .draft-scoreboard:has(~ .draft-teams-grid) *{font-size:10px!important}
+    .draft-scoreboard:has(~ .draft-teams-grid) .draft-score-num{font-size:18px!important}
+    .on-card:has(+ .draft-teams-grid)>div:first-child{font-size:12px!important}
+    .draft-team-box>div:first-child{font-size:12px!important;margin-bottom:4px!important}
+  }
+  @media(max-width:800px){
+    #draftView .draft-top-banner{flex-direction:row!important;flex-wrap:wrap;gap:4px!important}
+    #draftView .draft-top-banner button{padding:3px 10px!important}
+    #fxVis{margin-bottom:4px!important;font-size:12px}
+    #draftView .draft-stage-panel .btn-battle{margin-top:2px!important}
+    #draftView .draft-stage-panel>div:first-child{font-size:12px!important;margin-bottom:2px!important}
+  }
   </style>`);
   document.body.insertAdjacentHTML('beforeend', '<div id="fx"></div>');
   const fx = document.getElementById('fx');

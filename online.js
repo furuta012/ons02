@@ -1752,19 +1752,21 @@ window.renderOnlineDraftUI = function(root) {
     for (let i = 0; i < 5; i++) {
       const spObj = OnlineDraft.specialSlots[i] ? getSpecialArenaById(OnlineDraft.specialSlots[i]) : null;
       const spB = spObj ? `<div class="special-slot-badge">🌐 ${spObj.name}</div>` : '';
-      const c = OnlineDraft.oppTeam[i];
+      // ช่วงจัดลำดับ: เรียงตาม id และไม่ใส่เลข จึงรู้ว่ามีใคร แต่ไม่รู้ลำดับ
+        const hideOrder = OnlineDraft.phase === 'DRAFTING' || OnlineDraft.phase === 'ORDERING';
+        const c = (hideOrder && isNormal ? [...OnlineDraft.oppTeam].sort((a, b) => a.id - b.id) : OnlineDraft.oppTeam)[i];
       const canSee = (OnlineDraft.phase === 'BATTLING' || OnlineDraft.phase === 'FINISHED')
         || (isNormal && OnlineDraft.phase === 'ORDERING' && c)
         || (OnlineDraft.revealedOppSlots.includes(i) && c);
 
       if (!c) {
-        html += `<div class="draft-slot-row" style="opacity:0.55;"><div class="draft-slot-num">${i + 1}</div><div><div style="font-size:12.5px;color:var(--muted);">รอคู่แข่งดราฟต์รอบที่ ${i + 1}</div>${spB}</div></div>`;
+        html += `<div class="draft-slot-row" style="opacity:0.55;"><div class="draft-slot-num">${hideOrder ? '?' : i + 1}</div><div><div style="font-size:12.5px;color:var(--muted);">รอคู่แข่งดราฟต์รอบที่ ${i + 1}</div>${spB}</div></div>`;
       } else if (!canSee) {
-        html += `<div class="draft-slot-row"><div class="draft-slot-num">${i + 1}</div><div><div style="font-size:13px;font-weight:700;color:#fda4af;">🕶️ ซ่อนตัวละครคู่แข่ง (${OnlineState.settings.draftVisibility === 'BLIND' ? 'Blind Draft' : 'ซ่อนลำดับ'})</div>${spB}</div></div>`;
+        html += `<div class="draft-slot-row"><div class="draft-slot-num">${hideOrder ? '?' : i + 1}</div><div><div style="font-size:13px;font-weight:700;color:#fda4af;">🕶️ ซ่อนตัวละครคู่แข่ง (${OnlineState.settings.draftVisibility === 'BLIND' ? 'Blind Draft' : 'ซ่อนลำดับ'})</div>${spB}</div></div>`;
       } else {
         html += `
           <div class="draft-slot-row">
-            <div class="draft-slot-num">${i + 1}</div>
+            <div class="draft-slot-num">${hideOrder ? '?' : i + 1}</div>
             <div class="mini-avatar">${renderPortraitHTML(c)}</div>
             <div style="min-width:0;flex:1;">
               <div style="font-size:13px;font-weight:800;">${c.name}</div>
