@@ -1940,13 +1940,23 @@ function playCharacterVoice(charName) {
 
     function rollDraftRound() { if (draftPhase!=='DRAFTING'||draftRound>=5) return; AnimeSFX.play('randomRoll'); const used = new Set([...draftPlayerTeam.map(x=>x.id),...draftBotTeam.map(x=>x.id)]); draftPool = shuffleArr(getDraftTierCandidates(draftQuotas[draftRound], used)).slice(0,5); openDraftPickModal(); }
     function rerollDraftPool() { if (draftRerollsLeft<=0) return; draftRerollsLeft--; AnimeSFX.play('randomRoll'); const used = new Set([...draftPlayerTeam.map(x=>x.id),...draftBotTeam.map(x=>x.id),...draftPool.map(x=>x.id)]); const n = shuffleArr(getDraftTierCandidates(draftQuotas[draftRound], used)).slice(0,5); if (n.length) draftPool=n; openDraftPickModal(); }
+    // บอทจัดทีม: ช่องโลกพิเศษใช้ตัวที่คะแนนดีที่สุด ช่องที่เหลือสุ่ม
+    function arrangeBotTeam(team) {
+      const rest = shuffleArr(team), out = [];
+      Object.keys(draftSpecialSlots).forEach(k => {
+        const sp = draftSpecialSlots[k]; if (!sp) return;
+        const best = rest.reduce((b, x) => sp.scoreFn(x) > sp.scoreFn(b) ? x : b);
+        out[k] = rest.splice(rest.indexOf(best), 1)[0];
+      });
+      return [0,1,2,3,4].map(i => out[i] || rest.shift()).filter(Boolean);
+    }
     function pickDraftCharacter(id) {
       const p = draftPool.find(x=>x.id===id); if (!p) return;
       if (!playCharacterVoice(p.name)) AnimeSFX.play('selectChar'); closeDraftPickModal(); draftPlayerTeam.push({...p});
       const used = new Set([...draftPlayerTeam.map(x=>x.id),...draftBotTeam.map(x=>x.id)]);
       const bc = shuffleArr(getDraftTierCandidates(draftQuotas[draftRound], used));
       if (bc.length) draftBotTeam.push({...bc[0]});
-      draftPool=[]; draftRound++; if (draftRound>=5) { draftBotTeam = shuffleArr(draftBotTeam); draftPhase='ORDERING'; }
+      draftPool=[]; draftRound++; if (draftRound>=5) { draftBotTeam = arrangeBotTeam(draftBotTeam); draftPhase='ORDERING'; }
       renderDraftView();
     }
 
@@ -2078,13 +2088,8 @@ function playCharacterVoice(charName) {
         let html = '';
         for (let i=0;i<5;i++) {
           let c = team[i];
-          if (!isP && window.draftSee !== false && draftPhase==='ORDERING' && !draftRevealedBotSlots.has(i)) {
-            // เห็นว่าบอทมีใคร แต่เรียงตาม id จึงไม่บอกลำดับจริง
-            const rest = team.filter((_, k) => !draftRevealedBotSlots.has(k)).sort((a,b) => a.id - b.id);
-            c = rest[[0,1,2,3,4].filter(k => k < i && !draftRevealedBotSlots.has(k)).length];
-          }
           const sp = draftSpecialSlots[i], spB = sp ? `<div class="special-slot-badge">🌐 ${sp.name}</div>` : '';
-          const hideB = !isP && window.draftSee === false && (draftPhase==='DRAFTING' || (draftPhase==='ORDERING' && !draftRevealedBotSlots.has(i)));
+          const hideB = !isP && ((draftPhase==='DRAFTING' && window.draftSee === false) || (draftPhase==='ORDERING' && !draftRevealedBotSlots.has(i)));
           if (!c) html += `<div class="draft-slot-row" style="opacity:0.55;"><div class="draft-slot-num">${!isP && (draftPhase==='DRAFTING'||draftPhase==='ORDERING') && !draftRevealedBotSlots.has(i) ? '?' : i+1}</div><div><div style="font-size:12.5px;color:var(--muted);">รอดราฟต์รอบที่ ${i+1}</div>${spB}</div></div>`;
           else if (hideB) html += `<div class="draft-slot-row"><div class="draft-slot-num">${!isP && (draftPhase==='DRAFTING'||draftPhase==='ORDERING') && !draftRevealedBotSlots.has(i) ? '?' : i+1}</div><div><div style="font-size:13px;font-weight:700;color:#fda4af;">❓ ซ่อนตัวของบอท</div>${spB}</div></div>`;
           else {
@@ -2136,8 +2141,8 @@ function playCharacterVoice(charName) {
   function pickMode(go) { closeModePicker(); go(); }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModePicker(); });
 </script>
-<script src="./online.js?v=3"></script>
-<script src="./auction.js?v=3"></script>
-<script src="./fx.js?v=3"></script>
+<script src="./online.js?v=4"></script>
+<script src="./auction.js?v=4"></script>
+<script src="./fx.js?v=4"></script>
 </body>
 </html>

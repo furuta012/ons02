@@ -122,14 +122,13 @@
     const side = (c, k) => `<div class="${k}"><div class="p">${renderPortraitHTML(c)}</div><b>${c.name}</b></div>`;
     fx.innerHTML = side(selectedP1, 'l') + '<b class="v">VS</b>' + side(selectedP2, 'r') + '<button>ข้าม ⏭</button>';
     fx.style.display = 'grid';
-    const beats = [3, 2, 1].map((n, i) => setTimeout(() => { fx.querySelector('.v').textContent = n; AnimeSFX.play('scouterBeep'); }, 2900 + i * 800));
-    const done = () => { beats.forEach(clearTimeout); clearTimeout(timer); timer = null; fx.style.display = 'none'; battle(); };
+    const done = () => { clearTimeout(timer); timer = null; fx.style.display = 'none'; battle(); };
     fx.querySelector('button').onclick = done;
-    timer = setTimeout(done, 5300);
+    timer = setTimeout(done, 3200);
   };
 
   // โหมดบอท: เลือกว่าจะเห็นตัวของคู่แข่งก่อนจัดลำดับหรือไม่
-  document.getElementById('draftView').insertAdjacentHTML('beforebegin', '<div id="fxVis">ตัวของบอท: <select><option value="1">👁️ เห็นตัว แต่ไม่เห็นลำดับ</option><option value="0">🕶️ ซ่อนทั้งหมด</option></select></div>');
+  document.getElementById('draftView').insertAdjacentHTML('beforebegin', '<div id="fxVis">ตัวของบอทระหว่างดราฟ: <select><option value="1">👁️ เห็น</option><option value="0">🕶️ ซ่อน</option></select></div>');
   document.querySelector('#fxVis select').onchange = e => { window.draftSee = e.target.value === '1'; if (draftPlayerTeam.length || draftPhase === 'DRAFTING') renderDraftView(); };
 
   // ดราฟต์: หลังหยิบตัว ให้บอทใช้เวลาคิด 1.2 วิ

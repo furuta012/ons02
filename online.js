@@ -501,8 +501,8 @@ function renderOnlineView() {
       <div style="margin-top:12px;">
         <label style="font-size:12.5px;font-weight:800;color:#fde68a;display:block;margin-bottom:6px;">รูปแบบการดราฟต์ทีม 5v5</label>
         <select class="on-select" ${!isHost ? 'disabled' : ''} onchange="updateOnlineSetting('draftVisibility', this.value)">
-          <option value="NORMAL" ${s.draftVisibility === 'NORMAL' ? 'selected' : ''}>🧠 โหมดปกติ (Mind Game — เห็น 5 ตัวแต่ซ่อนลำดับ)</option>
-          <option value="BLIND" ${s.draftVisibility === 'BLIND' ? 'selected' : ''}>🕶️ Blind Draft (ซ่อนตัวละครที่อีกฝ่ายเลือกทั้งหมด)</option>
+          <option value="NORMAL" ${s.draftVisibility === 'NORMAL' ? 'selected' : ''}>👁️ เห็นตัวคู่แข่งระหว่างดราฟ (ดราฟครบแล้วซ่อน)</option>
+          <option value="BLIND" ${s.draftVisibility === 'BLIND' ? 'selected' : ''}>🕶️ ซ่อนตัวคู่แข่งตลอดการดราฟ</option>
         </select>
       </div>
     `
@@ -1236,11 +1236,9 @@ function hostCheckDraftRoundDone() {
     OnlineDraft.revealedOppSlots = OnlineDraft.myAugId === 'wings' ? shuffleArr([0, 1, 2, 3, 4]).slice(0, 2) : [];
 
     const guestRevealed = OnlineDraft.oppAugId === 'wings' ? shuffleArr([0, 1, 2, 3, 4]).slice(0, 2) : [];
-    const sendOppIds = OnlineState.settings.draftVisibility === 'NORMAL'
-      ? shuffleArr(OnlineDraft.myTeam.map(c => c.id))
-      : [];
+    const sendOppIds = []; // หลังดราฟครบ ไม่ส่งรายชื่อทีมให้อีกฝ่ายแสดง
 
-    sendOnlinePacket({
+      sendOnlinePacket({
       type: 'DRAFT_START_ORDERING',
       oppTeamIds: sendOppIds,
       revealedSlots: guestRevealed
@@ -1752,17 +1750,18 @@ window.renderOnlineDraftUI = function(root) {
     for (let i = 0; i < 5; i++) {
       const spObj = OnlineDraft.specialSlots[i] ? getSpecialArenaById(OnlineDraft.specialSlots[i]) : null;
       const spB = spObj ? `<div class="special-slot-badge">🌐 ${spObj.name}</div>` : '';
-      // ช่วงจัดลำดับ: เรียงตาม id และไม่ใส่เลข จึงรู้ว่ามีใคร แต่ไม่รู้ลำดับ
-        const hideOrder = OnlineDraft.phase === 'DRAFTING' || OnlineDraft.phase === 'ORDERING';
-        const c = (hideOrder && isNormal ? [...OnlineDraft.oppTeam].sort((a, b) => a.id - b.id) : OnlineDraft.oppTeam)[i];
-      const canSee = (OnlineDraft.phase === 'BATTLING' || OnlineDraft.phase === 'FINISHED')
-        || (isNormal && OnlineDraft.phase === 'ORDERING' && c)
-        || (OnlineDraft.revealedOppSlots.includes(i) && c);
+      const hideOrder = OnlineDraft.phase === 'DRAFTING' || OnlineDraft.phase === 'ORDERING';
+        // Augment: แสดงตามลำดับจริงที่คู่แข่งล็อกแล้วเท่านั้น
+        const peek = OnlineDraft.phase === 'ORDERING' && OnlineDraft.revealedOppSlots.includes(i);
+        const c = peek && OnlineDraft.oppOrderLocked ? (CHARACTERS.find(x => x.id === OnlineDraft.oppLockedOrderIds[i]) || OnlineDraft.oppTeam[i]) : OnlineDraft.oppTeam[i];
+        const canSee = (OnlineDraft.phase === 'BATTLING' || OnlineDraft.phase === 'FINISHED')
+        || (isNormal && OnlineDraft.phase === 'DRAFTING' && c)
+        || (peek && OnlineDraft.oppOrderLocked && c);
 
       if (!c) {
         html += `<div class="draft-slot-row" style="opacity:0.55;"><div class="draft-slot-num">${hideOrder ? '?' : i + 1}</div><div><div style="font-size:12.5px;color:var(--muted);">รอคู่แข่งดราฟต์รอบที่ ${i + 1}</div>${spB}</div></div>`;
       } else if (!canSee) {
-        html += `<div class="draft-slot-row"><div class="draft-slot-num">${hideOrder ? '?' : i + 1}</div><div><div style="font-size:13px;font-weight:700;color:#fda4af;">🕶️ ซ่อนตัวละครคู่แข่ง (${OnlineState.settings.draftVisibility === 'BLIND' ? 'Blind Draft' : 'ซ่อนลำดับ'})</div>${spB}</div></div>`;
+        html += `<div class="draft-slot-row"><div class="draft-slot-num">${hideOrder ? '?' : i + 1}</div><div><div style="font-size:13px;font-weight:700;color:#fda4af;">🕶️ ซ่อนตัวละครคู่แข่ง (${peek ? 'Augment: รอคู่แข่งล็อกลำดับ' : 'ซ่อนไว้'})</div>${spB}</div></div>`;
       } else {
         html += `
           <div class="draft-slot-row">
