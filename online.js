@@ -1005,3 +1005,806 @@ window.renderOnline1v1UI = function(root) {
     ${bodyHTML}
   `;
 };
+
+const OnlineDraft = {
+  phase: 'IDLE',           // 'AUGMENT' | 'DRAFTING' | 'ORDERING' | 'BATTLING' | 'SUDDEN_DEATH' | 'FINISHED'
+  quotas: [],              // 5 scale tiers for rounds 1-5
+  specialSlots: {},        // { slotIdx: arenaId }
+  myAugChoices: [],
+  myAugId: null,
+  oppAugId: null,
+  myRerolls: 2,
+  round: 0,                // 0..4
+  myPoolIds: [],
+  myTeam: [],              // Array of character objects
+  oppTeam: [],             // Array of character objects (revealed per mode)
+  myPickedThisRound: false,
+  oppPickedThisRound: false,
+  myCaptainIdx: 0,
+  myArrowUsed: false,
+  myOrderLocked: false,
+  oppOrderLocked: false,
+  oppLockedOrderIds: [],
+  oppLockedCaptainIdx: 0,
+  oppArrowCharId: null,
+  revealedOppSlots: [],
+  matchResults: [],        // Array of played round summaries
+  myScore: 0,
+  oppScore: 0,
+  sdPoolIds: [],
+  mySdPickId: null,
+  oppSdPickId: null,
+  battleTimer: null
+};
+
+function getOnlineDraftTierPool(mult, excludeSet) {
+  const ORDER = ['x1', 'x10', 'x100', 'x1,000', 'x10,000', 'x100,000'];
+  const ti = ORDER.indexOf(mult);
+  let list = CHARACTERS.filter(c => c.ons > 0 && !excludeSet.has(c.id) && getScaleTier(c.ons).mult === mult);
+  if (list.length < 10) {
+    list = CHARACTERS.filter(c => c.ons > 0 && !excludeSet.has(c.id) && Math.abs(ORDER.indexOf(getScaleTier(c.ons).mult) - ti) <= 1);
+  }
+  return list;
+}
+
+function getSpecialArenaById(id) {
+  return SPECIAL_DRAFT_ARENAS.find(a => a.id === id) || null;
+}
+
+function evaluateOnlineDraftPair(hostChar, guestChar, specialArenaId, allowCanon) {
+  if (specialArenaId) {
+    const sp = getSpecialArenaById(specialArenaId);
+    if (sp) {
+      const sH = sp.scoreFn(hostChar), sG = sp.scoreFn(guestChar);
+      const w = Math.abs(sH - sG) < 1.5 ? 'DRAW' : (sH > sG ? 'HOST' : 'GUEST');
+      return { winnerRole: w, noteTag: `🌐 ${sp.name}` };
+    }
+  }
+  if (allowCanon) {
+    const canon = findCanonMatchup(hostChar, guestChar);
+    if (canon) return { winnerRole: canon.winner === 1 ? 'HOST' : 'GUEST', noteTag: '📜 Canon' };
+  }
+  if ((hostChar.con !== 'F') !== (guestChar.con !== 'F')) {
+    const conU = hostChar.con !== 'F' ? hostChar : guestChar;
+    const noU = hostChar.con !== 'F' ? guestChar : hostChar;
+    if (noU.ons <= 500 && conU.ons <= 500) {
+      return { winnerRole: hostChar.con !== 'F' ? 'HOST' : 'GUEST', noteTag: '⚡ CON Adv' };
+    }
+  }
+  if (hostChar.ons === guestChar.ons) return { winnerRole: 'DRAW', noteTag: '' };
+  return { winnerRole: hostChar.ons > guestChar.ons ? 'HOST' : 'GUEST', noteTag: '' };
+}
+
+function resetOnlineDraftState() {
+  clearTimeout(OnlineDraft.battleTimer);
+  OnlineDraft.phase = 'IDLE';
+  OnlineDraft.quotas = [];
+  OnlineDraft.specialSlots = {};
+  OnlineDraft.myAugChoices = [];
+  OnlineDraft.myAugId = null;
+  OnlineDraft.oppAugId = null;
+  OnlineDraft.myRerolls = 2;
+  OnlineDraft.round = 0;
+  OnlineDraft.myPoolIds = [];
+  OnlineDraft.myTeam = [];
+  OnlineDraft.oppTeam = [];
+  OnlineDraft.myPickedThisRound = false;
+  OnlineDraft.oppPickedThisRound = false;
+  OnlineDraft.myCaptainIdx = 0;
+  OnlineDraft.myArrowUsed = false;
+  OnlineDraft.myOrderLocked = false;
+  OnlineDraft.oppOrderLocked = false;
+  OnlineDraft.oppLockedOrderIds = [];
+  OnlineDraft.oppLockedCaptainIdx = 0;
+  OnlineDraft.oppArrowCharId = null;
+  OnlineDraft.revealedOppSlots = [];
+  OnlineDraft.matchResults = [];
+  OnlineDraft.myScore = 0;
+  OnlineDraft.oppScore = 0;
+  OnlineDraft.sdPoolIds = [];
+  OnlineDraft.mySdPickId = null;
+  OnlineDraft.oppSdPickId = null;
+}
+
+// Host starts a new 5v5 Draft Online game
+window.startOnlineDraftGame = function() {
+  if (OnlineState.role !== 'HOST') return;
+  resetOnlineDraftState();
+  OnlineState.stage = 'PLAYING';
+
+  const TIERS = ['x1', 'x10', 'x100', 'x1,000', 'x10,000'];
+  const quotas = Array.from({ length: 5 }, () => TIERS[Math.floor(Math.random() * TIERS.length)]);
+  const spSlot = Math.floor(Math.random() * 5);
+  const spArena = SPECIAL_DRAFT_ARENAS[Math.floor(Math.random() * SPECIAL_DRAFT_ARENAS.length)].id;
+  const specialSlots = { [spSlot]: spArena };
+
+  const hostAugs = shuffleArr(DRAFT_AUGMENTS).slice(0, 3).map(a => a.id);
+  const guestAugs = shuffleArr(DRAFT_AUGMENTS).slice(0, 3).map(a => a.id);
+
+  OnlineDraft.quotas = quotas;
+  OnlineDraft.specialSlots = specialSlots;
+  OnlineDraft.myAugChoices = hostAugs;
+  OnlineDraft.phase = 'AUGMENT';
+
+  sendOnlinePacket({
+    type: 'DRAFT_INIT',
+    quotas,
+    specialSlots,
+    augChoices: guestAugs
+  });
+  AnimeSFX.play('randomRoll');
+  renderOnlineView();
+};
+
+function pickOnlineDraftAugment(augId) {
+  if (OnlineDraft.phase !== 'AUGMENT' || OnlineDraft.myAugId) return;
+  AnimeSFX.play('powerUp');
+  OnlineDraft.myAugId = augId;
+  if (augId === 'merry') OnlineDraft.myRerolls = 4;
+  sendOnlinePacket({ type: 'DRAFT_AUG_PICK', augId });
+  if (OnlineState.role === 'HOST') hostCheckAugmentsReady();
+  renderOnlineView();
+}
+
+function hostCheckAugmentsReady() {
+  if (OnlineState.role !== 'HOST' || OnlineDraft.phase !== 'AUGMENT') return;
+  if (!OnlineDraft.myAugId || !OnlineDraft.oppAugId) return;
+
+  // Apply Blank's King Piece (+1 special arena slot if either player picked it)
+  const extraKingCount = (OnlineDraft.myAugId === 'king' ? 1 : 0) + (OnlineDraft.oppAugId === 'king' ? 1 : 0);
+  for (let k = 0; k < extraKingCount; k++) {
+    const free = [0, 1, 2, 3, 4].filter(i => !OnlineDraft.specialSlots[i]);
+    if (free.length > 0) {
+      const slot = free[Math.floor(Math.random() * free.length)];
+      OnlineDraft.specialSlots[slot] = SPECIAL_DRAFT_ARENAS[Math.floor(Math.random() * SPECIAL_DRAFT_ARENAS.length)].id;
+    }
+  }
+  OnlineDraft.round = 0;
+  hostDealDraftRound();
+}
+
+function hostDealDraftRound() {
+  const used = new Set([
+    ...OnlineDraft.myTeam.map(c => c.id),
+    ...OnlineDraft.oppTeam.map(c => c.id)
+  ]);
+  const tier = OnlineDraft.quotas[OnlineDraft.round];
+  const cands = shuffleArr(getOnlineDraftTierPool(tier, used));
+  const hostPool = cands.slice(0, 5).map(c => c.id);
+  const guestPool = cands.slice(5, 10).map(c => c.id);
+
+  OnlineDraft.phase = 'DRAFTING';
+  OnlineDraft.myPoolIds = hostPool;
+  OnlineDraft.myPickedThisRound = false;
+  OnlineDraft.oppPickedThisRound = false;
+
+  sendOnlinePacket({
+    type: 'DRAFT_ROUND_DEAL',
+    round: OnlineDraft.round,
+    specialSlots: OnlineDraft.specialSlots,
+    poolIds: guestPool
+  });
+  AnimeSFX.play('randomRoll');
+  renderOnlineView();
+}
+
+function requestOnlineDraftReroll() {
+  if (OnlineDraft.phase !== 'DRAFTING' || OnlineDraft.myPickedThisRound || OnlineDraft.myRerolls <= 0) return;
+  OnlineDraft.myRerolls--;
+  AnimeSFX.play('randomRoll');
+
+  if (OnlineState.role === 'HOST') {
+    const used = new Set([...OnlineDraft.myTeam.map(c => c.id), ...OnlineDraft.oppTeam.map(c => c.id), ...OnlineDraft.myPoolIds]);
+    const next = shuffleArr(getOnlineDraftTierPool(OnlineDraft.quotas[OnlineDraft.round], used)).slice(0, 5).map(c => c.id);
+    if (next.length) OnlineDraft.myPoolIds = next;
+    renderOnlineView();
+  } else {
+    sendOnlinePacket({ type: 'DRAFT_REROLL_REQ', currentPoolIds: OnlineDraft.myPoolIds });
+    renderOnlineView();
+  }
+}
+
+function pickOnlineDraftChar(charId) {
+  if (OnlineDraft.phase !== 'DRAFTING' || OnlineDraft.myPickedThisRound) return;
+  const ch = CHARACTERS.find(c => c.id === charId);
+  if (!ch) return;
+  AnimeSFX.play('selectChar');
+  OnlineDraft.myTeam.push({ ...ch });
+  OnlineDraft.myPickedThisRound = true;
+  sendOnlinePacket({ type: 'DRAFT_PICK', round: OnlineDraft.round, charId });
+  if (OnlineState.role === 'HOST') hostCheckDraftRoundDone();
+  renderOnlineView();
+}
+
+function hostCheckDraftRoundDone() {
+  if (OnlineState.role !== 'HOST' || OnlineDraft.phase !== 'DRAFTING') return;
+  if (!OnlineDraft.myPickedThisRound || !OnlineDraft.oppPickedThisRound) return;
+
+  if (OnlineDraft.round < 4) {
+    OnlineDraft.round++;
+    hostDealDraftRound();
+  } else {
+    // Enter ORDERING phase
+    OnlineDraft.phase = 'ORDERING';
+    OnlineDraft.myOrderLocked = false;
+    OnlineDraft.oppOrderLocked = false;
+    OnlineDraft.revealedOppSlots = OnlineDraft.myAugId === 'wings' ? shuffleArr([0, 1, 2, 3, 4]).slice(0, 2) : [];
+
+    const guestRevealed = OnlineDraft.oppAugId === 'wings' ? shuffleArr([0, 1, 2, 3, 4]).slice(0, 2) : [];
+    const sendOppIds = OnlineState.settings.draftStyle === 'NORMAL'
+      ? shuffleArr(OnlineDraft.myTeam.map(c => c.id))
+      : [];
+
+    sendOnlinePacket({
+      type: 'DRAFT_START_ORDERING',
+      oppTeamIds: sendOppIds,
+      revealedSlots: guestRevealed
+    });
+    AnimeSFX.play('scouterBeep');
+    renderOnlineView();
+  }
+}
+
+function moveOnlineDraftOrder(idx, dir) {
+  if (OnlineDraft.phase !== 'ORDERING' || OnlineDraft.myOrderLocked) return;
+  const t = idx + dir;
+  if (t < 0 || t >= OnlineDraft.myTeam.length) return;
+  AnimeSFX.play('scouterBeep');
+  [OnlineDraft.myTeam[idx], OnlineDraft.myTeam[t]] = [OnlineDraft.myTeam[t], OnlineDraft.myTeam[idx]];
+  if (OnlineDraft.myCaptainIdx === idx) OnlineDraft.myCaptainIdx = t;
+  else if (OnlineDraft.myCaptainIdx === t) OnlineDraft.myCaptainIdx = idx;
+  renderOnlineView();
+}
+
+function setOnlineDraftCaptain(idx) {
+  if (OnlineDraft.phase !== 'ORDERING' || OnlineDraft.myOrderLocked) return;
+  AnimeSFX.play('scouterBeep');
+  OnlineDraft.myCaptainIdx = idx;
+  renderOnlineView();
+}
+
+function useOnlineStandArrow(idx) {
+  if (OnlineDraft.phase !== 'ORDERING' || OnlineDraft.myOrderLocked || OnlineDraft.myArrowUsed) return;
+  AnimeSFX.play('powerUp');
+  OnlineDraft.myTeam[idx].con = upgradeConGrade(OnlineDraft.myTeam[idx].con);
+  OnlineDraft.myTeam[idx]._arrowUpgraded = true;
+  OnlineDraft.myArrowUsed = true;
+  renderOnlineView();
+}
+
+function lockOnlineDraftOrder() {
+  if (OnlineDraft.phase !== 'ORDERING' || OnlineDraft.myOrderLocked) return;
+  AnimeSFX.play('powerUp');
+  OnlineDraft.myOrderLocked = true;
+  const arrowChar = OnlineDraft.myTeam.find(c => c._arrowUpgraded);
+  sendOnlinePacket({
+    type: 'DRAFT_LOCK_ORDER',
+    orderIds: OnlineDraft.myTeam.map(c => c.id),
+    captainIdx: OnlineDraft.myCaptainIdx,
+    arrowCharId: arrowChar ? arrowChar.id : null
+  });
+  if (OnlineState.role === 'HOST') hostCheckBothOrdersLocked();
+  renderOnlineView();
+}
+
+function hostCheckBothOrdersLocked() {
+  if (OnlineState.role !== 'HOST' || OnlineDraft.phase !== 'ORDERING') return;
+  if (!OnlineDraft.myOrderLocked || !OnlineDraft.oppOrderLocked) return;
+
+  // Build deterministic 5-pair battle script so both devices stay 100% synced
+  const hostTeam = OnlineDraft.myTeam;
+  const guestTeam = OnlineDraft.oppLockedOrderIds.map(id => {
+    const base = CHARACTERS.find(c => c.id === id) || CHARACTERS[0];
+    const copy = { ...base };
+    if (OnlineDraft.oppArrowCharId && copy.id === OnlineDraft.oppArrowCharId) {
+      copy.con = upgradeConGrade(copy.con);
+      copy._arrowUpgraded = true;
+    }
+    return copy;
+  });
+
+  const script = [];
+  for (let i = 0; i < 5; i++) {
+    const hC = hostTeam[i], gC = guestTeam[i];
+    const spId = OnlineDraft.specialSlots[i] || null;
+    const res = evaluateOnlineDraftPair(hC, gC, spId, OnlineState.settings.draftCanon);
+    let hPts = 0, gPts = 0, note = res.noteTag || '';
+
+    if (res.winnerRole === 'HOST') {
+      hPts = i === OnlineDraft.myCaptainIdx ? 2 : 1;
+      if (hPts === 2) note = (note ? note + ' • ' : '') + '⭐ กัปตัน +2';
+      if (OnlineDraft.myAugId === 'drill' && MULT_RANK[getScaleTier(hC.ons).mult] < MULT_RANK[getScaleTier(gC.ons).mult]) {
+        hPts = 2; note = '🌀 Core Drill +2';
+      }
+    } else if (res.winnerRole === 'GUEST') {
+      gPts = i === OnlineDraft.oppLockedCaptainIdx ? 2 : 1;
+      if (gPts === 2) note = (note ? note + ' • ' : '') + '⭐ กัปตัน +2';
+      if (OnlineDraft.oppAugId === 'drill' && MULT_RANK[getScaleTier(gC.ons).mult] < MULT_RANK[getScaleTier(hC.ons).mult]) {
+        gPts = 2; note = '🌀 Core Drill +2';
+      }
+    }
+
+    script.push({
+      roundLabel: `คู่ที่ ${i + 1}`,
+      hostCharId: hC.id,
+      guestCharId: gC.id,
+      winnerRole: res.winnerRole,
+      hostPts: hPts,
+      guestPts: gPts,
+      note
+    });
+  }
+
+  const packet = { type: 'DRAFT_PLAY_BATTLE', script };
+  sendOnlinePacket(packet);
+  runOnlineDraftSequence(script);
+}
+
+function playOnlineDraftSlash(roundLabel, myOutcome, winChar, ptsText, onDone) {
+  const pop = document.getElementById('draftRoundPopup');
+  const cls = myOutcome === 'WIN' ? 'win' : (myOutcome === 'LOSE' ? 'lose' : 'draw');
+  const title = myOutcome === 'WIN' ? `⚡ ฝั่งเราชนะ! (${ptsText})` : (myOutcome === 'LOSE' ? `💀 คู่แข่งชนะ! (${ptsText})` : '🤝 เสมอกัน! (0 แต้ม)');
+  if (myOutcome === 'WIN') AnimeSFX.play('draftRoundWin');
+  else if (myOutcome === 'LOSE') AnimeSFX.play('draftRoundLose');
+  else AnimeSFX.play('scouterBeep');
+
+  const portraitHTML = winChar ? `<div class="draft-slash-portrait">${renderPortraitHTML(winChar)}</div>` : '';
+  pop.innerHTML = `<div class="draft-slash-bar ${cls}">${portraitHTML}<div style="text-align:left;"><div class="draft-slash-kicker">${roundLabel} RESULT</div><div class="draft-slash-title">${title}</div><div class="draft-slash-sub">${winChar ? winChar.name : 'เสมอกัน'}</div></div></div>`;
+  pop.classList.add('active');
+
+  // 1.35s motion graphic (<= 1.5s) -> 0.5s pause -> auto-advance!
+  OnlineDraft.battleTimer = setTimeout(() => {
+    pop.classList.remove('active');
+    pop.innerHTML = '';
+    OnlineDraft.battleTimer = setTimeout(onDone, 500);
+  }, 1350);
+}
+
+function runOnlineDraftSequence(script) {
+  OnlineDraft.phase = 'BATTLING';
+  OnlineDraft.matchResults = [];
+  OnlineDraft.myScore = 0;
+  OnlineDraft.oppScore = 0;
+  renderOnlineView();
+
+  let idx = 0;
+  function step() {
+    if (idx >= script.length) {
+      if (OnlineDraft.myScore === OnlineDraft.oppScore) {
+        if (OnlineState.role === 'HOST') hostStartOnlineSuddenDeath();
+      } else {
+        finishOnlineDraftMatch();
+      }
+      return;
+    }
+    const item = script[idx];
+    const isHost = OnlineState.role === 'HOST';
+    const myC = CHARACTERS.find(c => c.id === (isHost ? item.hostCharId : item.guestCharId)) || CHARACTERS[0];
+    const oppC = CHARACTERS.find(c => c.id === (isHost ? item.guestCharId : item.hostCharId)) || CHARACTERS[0];
+
+    document.getElementById('clashLeft').innerHTML = renderPortraitHTML(myC);
+    document.getElementById('clashRight').innerHTML = renderPortraitHTML(oppC);
+    const ov = document.getElementById('clashOverlay');
+    ov.querySelector('.clash-sub').textContent = `${item.roundLabel}/5: ${myC.name} VS ${oppC.name}`;
+    ov.classList.add('active');
+    AnimeSFX.play('powerUp');
+    setTimeout(() => AnimeSFX.play('flashStep'), 320);
+    setTimeout(() => AnimeSFX.play('clashImpact'), 620);
+
+    OnlineDraft.battleTimer = setTimeout(() => {
+      ov.classList.remove('active');
+      const myPts = isHost ? item.hostPts : item.guestPts;
+      const oppPts = isHost ? item.guestPts : item.hostPts;
+      const myOutcome = item.winnerRole === 'DRAW' ? 'DRAW' : (item.winnerRole === OnlineState.role ? 'WIN' : 'LOSE');
+      OnlineDraft.myScore += myPts;
+      OnlineDraft.oppScore += oppPts;
+      OnlineDraft.matchResults.push({
+        round: item.roundLabel, myChar: myC, oppChar: oppC,
+        outcome: myOutcome, myPts, oppPts, note: item.note
+      });
+      renderOnlineView();
+
+      const winChar = myOutcome === 'WIN' ? myC : (myOutcome === 'LOSE' ? oppC : null);
+      const ptsText = myOutcome === 'WIN' ? `+${myPts} แต้ม` : (myOutcome === 'LOSE' ? `+${oppPts} แต้ม` : '0 แต้ม');
+      const label = `ROUND ${idx + 1} / 5`;
+      idx++;
+      playOnlineDraftSlash(label, myOutcome, winChar, ptsText, step);
+    }, 2000);
+  }
+  step();
+}
+
+function hostStartOnlineSuddenDeath() {
+  const used = new Set([...OnlineDraft.myTeam.map(c => c.id), ...OnlineDraft.oppLockedOrderIds]);
+  const tier = ['x10', 'x100', 'x1,000', 'x10,000'][Math.floor(Math.random() * 4)];
+  const cands = shuffleArr(getOnlineDraftTierPool(tier, used));
+  const hostPool = cands.slice(0, 3).map(c => c.id);
+  const guestPool = cands.slice(3, 6).map(c => c.id);
+
+  OnlineDraft.phase = 'SUDDEN_DEATH';
+  OnlineDraft.sdPoolIds = hostPool;
+  OnlineDraft.mySdPickId = null;
+  OnlineDraft.oppSdPickId = null;
+  sendOnlinePacket({ type: 'DRAFT_SD_DEAL', poolIds: guestPool });
+  AnimeSFX.play('randomRoll');
+  renderOnlineView();
+}
+
+function pickOnlineSuddenDeath(charId) {
+  if (OnlineDraft.phase !== 'SUDDEN_DEATH' || OnlineDraft.mySdPickId) return;
+  AnimeSFX.play('selectChar');
+  OnlineDraft.mySdPickId = charId;
+  sendOnlinePacket({ type: 'DRAFT_SD_PICK', charId });
+  if (OnlineState.role === 'HOST') hostCheckSdReady();
+  renderOnlineView();
+}
+
+function hostCheckSdReady() {
+  if (OnlineState.role !== 'HOST' || OnlineDraft.phase !== 'SUDDEN_DEATH') return;
+  if (!OnlineDraft.mySdPickId || !OnlineDraft.oppSdPickId) return;
+  const hC = CHARACTERS.find(c => c.id === OnlineDraft.mySdPickId) || CHARACTERS[0];
+  const gC = CHARACTERS.find(c => c.id === OnlineDraft.oppSdPickId) || CHARACTERS[0];
+  const res = evaluateOnlineDraftPair(hC, gC, null, OnlineState.settings.draftCanon);
+  const sdPacket = {
+    type: 'DRAFT_SD_PLAY',
+    hostCharId: hC.id,
+    guestCharId: gC.id,
+    winnerRole: res.winnerRole
+  };
+  sendOnlinePacket(sdPacket);
+  playOnlineSuddenDeath(sdPacket);
+}
+
+function playOnlineSuddenDeath(data) {
+  const isHost = OnlineState.role === 'HOST';
+  const myC = CHARACTERS.find(c => c.id === (isHost ? data.hostCharId : data.guestCharId)) || CHARACTERS[0];
+  const oppC = CHARACTERS.find(c => c.id === (isHost ? data.guestCharId : data.hostCharId)) || CHARACTERS[0];
+
+  document.getElementById('clashLeft').innerHTML = renderPortraitHTML(myC);
+  document.getElementById('clashRight').innerHTML = renderPortraitHTML(oppC);
+  const ov = document.getElementById('clashOverlay');
+  ov.querySelector('.clash-sub').textContent = `⚡ SUDDEN DEATH: ${myC.name} VS ${oppC.name}`;
+  ov.classList.add('active');
+  AnimeSFX.play('powerUp');
+  setTimeout(() => AnimeSFX.play('flashStep'), 320);
+  setTimeout(() => AnimeSFX.play('clashImpact'), 620);
+
+  OnlineDraft.battleTimer = setTimeout(() => {
+    ov.classList.remove('active');
+    const myOutcome = data.winnerRole === 'DRAW' ? 'DRAW' : (data.winnerRole === OnlineState.role ? 'WIN' : 'LOSE');
+    const myPts = myOutcome === 'WIN' ? 1 : 0;
+    const oppPts = myOutcome === 'LOSE' ? 1 : 0;
+    OnlineDraft.myScore += myPts;
+    OnlineDraft.oppScore += oppPts;
+    OnlineDraft.matchResults.push({
+      round: '⚡ SD', myChar: myC, oppChar: oppC,
+      outcome: myOutcome, myPts, oppPts, note: 'ตัดสินแชมป์'
+    });
+    renderOnlineView();
+
+    const winChar = myOutcome === 'WIN' ? myC : (myOutcome === 'LOSE' ? oppC : null);
+    playOnlineDraftSlash('SUDDEN DEATH', myOutcome, winChar, myOutcome === 'DRAW' ? '0 แต้ม' : '+1 แต้ม', finishOnlineDraftMatch);
+  }, 2000);
+}
+
+function finishOnlineDraftMatch() {
+  OnlineDraft.phase = 'FINISHED';
+  renderOnlineView();
+  let winnerProfile = null;
+  if (OnlineDraft.myScore > OnlineDraft.oppScore) winnerProfile = OnlineState.myProfile;
+  else if (OnlineDraft.oppScore > OnlineDraft.myScore) winnerProfile = OnlineState.oppProfile;
+
+  showOnlineWinnerPopup({
+    winnerProfile,
+    modeLabel: `5v5 ดราฟต์ทีมออนไลน์ (GSE • ${OnlineState.settings.draftStyle === 'BLIND' ? 'Blind Draft' : 'Mind Game'})`,
+    scoreText: `${OnlineDraft.myScore} – ${OnlineDraft.oppScore}`,
+    reason: winnerProfile
+      ? `${winnerProfile.name} คว้าชัยชนะในการดวลวางแผน 5v5 ออนไลน์ไปครอง!`
+      : 'ทั้งสองทีมทำคะแนนเสมอกันอย่างดุเดือด!',
+    rematchFn: 'startOnlineDraftGame'
+  });
+}
+
+// Packet Router for 5v5 Draft Online
+window.handleOnlineDraftPacket = function(data) {
+  if (data.type === 'DRAFT_INIT') {
+    resetOnlineDraftState();
+    OnlineState.stage = 'PLAYING';
+    OnlineDraft.quotas = data.quotas;
+    OnlineDraft.specialSlots = data.specialSlots;
+    OnlineDraft.myAugChoices = data.augChoices;
+    OnlineDraft.phase = 'AUGMENT';
+    AnimeSFX.play('randomRoll');
+    renderOnlineView();
+  } else if (data.type === 'DRAFT_AUG_PICK') {
+    OnlineDraft.oppAugId = data.augId;
+    if (OnlineState.role === 'HOST') hostCheckAugmentsReady();
+    renderOnlineView();
+  } else if (data.type === 'DRAFT_ROUND_DEAL') {
+    OnlineDraft.phase = 'DRAFTING';
+    OnlineDraft.round = data.round;
+    OnlineDraft.specialSlots = data.specialSlots;
+    OnlineDraft.myPoolIds = data.poolIds;
+    OnlineDraft.myPickedThisRound = false;
+    OnlineDraft.oppPickedThisRound = false;
+    AnimeSFX.play('randomRoll');
+    renderOnlineView();
+  } else if (data.type === 'DRAFT_REROLL_REQ' && OnlineState.role === 'HOST') {
+    const used = new Set([...OnlineDraft.myTeam.map(c => c.id), ...OnlineDraft.oppTeam.map(c => c.id), ...OnlineDraft.myPoolIds, ...(data.currentPoolIds || [])]);
+    const next = shuffleArr(getOnlineDraftTierPool(OnlineDraft.quotas[OnlineDraft.round], used)).slice(0, 5).map(c => c.id);
+    sendOnlinePacket({ type: 'DRAFT_REROLL_RES', poolIds: next });
+  } else if (data.type === 'DRAFT_REROLL_RES') {
+    if (data.poolIds && data.poolIds.length) OnlineDraft.myPoolIds = data.poolIds;
+    renderOnlineView();
+  } else if (data.type === 'DRAFT_PICK') {
+    const ch = CHARACTERS.find(c => c.id === data.charId);
+    if (ch) OnlineDraft.oppTeam.push({ ...ch });
+    OnlineDraft.oppPickedThisRound = true;
+    if (OnlineState.role === 'HOST') hostCheckDraftRoundDone();
+    renderOnlineView();
+  } else if (data.type === 'DRAFT_START_ORDERING') {
+    OnlineDraft.phase = 'ORDERING';
+    OnlineDraft.myOrderLocked = false;
+    OnlineDraft.oppOrderLocked = false;
+    OnlineDraft.revealedOppSlots = data.revealedSlots || [];
+    if (data.oppTeamIds && data.oppTeamIds.length) {
+      OnlineDraft.oppTeam = data.oppTeamIds.map(id => ({ ...(CHARACTERS.find(c => c.id === id) || CHARACTERS[0]) }));
+    }
+    AnimeSFX.play('scouterBeep');
+    renderOnlineView();
+  } else if (data.type === 'DRAFT_LOCK_ORDER') {
+    OnlineDraft.oppOrderLocked = true;
+    OnlineDraft.oppLockedOrderIds = data.orderIds || [];
+    OnlineDraft.oppLockedCaptainIdx = data.captainIdx || 0;
+    OnlineDraft.oppArrowCharId = data.arrowCharId || null;
+    if (OnlineState.role === 'HOST') hostCheckBothOrdersLocked();
+    renderOnlineView();
+  } else if (data.type === 'DRAFT_PLAY_BATTLE') {
+    runOnlineDraftSequence(data.script);
+  } else if (data.type === 'DRAFT_SD_DEAL') {
+    OnlineDraft.phase = 'SUDDEN_DEATH';
+    OnlineDraft.sdPoolIds = data.poolIds || [];
+    OnlineDraft.mySdPickId = null;
+    OnlineDraft.oppSdPickId = null;
+    AnimeSFX.play('randomRoll');
+    renderOnlineView();
+  } else if (data.type === 'DRAFT_SD_PICK') {
+    OnlineDraft.oppSdPickId = data.charId;
+    if (OnlineState.role === 'HOST') hostCheckSdReady();
+    renderOnlineView();
+  } else if (data.type === 'DRAFT_SD_PLAY') {
+    playOnlineSuddenDeath(data);
+  }
+};
+
+// Render 5v5 Draft Online Gameplay UI
+window.renderOnlineDraftUI = function(root) {
+  const isHost = OnlineState.role === 'HOST';
+  const myAv = CHARACTERS.find(c => c.id === OnlineState.myProfile.avatarCharId) || CHARACTERS[0];
+  const oppAv = OnlineState.oppProfile ? (CHARACTERS.find(c => c.id === OnlineState.oppProfile.avatarCharId) || CHARACTERS[0]) : CHARACTERS[0];
+  const myAugObj = DRAFT_AUGMENTS.find(a => a.id === OnlineDraft.myAugId);
+
+  let stageHTML = '';
+
+  if (OnlineDraft.phase === 'AUGMENT') {
+    const choices = OnlineDraft.myAugChoices.map(id => DRAFT_AUGMENTS.find(a => a.id === id)).filter(Boolean);
+    stageHTML = `
+      <div class="on-card">
+        <div style="font-size:18px;font-weight:900;color:#fde047;margin-bottom:12px;">✨ เลือกการ์ด Augment ประจำเกม GSE (1 จาก 3)</div>
+        ${OnlineDraft.myAugId
+          ? `<div style="text-align:center;padding:24px;font-size:16px;font-weight:800;color:#fde047;">⏳ คุณเลือก ${myAugObj ? myAugObj.name : ''} แล้ว กำลังรอคู่แข่งเลือก...</div>`
+          : `<div class="gs-aug-grid">${choices.map((a, i) => `
+              <div class="gs-aug-card" style="animation-delay:${i * 70}ms" onclick="pickOnlineDraftAugment('${a.id}')">
+                <div class="gs-aug-svg">${a.svg}</div>
+                <div style="font-size:11px;font-weight:700;color:#7dd3fc;">${a.series}</div>
+                <div style="font-size:16px;font-weight:900;color:#fde047;">${a.name}</div>
+                <div style="font-size:12.5px;color:#e2e8f0;">${a.desc}</div>
+              </div>`).join('')}
+            </div>`
+        }
+      </div>
+    `;
+  } else if (OnlineDraft.phase === 'DRAFTING') {
+    const pool = OnlineDraft.myPoolIds.map(id => CHARACTERS.find(c => c.id === id)).filter(Boolean);
+    stageHTML = `
+      <div class="on-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div>
+            <div style="font-size:18px;font-weight:900;color:#fde047;">✨ DRAFT SHOP (GSE Online) — รอบที่ ${OnlineDraft.round + 1} / 5</div>
+            <div style="font-size:12.5px;color:#cbd5e1;">
+              สถานะคุณ: <strong style="color:${OnlineDraft.myPickedThisRound ? '#6ee7b7' : '#fde047'}">${OnlineDraft.myPickedThisRound ? 'เลือกแล้ว ✔' : 'กำลังเลือก...'}</strong> •
+              คู่แข่ง: <strong style="color:${OnlineDraft.oppPickedThisRound ? '#6ee7b7' : '#94a3b8'}">${OnlineDraft.oppPickedThisRound ? 'เลือกแล้ว ✔' : 'กำลังเลือก...'}</strong>
+            </div>
+          </div>
+          <button class="btn-reroll" onclick="requestOnlineDraftReroll()" ${(OnlineDraft.myRerolls <= 0 || OnlineDraft.myPickedThisRound) ? 'disabled' : ''}>🔄 Reroll (เหลือ ${OnlineDraft.myRerolls})</button>
+        </div>
+        ${OnlineDraft.myPickedThisRound
+          ? `<div style="text-align:center;padding:24px;font-size:16px;font-weight:800;color:#fde047;">⏳ คุณเลือกตัวรอบที่ ${OnlineDraft.round + 1} แล้ว กำลังรอคู่แข่ง...</div>`
+          : `<div class="gs-shop-grid">${pool.map((c, i) => `
+              <div class="gs-champ-card" style="animation-delay:${i * 55}ms" onclick="pickOnlineDraftChar(${c.id})">
+                <div class="portrait-layer">${renderPortraitHTML(c)}</div>
+                <div class="gs-champ-overlay">
+                  <div style="font-size:10px;color:#fde68a;font-weight:800;">${c.media}</div>
+                  <div style="font-size:14px;font-weight:900;color:#fff;">${c.name}</div>
+                  <div style="font-size:11px;color:#94a3b8;">${c.series}</div>
+                </div>
+              </div>`).join('')}
+            </div>`
+        }
+      </div>
+    `;
+  } else if (OnlineDraft.phase === 'ORDERING') {
+    stageHTML = `
+      <div class="on-card" style="text-align:center;">
+        <div style="font-size:17px;font-weight:900;color:#fde047;margin-bottom:6px;">📋 จัดลำดับ 1–5 &amp; ตั้งกัปตัน (⭐ +2 แต้ม)</div>
+        <div style="font-size:12.5px;color:#cbd5e1;margin-bottom:12px;">
+          สถานะคุณ: <strong style="color:${OnlineDraft.myOrderLocked ? '#6ee7b7' : '#fde047'}">${OnlineDraft.myOrderLocked ? 'ล็อกแล้ว ✔' : 'กำลังจัดทีม'}</strong> •
+          คู่แข่ง: <strong style="color:${OnlineDraft.oppOrderLocked ? '#6ee7b7' : '#94a3b8'}">${OnlineDraft.oppOrderLocked ? 'ล็อกแล้ว ✔' : 'กำลังจัดทีม'}</strong>
+        </div>
+        ${OnlineDraft.myOrderLocked
+          ? `<div style="font-size:15px;font-weight:800;color:#7dd3fc;">⏳ รอคู่แข่งกดล็อกลำดับเพื่อเริ่มปะทะอัตโนมัติ...</div>`
+          : `<button class="btn-battle" onclick="lockOnlineDraftOrder()">✅ ล็อกลำดับพร้อมรบ!</button>`
+        }
+      </div>
+    `;
+  } else if (OnlineDraft.phase === 'SUDDEN_DEATH') {
+    const pool = OnlineDraft.sdPoolIds.map(id => CHARACTERS.find(c => c.id === id)).filter(Boolean);
+    stageHTML = `
+      <div class="on-card" style="border-color:#ef4444;">
+        <div style="font-size:19px;font-weight:900;color:#fda4af;margin-bottom:12px;text-align:center;">⚡ SUDDEN DEATH! แต้มเท่ากัน — เลือก 1 จาก 3 ตัวตัดสินแชมป์</div>
+        ${OnlineDraft.mySdPickId
+          ? `<div style="text-align:center;padding:20px;font-size:16px;font-weight:800;color:#fde047;">⏳ คุณเลือกตัวตัดสินแล้ว กำลังรอคู่แข่ง...</div>`
+          : `<div class="gs-shop-grid cols-3">${pool.map((c, i) => `
+              <div class="gs-champ-card" style="animation-delay:${i * 70}ms" onclick="pickOnlineSuddenDeath(${c.id})">
+                <div class="portrait-layer">${renderPortraitHTML(c)}</div>
+                <div class="gs-champ-overlay">
+                  <div style="font-size:14px;font-weight:900;color:#fff;">${c.name}</div>
+                  <div style="font-size:11px;color:#94a3b8;">${c.series}</div>
+                </div>
+              </div>`).join('')}
+            </div>`
+        }
+      </div>
+    `;
+  } else {
+    stageHTML = `
+      <div class="on-card">
+        <div style="text-align:center;margin-bottom:12px;">
+          ${OnlineDraft.phase === 'FINISHED'
+            ? `<div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+                 ${isHost ? `<button class="btn-battle" onclick="startOnlineDraftGame()">🔄 รีแมตช์ 5v5 ใหม่</button>` : `<span style="color:#fde047;font-weight:800;">🏁 จบเกมแล้ว (รอ Host กดรีแมตช์)</span>`}
+                 <button class="btn-secondary" onclick="OnlineState.stage='LOBBY'; renderOnlineView()">⚙️ กลับล็อบบี้</button>
+               </div>`
+            : `<div style="font-size:15px;font-weight:800;color:#fde047;">⚔️ กำลังประลองอัตโนมัติทีละคู่...</div>`
+          }
+        </div>
+        <div class="draft-battle-list">
+          ${OnlineDraft.matchResults.map(m => `
+            <div class="draft-match-row ${m.outcome === 'WIN' ? 'win-p' : (m.outcome === 'LOSE' ? 'win-b' : '')}">
+              <div class="draft-match-fighter">
+                <div class="mini-avatar">${renderPortraitHTML(m.myChar)}</div>
+                <div>
+                  <div style="font-size:13.5px;font-weight:800;">${m.round}: ${m.myChar.name}</div>
+                  <div style="font-size:11px;color:#94a3b8;">ONS ${m.myChar.ons.toLocaleString()} • CON ${m.myChar.con}</div>
+                </div>
+              </div>
+              <div class="draft-match-mid">
+                <div>${m.outcome === 'WIN' ? `เรา +${m.myPts}` : (m.outcome === 'LOSE' ? `คู่แข่ง +${m.oppPts}` : 'เสมอ')}</div>
+                ${m.note ? `<div style="font-size:10px;color:#fde047;">${m.note}</div>` : ''}
+              </div>
+              <div class="draft-match-fighter bot">
+                <div class="mini-avatar">${renderPortraitHTML(m.oppChar)}</div>
+                <div>
+                  <div style="font-size:13.5px;font-weight:800;">${m.oppChar.name}</div>
+                  <div style="font-size:11px;color:#94a3b8;">ONS ${m.oppChar.ons.toLocaleString()} • CON ${m.oppChar.con}</div>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  const renderMySlots = () => {
+    let html = '';
+    for (let i = 0; i < 5; i++) {
+      const c = OnlineDraft.myTeam[i];
+      const spObj = OnlineDraft.specialSlots[i] ? getSpecialArenaById(OnlineDraft.specialSlots[i]) : null;
+      const spB = spObj ? `<div class="special-slot-badge">🌐 ${spObj.name}</div>` : '';
+      if (!c) {
+        html += `<div class="draft-slot-row" style="opacity:0.55;"><div class="draft-slot-num">${i + 1}</div><div><div style="font-size:12.5px;color:var(--muted);">รอดราฟต์รอบที่ ${i + 1}</div>${spB}</div></div>`;
+      } else {
+        const canEdit = OnlineDraft.phase === 'ORDERING' && !OnlineDraft.myOrderLocked;
+        const isCap = i === OnlineDraft.myCaptainIdx;
+        const showArrow = canEdit && OnlineDraft.myAugId === 'arrow' && !OnlineDraft.myArrowUsed;
+        html += `
+          <div class="draft-slot-row">
+            <div class="draft-slot-num">${i + 1}</div>
+            <div class="mini-avatar">${renderPortraitHTML(c)}</div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:13px;font-weight:800;">${c.name} ${c._arrowUpgraded ? '<span style="color:#c084fc;font-size:11px;">(CON+1)</span>' : ''}</div>
+              <div style="font-size:11px;color:var(--muted);">${c.series}</div>
+              ${spB}
+            </div>
+            ${canEdit ? `
+              <div class="draft-order-btns">
+                <button class="btn-cap ${isCap ? 'active' : ''}" onclick="setOnlineDraftCaptain(${i})">${isCap ? '⭐ กัปตัน (+2)' : 'ตั้งกัปตัน'}</button>
+                ${showArrow ? `<button class="btn-con-up" onclick="useOnlineStandArrow(${i})">🏹 CON+1</button>` : ''}
+                <button class="draft-order-btn" onclick="moveOnlineDraftOrder(${i},-1)" ${i === 0 ? 'disabled' : ''}>↑</button>
+                <button class="draft-order-btn" onclick="moveOnlineDraftOrder(${i},1)" ${i === 4 ? 'disabled' : ''}>↓</button>
+              </div>` : ''}
+          </div>
+        `;
+      }
+    }
+    return html;
+  };
+
+  const renderOppSlots = () => {
+    let html = '';
+    const isNormal = OnlineState.settings.draftStyle === 'NORMAL';
+    for (let i = 0; i < 5; i++) {
+      const spObj = OnlineDraft.specialSlots[i] ? getSpecialArenaById(OnlineDraft.specialSlots[i]) : null;
+      const spB = spObj ? `<div class="special-slot-badge">🌐 ${spObj.name}</div>` : '';
+      const c = OnlineDraft.oppTeam[i];
+      const canSee = (OnlineDraft.phase === 'BATTLING' || OnlineDraft.phase === 'FINISHED')
+        || (isNormal && OnlineDraft.phase === 'ORDERING' && c)
+        || (OnlineDraft.revealedOppSlots.includes(i) && c);
+
+      if (!c) {
+        html += `<div class="draft-slot-row" style="opacity:0.55;"><div class="draft-slot-num">${i + 1}</div><div><div style="font-size:12.5px;color:var(--muted);">รอคู่แข่งดราฟต์รอบที่ ${i + 1}</div>${spB}</div></div>`;
+      } else if (!canSee) {
+        html += `<div class="draft-slot-row"><div class="draft-slot-num">${i + 1}</div><div><div style="font-size:13px;font-weight:700;color:#fda4af;">🕶️ ซ่อนตัวละครคู่แข่ง (${OnlineState.settings.draftStyle === 'BLIND' ? 'Blind Draft' : 'ซ่อนลำดับ'})</div>${spB}</div></div>`;
+      } else {
+        html += `
+          <div class="draft-slot-row">
+            <div class="draft-slot-num">${i + 1}</div>
+            <div class="mini-avatar">${renderPortraitHTML(c)}</div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:13px;font-weight:800;">${c.name}</div>
+              <div style="font-size:11px;color:var(--muted);">${c.series}${isNormal && OnlineDraft.phase === 'ORDERING' ? ' • (สุ่มลำดับแสดง)' : ''}</div>
+              ${spB}
+            </div>
+          </div>
+        `;
+      }
+    }
+    return html;
+  };
+
+  root.innerHTML = `
+    ${renderEmojiBarHTML()}
+    <div class="draft-scoreboard">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="mini-avatar" style="width:52px;height:52px;border:2px solid var(--p1);">${renderPortraitHTML(myAv)}</div>
+        <div style="text-align:left;">
+          <div style="font-size:12px;color:var(--p1);font-weight:800;">${escapeOnlineHTML(OnlineState.myProfile.name)}</div>
+          <div class="draft-score-num" style="color:var(--p1)">${OnlineDraft.myScore}</div>
+        </div>
+      </div>
+      <div style="flex:1;min-width:200px;">
+        <div style="font-size:12px;font-weight:800;color:#7dd3fc;">🃏 5v5 DRAFT ONLINE (GSE) • ${OnlineState.settings.draftStyle === 'BLIND' ? '🕶️ Blind Draft' : '🧠 Mind Game'}</div>
+        ${myAugObj ? `<div class="active-aug-pill" style="margin-top:6px;"><span style="width:18px;height:18px;display:inline-block;">${myAugObj.svg}</span> Augment คุณ: ${myAugObj.name}</div>` : ''}
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-direction:row-reverse;">
+        <div class="mini-avatar" style="width:52px;height:52px;border:2px solid var(--p2);">${renderPortraitHTML(oppAv)}</div>
+        <div style="text-align:right;">
+          <div style="font-size:12px;color:var(--p2);font-weight:800;">${escapeOnlineHTML(OnlineState.oppProfile?.name || 'คู่แข่ง')}</div>
+          <div class="draft-score-num" style="color:var(--p2)">${OnlineDraft.oppScore}</div>
+        </div>
+      </div>
+    </div>
+    ${stageHTML}
+    <div class="draft-teams-grid">
+      <div class="draft-team-box player">
+        <div style="color:var(--p1);font-weight:800;">👤 ทีมของคุณ (${OnlineDraft.myTeam.length}/5)</div>
+        <div class="draft-slot-list">${renderMySlots()}</div>
+      </div>
+      <div class="draft-team-box bot">
+        <div style="color:var(--p2);font-weight:800;">⚔️ ทีมคู่แข่ง (${OnlineDraft.oppTeam.length}/5)</div>
+        <div class="draft-slot-list">${renderOppSlots()}</div>
+      </div>
+    </div>
+  `;
+};
