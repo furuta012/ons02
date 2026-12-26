@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ONS 2.1 Arena — สนามประลองเปรียบเทียบพลังตัวละคร</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
     :root {
       --surface: rgba(15, 23, 42, 0.86);
@@ -285,6 +286,125 @@
       .gs-champ-card { height: 210px; }
       .clash-fighter { width: 145px; height: 220px; }
     }
+    /* ===== ONLINE DROPDOWN & LOBBY UI ===== */
+    .mode-dropdown { position: relative; display: inline-block; }
+    .mode-dropdown-menu {
+      display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 185px;
+      background: rgba(9, 14, 28, 0.98); border: 1.5px solid #fde047; border-radius: 12px;
+      padding: 6px; z-index: 60; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+      flex-direction: column; gap: 4px;
+    }
+    .mode-dropdown.open .mode-dropdown-menu { display: flex; animation: fadeInUp 0.16s ease-out; }
+    .mode-drop-item {
+      font-family: inherit; font-size: 12.5px; font-weight: 700; text-align: left;
+      padding: 8px 12px; border-radius: 8px; border: none; background: transparent;
+      color: #e2e8f0; cursor: pointer; display: flex; align-items: center; gap: 8px; width: 100%;
+    }
+    .mode-drop-item:hover { background: rgba(245, 158, 11, 0.22); color: #fde047; }
+    .mode-drop-item.online-item { color: #7dd3fc; }
+    .mode-drop-item.online-item:hover { background: rgba(56, 189, 248, 0.22); color: #fff; }
+
+    .online-view { display: none; }
+    .online-view.active { display: block; animation: fadeInUp 0.3s ease-out; }
+    .on-card {
+      background: var(--surface); border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 16px; padding: 20px 22px; margin-bottom: 18px; backdrop-filter: blur(12px);
+    }
+    .on-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .on-series-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+    .on-avatar-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+      gap: 8px; max-height: 210px; overflow-y: auto; padding: 4px;
+    }
+    .on-avatar-opt {
+      border-radius: 10px; overflow: hidden; border: 2px solid rgba(148, 163, 184, 0.25);
+      cursor: pointer; height: 86px; position: relative; background: #0f172a;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .on-avatar-opt:hover { transform: scale(1.05); border-color: #38bdf8; }
+    .on-avatar-opt.picked { border-color: #fde047; box-shadow: 0 0 16px rgba(253, 224, 71, 0.65); }
+    .on-avatar-opt svg, .on-avatar-opt img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .on-input {
+      width: 100%; font-family: inherit; font-size: 14px; font-weight: 700;
+      padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: rgba(15, 23, 42, 0.92); color: #fff; outline: none;
+    }
+    .on-input:focus { border-color: #38bdf8; }
+    .on-room-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 32px;
+      font-weight: 900; letter-spacing: 6px; color: #fde047; background: rgba(9, 14, 28, 0.9);
+      border: 2px dashed rgba(253, 224, 71, 0.65); border-radius: 14px;
+      padding: 12px 22px; display: inline-block; margin: 8px 0;
+    }
+    .on-select {
+      width: 100%; font-family: inherit; font-size: 13px; font-weight: 700;
+      padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.92); color: #f8fafc;
+    }
+    .on-emoji-bar {
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px;
+      background: rgba(9, 14, 28, 0.85); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px; padding: 6px 14px; margin-bottom: 16px;
+    }
+    .on-emoji-btn {
+      font-family: inherit; font-size: 12.5px; font-weight: 800; padding: 5px 12px;
+      border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(30, 41, 59, 0.9); color: #f8fafc; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: transform 0.14s ease;
+    }
+    .on-emoji-btn:hover:not(:disabled) { transform: scale(1.08); border-color: #fde047; color: #fde047; }
+    .on-emoji-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .on-emoji-mini { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; display: inline-block; flex-shrink: 0; }
+    .on-emoji-mini svg, .on-emoji-mini img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+
+    /* EMOJI TOAST POPUP */
+    .emoji-toast-wrap {
+      position: fixed; top: 82px; right: 20px; z-index: 125;
+      display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+    }
+    .emoji-toast {
+      display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+      border-radius: 16px; background: rgba(9, 14, 28, 0.96);
+      border: 2px solid #fde047; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      animation: fadeInUp 0.25s ease-out;
+    }
+    .emoji-toast-av { width: 52px; height: 52px; border-radius: 12px; overflow: hidden; border: 2px solid #38bdf8; flex-shrink: 0; }
+    .emoji-toast-av svg, .emoji-toast-av img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+
+    /* ===== MEGA ONLINE WINNER POP-UP (HUGE AVATAR & NICKNAME) ===== */
+    .online-winner-modal {
+      position: fixed; inset: 0; z-index: 130; display: none; align-items: center; justify-content: center;
+      padding: 20px; background: radial-gradient(circle at center, rgba(15, 23, 42, 0.9) 0%, rgba(3, 6, 16, 0.98) 100%);
+      backdrop-filter: blur(12px); overflow: hidden;
+    }
+    .online-winner-modal.active { display: flex; }
+    .ow-sunburst {
+      position: absolute; width: 190vmax; height: 190vmax;
+      background: repeating-conic-gradient(from 0deg, rgba(253, 224, 71, 0.16) 0deg 6deg, transparent 6deg 18deg);
+      animation: spinLines 14s linear infinite; pointer-events: none;
+    }
+    .ow-card {
+      position: relative; z-index: 2; width: min(94vw, 680px); text-align: center;
+      padding: 36px 28px 30px; border-radius: 28px;
+      background: linear-gradient(180deg, rgba(27, 37, 64, 0.97) 0%, rgba(9, 14, 28, 0.99) 100%);
+      border: 4px solid #fde047;
+      box-shadow: 0 0 80px rgba(245, 158, 11, 0.65), 0 0 140px rgba(220, 38, 38, 0.35);
+      animation: winPopIn 0.6s cubic-bezier(0.18, 1.2, 0.3, 1) forwards;
+    }
+    .ow-avatar-frame {
+      width: clamp(220px, 34vw, 310px); height: clamp(280px, 42vw, 390px);
+      margin: 0 auto 20px; border-radius: 22px; overflow: hidden;
+      border: 5px solid #fde047; background: #0f172a;
+      box-shadow: 0 0 45px rgba(253, 224, 71, 0.75);
+    }
+    .ow-avatar-frame svg, .ow-avatar-frame img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .ow-nickname {
+      font-size: clamp(34px, 6.5vw, 62px); font-weight: 900; line-height: 1.08; margin-bottom: 10px;
+      background: linear-gradient(180deg, #ffffff 0%, #fef08a 48%, #f59e0b 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 22px rgba(245, 158, 11, 0.55)); word-break: break-word;
+    }
+    @media (max-width: 800px) { .on-grid-2 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -313,8 +433,20 @@
         <button id="btnNavHome" class="nav-hist-btn" onclick="resetAppHome()" title="รีเซ็ตและกลับหน้าหลัก">🏠 หน้าหลัก</button>
         <button id="btnNavBack" class="nav-hist-btn" onclick="navStep(-1)" disabled>◀ ย้อนกลับ</button>
         <button id="btnNavFwd" class="nav-hist-btn" onclick="navStep(1)" disabled>ไปข้างหน้า ▶</button>
-        <button id="btnMode1v1" class="mode-nav-btn active" onclick="switchAppMode('1v1')">⚔️ ประลองปกติ 1v1</button>
-        <button id="btnModeDraft" class="mode-nav-btn" onclick="switchAppMode('draft')">🃏 ดราฟต์ทีม 5v5 (GSE)</button>
+        <div class="mode-dropdown" id="dropMode1v1">
+          <button id="btnMode1v1" class="mode-nav-btn active" onclick="toggleModeDropdown('dropMode1v1', event)">⚔️ ประลองปกติ 1v1 ▾</button>
+          <div class="mode-dropdown-menu">
+            <button class="mode-drop-item" onclick="closeModeDropdowns(); switchAppMode('1v1')">⚔️ เล่นปกติ (ออฟไลน์)</button>
+            <button class="mode-drop-item online-item" onclick="closeModeDropdowns(); openOnlineHub('1v1')">🌐 ออนไลน์ (PvP)</button>
+          </div>
+        </div>
+        <div class="mode-dropdown" id="dropModeDraft">
+          <button id="btnModeDraft" class="mode-nav-btn" onclick="toggleModeDropdown('dropModeDraft', event)">🃏 ดราฟต์ทีม 5v5 (GSE) ▾</button>
+          <div class="mode-dropdown-menu">
+            <button class="mode-drop-item" onclick="closeModeDropdowns(); switchAppMode('draft')">🤖 เล่นกับบอท (ออฟไลน์)</button>
+            <button class="mode-drop-item online-item" onclick="closeModeDropdowns(); openOnlineHub('draft')">🌐 ออนไลน์ (PvP)</button>
+          </div>
+        </div>
         <button id="btnModeRules" class="mode-nav-btn" onclick="switchAppMode('rules')">📖 เกณฑ์การวัดพลัง</button>
       </nav>
       <button id="btnSoundToggle" class="btn-sound" onclick="toggleSound()">🔊 เสียงอนิเมะ: เปิด</button>
@@ -438,6 +570,8 @@
         <p>เริ่มเกมด้วยการเลือก <strong>Augment 1 จาก 3 ใบ</strong> (อิงสัญลักษณ์อนิเมะ 5 เรื่อง) → ดราฟต์ตัวละคร 5 รอบในสเกลที่เท่าเทียมกันทั้งสองฝั่ง (มีปุ่ม Reroll) → ลากสลับลำดับ 1–5 ด้วยเมาส์/นิ้วและตั้ง <strong>⭐ กัปตัน (+2 แต้ม)</strong> → ปะทะ 5 คู่พร้อมสนามพิเศษและรอบ <strong>⚡ Sudden Death</strong> หากแต้มเท่ากัน</p>
       </div>
     </section>
+    <!-- ONLINE PVP HUB VIEW (1v1 & 5v5 DRAFT) -->
+    <section id="onlineView" class="online-view"></section>
   </main>
 
   <div class="floating-dock" id="floatingBattleDock">
@@ -1804,5 +1938,8 @@
     }).catch(()=>{});
     renderRoster();
   </script>
+  <div class="emoji-toast-wrap" id="emojiToastWrap"></div>
+  <div class="online-winner-modal" id="onlineWinnerModal" onclick="closeOnlineWinnerPopup()"></div>
+  <script src="./online.js"></script>
 </body>
 </html>
