@@ -347,9 +347,12 @@ function handleOnlinePacket(data) {
     renderOnlineView();
     return;
   }
-  if (data.type === 'EMOJI') {
-    showEmojiToast(data.senderName, data.emoji, data.charId);
+    if (data.type === 'EMOJI') {
+    // ป้องกัน XSS: หาข้อมูล Emoji จากรายการ Preset ในเครื่องตัวเองตาม id เท่านั้น (ไม่รัน HTML/Script แปลกปลอมที่ส่งมา)
+    const em = ONLINE_EMOJI_PRESETS.find(e => e.id === data.emoji?.id);
+    if (em) showEmojiToast(String(data.senderName || '').slice(0, 20), em, data.charId);
     return;
+  }
   }
   // Forward gameplay packets to Part 2 (1v1 Online) & Part 3 (5v5 Draft Online)
   if (data.type.startsWith('P1V1_') && typeof window.handleOnline1v1Packet === 'function') {
