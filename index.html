@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ONS 2.0 Arena — สนามประลองเปรียบเทียบพลังตัวละคร</title>
+  <title>ONS 2.1 Arena — สนามประลองเปรียบเทียบพลังตัวละคร</title>
   <style>
     :root {
       --bg-sky-top: #0b132b;
@@ -45,12 +45,7 @@
       background: linear-gradient(180deg, #091124 0%, #162447 38%, #4a2c2a 68%, #b4692e 82%, #d9a05b 100%);
     }
 
-    .arena-bg svg {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .arena-bg svg { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .winner-bg-layer {
       position: fixed;
@@ -61,17 +56,8 @@
       pointer-events: none;
       overflow: hidden;
     }
-
-    .winner-bg-layer.active {
-      opacity: 1;
-    }
-
-    .winner-bg-layer svg {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .winner-bg-layer.active { opacity: 1; }
+    .winner-bg-layer svg { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .arena-vignette {
       position: fixed;
@@ -97,11 +83,7 @@
       z-index: 20;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
 
     .brand-emblem {
       width: 38px;
@@ -126,10 +108,24 @@
       -webkit-text-fill-color: transparent;
     }
 
-    .brand-sub {
+    .brand-sub { font-size: 12px; color: var(--muted); }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .btn-sound {
+      font-family: inherit;
       font-size: 12px;
-      color: var(--muted);
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(15, 23, 42, 0.85);
+      color: #7dd3fc;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
+    .btn-sound:hover { background: rgba(56, 189, 248, 0.18); color: #fff; }
+    .btn-sound.muted { border-color: rgba(148, 163, 184, 0.35); color: var(--muted); }
 
     .db-badge {
       font-size: 12px;
@@ -141,11 +137,7 @@
     }
 
     /* ===== MAIN CONTAINER ===== */
-    .container {
-      max-width: 1260px;
-      margin: 0 auto;
-      padding: 20px 20px 48px;
-    }
+    .container { max-width: 1260px; margin: 0 auto; padding: 20px 20px 48px; }
 
     /* ===== TEKKEN-STYLE VS STAGE ===== */
     .vs-stage {
@@ -184,15 +176,8 @@
       clip-path: polygon(3% 0, 100% 0, 100% 100%, 0 100%);
     }
 
-    .fighter-slot.active-pick.p1 {
-      border-color: var(--p1);
-      box-shadow: 0 0 24px var(--p1-glow);
-    }
-
-    .fighter-slot.active-pick.p2 {
-      border-color: var(--p2);
-      box-shadow: 0 0 24px var(--p2-glow);
-    }
+    .fighter-slot.active-pick.p1 { border-color: var(--p1); box-shadow: 0 0 24px var(--p1-glow); }
+    .fighter-slot.active-pick.p2 { border-color: var(--p2); box-shadow: 0 0 24px var(--p2-glow); }
 
     .slot-label {
       position: absolute;
@@ -204,7 +189,6 @@
       border-radius: 4px;
       text-transform: uppercase;
     }
-
     .p1 .slot-label { left: 12px; background: rgba(56, 189, 248, 0.2); color: var(--p1); }
     .p2 .slot-label { right: 12px; background: rgba(251, 113, 133, 0.2); color: var(--p2); }
 
@@ -221,240 +205,72 @@
       margin-top: 10px;
     }
 
-    .portrait-box svg,
-    .portrait-box img {
-      width: 100%;
-      height: 100%;
-      display: block;
-      object-fit: cover;
-      object-position: top center;
-    }
-
-    .portrait-layer {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-    }
-
-    .portrait-layer svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
+    .portrait-box svg, .portrait-box img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: top center; }
+    .portrait-layer { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    .portrait-layer svg { width: 100%; height: 100%; display: block; }
     .portrait-layer img.img-fade {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: top center;
-      opacity: 0;
-      transition: opacity 0.28s ease-out;
-      will-change: opacity;
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: top center;
+      opacity: 0; transition: opacity 0.28s ease-out; will-change: opacity;
     }
+    .portrait-layer img.img-fade.loaded { opacity: 1; }
 
-    .portrait-layer img.img-fade.loaded {
-      opacity: 1;
-    }
-
-    .fighter-info {
-      flex: 1;
-      min-width: 0;
-      margin-top: 10px;
-    }
-
-    .fighter-name {
-      font-size: 20px;
-      font-weight: 800;
-      color: #fff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .fighter-series {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .fighter-tags {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
+    .fighter-info { flex: 1; min-width: 0; margin-top: 10px; }
+    .fighter-name { font-size: 20px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fighter-series { font-size: 13px; color: var(--muted); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fighter-tags { display: flex; gap: 6px; flex-wrap: wrap; }
     .p2 .fighter-tags { justify-content: flex-end; }
-
     .pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #e2e8f0;
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.15); color: #e2e8f0;
     }
+    .empty-slot-text { color: var(--muted); font-size: 14px; }
 
-    .empty-slot-text {
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    /* CENTER VS & START BUTTON */
-    .vs-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      z-index: 2;
-    }
-
+    .vs-center { display: flex; flex-direction: column; align-items: center; gap: 12px; z-index: 2; }
     .vs-emblem {
-      font-size: 44px;
-      font-weight: 900;
-      font-style: italic;
-      line-height: 1;
-      letter-spacing: -2px;
+      font-size: 44px; font-weight: 900; font-style: italic; line-height: 1; letter-spacing: -2px;
       background: linear-gradient(180deg, #fef08a 0%, #f59e0b 50%, #dc2626 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 4px 14px rgba(220, 38, 38, 0.7));
-      user-select: none;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 14px rgba(220, 38, 38, 0.7)); user-select: none;
     }
 
     .btn-battle {
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      padding: 12px 26px;
-      border-radius: 999px;
-      border: 2px solid #fde047;
-      background: linear-gradient(135deg, #f59e0b, #dc2626);
-      color: #fff;
-      cursor: pointer;
+      font-family: inherit; font-size: 16px; font-weight: 800; letter-spacing: 0.5px;
+      padding: 12px 26px; border-radius: 999px; border: 2px solid #fde047;
+      background: linear-gradient(135deg, #f59e0b, #dc2626); color: #fff; cursor: pointer;
       box-shadow: 0 0 24px rgba(245, 158, 11, 0.65);
-      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.2s ease;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
       animation: pulseGlow 1.8s infinite;
     }
-
-    .btn-battle:hover {
-      transform: scale(1.06);
-      box-shadow: 0 0 34px rgba(253, 224, 71, 0.9);
-    }
-
-    .btn-battle.hidden {
-      display: none;
-    }
+    .btn-battle:hover { transform: scale(1.06); box-shadow: 0 0 34px rgba(253, 224, 71, 0.9); }
+    .btn-battle.hidden { display: none; }
 
     .btn-random {
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 8px 16px;
-      border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      background: rgba(15, 23, 42, 0.85);
-      color: #7dd3fc;
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.55); background: rgba(15, 23, 42, 0.85); color: #7dd3fc;
+      cursor: pointer; transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
     }
-
-    .btn-random:hover {
-      transform: translateY(-1px);
-      background: rgba(56, 189, 248, 0.18);
-      border-color: #38bdf8;
-      color: #fff;
-    }
+    .btn-random:hover { transform: translateY(-1px); background: rgba(56, 189, 248, 0.18); border-color: #38bdf8; color: #fff; }
 
     .guess-panel {
-      display: none;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(253, 224, 71, 0.45);
-      border-radius: 14px;
-      padding: 14px 18px;
-      margin-bottom: 18px;
-      text-align: center;
-      backdrop-filter: blur(12px);
+      display: none; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(253, 224, 71, 0.45);
+      border-radius: 14px; padding: 14px 18px; margin-bottom: 18px; text-align: center; backdrop-filter: blur(12px);
     }
-
-    .guess-panel.active {
-      display: block;
-      animation: fadeInUp 0.25s ease-out;
-    }
-
-    .guess-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: #fde047;
-      margin-bottom: 10px;
-    }
-
-    .guess-options {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
+    .guess-panel.active { display: block; animation: fadeInUp 0.25s ease-out; }
+    .guess-title { font-size: 15px; font-weight: 800; color: #fde047; margin-bottom: 10px; }
+    .guess-options { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
     .guess-btn {
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 700;
-      padding: 10px 20px;
-      border-radius: 10px;
-      border: 2px solid var(--border);
-      background: rgba(30, 41, 59, 0.85);
-      color: #f8fafc;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      min-width: 210px;
+      font-family: inherit; font-size: 14px; font-weight: 700; padding: 10px 20px; border-radius: 10px;
+      border: 2px solid var(--border); background: rgba(30, 41, 59, 0.85); color: #f8fafc;
+      cursor: pointer; transition: all 0.15s ease; min-width: 210px;
     }
+    .guess-btn.p1:hover, .guess-btn.p1.picked { border-color: var(--p1); background: rgba(56, 189, 248, 0.22); box-shadow: 0 0 18px var(--p1-glow); }
+    .guess-btn.p2:hover, .guess-btn.p2.picked { border-color: var(--p2); background: rgba(251, 113, 133, 0.22); box-shadow: 0 0 18px var(--p2-glow); }
+    .guess-btn.draw:hover, .guess-btn.draw.picked { border-color: var(--gold); background: rgba(245, 158, 11, 0.22); box-shadow: 0 0 18px rgba(245, 158, 11, 0.45); }
 
-    .guess-btn.p1:hover, .guess-btn.p1.picked {
-      border-color: var(--p1);
-      background: rgba(56, 189, 248, 0.22);
-      box-shadow: 0 0 18px var(--p1-glow);
-    }
-
-    .guess-btn.p2:hover, .guess-btn.p2.picked {
-      border-color: var(--p2);
-      background: rgba(251, 113, 133, 0.22);
-      box-shadow: 0 0 18px var(--p2-glow);
-    }
-
-    .guess-btn.draw:hover, .guess-btn.draw.picked {
-      border-color: var(--gold);
-      background: rgba(245, 158, 11, 0.22);
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
-    }
-
-    .guess-result-badge {
-      display: inline-block;
-      margin-top: 10px;
-      padding: 6px 16px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .guess-result-badge.correct {
-      background: rgba(16, 185, 129, 0.22);
-      border: 1px solid #10b981;
-      color: #6ee7b7;
-    }
-
-    .guess-result-badge.wrong {
-      background: rgba(244, 63, 94, 0.22);
-      border: 1px solid #f43f5e;
-      color: #fda4af;
-    }
+    .guess-result-badge { display: inline-block; margin-top: 10px; padding: 6px 16px; border-radius: 999px; font-size: 14px; font-weight: 800; }
+    .guess-result-badge.correct { background: rgba(16, 185, 129, 0.22); border: 1px solid #10b981; color: #6ee7b7; }
+    .guess-result-badge.wrong { background: rgba(244, 63, 94, 0.22); border: 1px solid #f43f5e; color: #fda4af; }
 
     @keyframes pulseGlow {
       0%, 100% { box-shadow: 0 0 18px rgba(245, 158, 11, 0.6); }
@@ -462,346 +278,76 @@
     }
 
     /* ===== ROSTER PANEL ===== */
-    .roster-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      backdrop-filter: blur(12px);
-    }
-
-    .roster-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-
-    .search-wrap {
-      flex: 1;
-      min-width: 240px;
-      position: relative;
-    }
-
+    .roster-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; backdrop-filter: blur(12px); }
+    .roster-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .search-wrap { flex: 1; min-width: 240px; position: relative; }
     .search-input {
-      width: 100%;
-      font-family: inherit;
-      font-size: 14px;
-      padding: 10px 14px 10px 38px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.9);
-      color: #fff;
-      outline: none;
-      transition: border-color 0.2s;
+      width: 100%; font-family: inherit; font-size: 14px; padding: 10px 14px 10px 38px;
+      border-radius: 10px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.9); color: #fff; outline: none;
     }
+    .search-input:focus { border-color: var(--gold); }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }
 
-    .search-input:focus {
-      border-color: var(--gold);
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--muted);
-      font-size: 14px;
-      pointer-events: none;
-    }
-
-    .filter-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
     .filter-btn {
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(30, 41, 59, 0.7);
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 0.15s ease;
+      font-family: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(30, 41, 59, 0.7); color: var(--muted); cursor: pointer;
     }
+    .filter-btn:hover { color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+    .filter-btn.active { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; border-color: #fde047; }
 
-    .filter-btn:hover {
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.35);
-    }
-
-    .filter-btn.active {
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      color: #fff;
-      border-color: #fde047;
-    }
-
-    .roster-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .roster-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-      gap: 10px;
-      max-height: 430px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
+    .roster-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; max-height: 430px; overflow-y: auto; padding-right: 4px; }
     .roster-grid::-webkit-scrollbar { width: 6px; }
     .roster-grid::-webkit-scrollbar-track { background: rgba(15,23,42,0.5); border-radius: 4px; }
     .roster-grid::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 4px; }
 
     .char-card {
-      background: rgba(30, 41, 59, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
+      background: rgba(30, 41, 59, 0.78); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 12px;
+      padding: 10px; display: flex; align-items: center; gap: 10px; cursor: pointer;
       transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
     }
+    .char-card:hover { transform: translateY(-2px); border-color: var(--gold); background: rgba(51, 65, 85, 0.85); }
+    .char-card.selected-p1 { border-color: var(--p1); box-shadow: inset 0 0 0 1px var(--p1); }
+    .char-card.selected-p2 { border-color: var(--p2); box-shadow: inset 0 0 0 1px var(--p2); }
 
-    .char-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--gold);
-      background: rgba(51, 65, 85, 0.85);
-    }
+    .mini-avatar { width: 44px; height: 44px; border-radius: 8px; flex-shrink: 0; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.16); }
+    .mini-avatar svg, .mini-avatar img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: top center; }
+    .char-card-text { min-width: 0; flex: 1; }
+    .char-card-name { font-size: 13px; font-weight: 700; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .char-card-series { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .char-card.selected-p1 {
-      border-color: var(--p1);
-      box-shadow: inset 0 0 0 1px var(--p1);
-    }
-
-    .char-card.selected-p2 {
-      border-color: var(--p2);
-      box-shadow: inset 0 0 0 1px var(--p2);
-    }
-
-    .mini-avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 8px;
-      flex-shrink: 0;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-    }
-
-    .mini-avatar svg,
-    .mini-avatar img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: top center; }
-
-    .char-card-text {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .char-card-name {
-      font-size: 13px;
-      font-weight: 700;
-      color: #f8fafc;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .char-card-series {
-      font-size: 11px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .char-card-tier {
-      font-size: 10px;
-      font-weight: 700;
-      margin-top: 2px;
-      display: inline-block;
-    }
-
-    .load-more-wrap {
-      text-align: center;
-      margin-top: 14px;
-    }
-
+    .load-more-wrap { text-align: center; margin-top: 14px; }
     .btn-secondary {
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 8px 18px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: rgba(30, 41, 59, 0.85);
-      color: #f8fafc;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
+      font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 18px; border-radius: 8px;
+      border: 1px solid var(--border); background: rgba(30, 41, 59, 0.85); color: #f8fafc; cursor: pointer;
     }
-
-    .btn-secondary:hover {
-      background: rgba(51, 65, 85, 0.95);
-      border-color: var(--gold);
-    }
+    .btn-secondary:hover { background: rgba(51, 65, 85, 0.95); border-color: var(--gold); }
 
     /* ===== 2-SECOND BATTLE CLASH OVERLAY ===== */
-    .clash-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(5, 8, 20, 0.92);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
+    .clash-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(5, 8, 20, 0.92); display: none; align-items: center; justify-content: center; overflow: hidden; }
+    .clash-overlay.active { display: flex; animation: screenShake 0.45s ease-in-out 0.55s 2; }
+    .speed-lines { position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, rgba(253, 224, 71, 0.08) 0deg 2deg, transparent 2deg 9deg); animation: spinLines 2s linear infinite; }
+    .clash-fighter { position: absolute; width: 240px; height: 360px; border-radius: 20px; overflow: hidden; border: 3px solid #fff; box-shadow: 0 0 40px rgba(255, 255, 255, 0.4); }
+    .clash-fighter.left { left: 12%; border-color: var(--p1); box-shadow: 0 0 45px var(--p1); animation: slamLeft 2s cubic-bezier(0.2, 0.9, 0.25, 1) forwards; }
+    .clash-fighter.right { right: 12%; border-color: var(--p2); box-shadow: 0 0 45px var(--p2); animation: slamRight 2s cubic-bezier(0.2, 0.9, 0.25, 1) forwards; }
+    .clash-fighter svg, .clash-fighter img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: top center; }
+    .clash-impact { position: relative; z-index: 5; text-align: center; animation: impactPop 2s ease-out forwards; }
+    .clash-ring { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 6px solid #fde047; box-shadow: 0 0 40px #f59e0b, inset 0 0 30px #f59e0b; animation: shockwave 1.1s ease-out 0.45s forwards; opacity: 0; }
+    .clash-text { font-size: 54px; font-weight: 900; font-style: italic; letter-spacing: 2px; color: #fff; text-shadow: 0 0 24px #f59e0b, 0 0 48px #dc2626; }
+    .clash-sub { font-size: 16px; color: #fde68a; font-weight: 700; letter-spacing: 1px; }
 
-    .clash-overlay.active {
-      display: flex;
-      animation: screenShake 0.45s ease-in-out 0.55s 2;
-    }
-
-    .speed-lines {
-      position: absolute;
-      inset: -50%;
-      background: repeating-conic-gradient(
-        from 0deg,
-        rgba(253, 224, 71, 0.08) 0deg 2deg,
-        transparent 2deg 9deg
-      );
-      animation: spinLines 2s linear infinite;
-    }
-
-    .clash-fighter {
-      position: absolute;
-      width: 240px;
-      height: 360px;
-      border-radius: 20px;
-      overflow: hidden;
-      border: 3px solid #fff;
-      box-shadow: 0 0 40px rgba(255, 255, 255, 0.4);
-    }
-
-    .clash-fighter.left {
-      left: 12%;
-      border-color: var(--p1);
-      box-shadow: 0 0 45px var(--p1);
-      animation: slamLeft 2s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
-    }
-
-    .clash-fighter.right {
-      right: 12%;
-      border-color: var(--p2);
-      box-shadow: 0 0 45px var(--p2);
-      animation: slamRight 2s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
-    }
-
-    .clash-impact {
-      position: relative;
-      z-index: 5;
-      text-align: center;
-      animation: impactPop 2s ease-out forwards;
-    }
-
-    .clash-ring {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 40px;
-      height: 40px;
-      margin: -20px 0 0 -20px;
-      border-radius: 50%;
-      border: 6px solid #fde047;
-      box-shadow: 0 0 40px #f59e0b, inset 0 0 30px #f59e0b;
-      animation: shockwave 1.1s ease-out 0.45s forwards;
-      opacity: 0;
-    }
-
-    .clash-text {
-      font-size: 54px;
-      font-weight: 900;
-      font-style: italic;
-      letter-spacing: 2px;
-      color: #fff;
-      text-shadow: 0 0 24px #f59e0b, 0 0 48px #dc2626;
-    }
-
-    .clash-sub {
-      font-size: 16px;
-      color: #fde68a;
-      font-weight: 700;
-      letter-spacing: 1px;
-    }
-
-    @keyframes spinLines {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes slamLeft {
-      0% { transform: translateX(-140%) skewX(-12deg) scale(0.8); opacity: 0; }
-      28% { transform: translateX(18%) skewX(-8deg) scale(1.08); opacity: 1; }
-      45% { transform: translateX(8%) skewX(-4deg) scale(1.02); opacity: 1; }
-      85% { transform: translateX(14%) skewX(-6deg) scale(1.05); opacity: 1; }
-      100% { transform: translateX(25%) scale(1.15); opacity: 0; }
-    }
-
-    @keyframes slamRight {
-      0% { transform: translateX(140%) skewX(12deg) scale(0.8); opacity: 0; }
-      28% { transform: translateX(-18%) skewX(8deg) scale(1.08); opacity: 1; }
-      45% { transform: translateX(-8%) skewX(4deg) scale(1.02); opacity: 1; }
-      85% { transform: translateX(-14%) skewX(6deg) scale(1.05); opacity: 1; }
-      100% { transform: translateX(-25%) scale(1.15); opacity: 0; }
-    }
-
-    @keyframes shockwave {
-      0% { transform: scale(0.5); opacity: 1; }
-      100% { transform: scale(18); opacity: 0; }
-    }
-
-    @keyframes impactPop {
-      0%, 25% { transform: scale(0.3); opacity: 0; }
-      38% { transform: scale(1.2); opacity: 1; }
-      80% { transform: scale(1); opacity: 1; }
-      100% { transform: scale(1.3); opacity: 0; }
-    }
-
-    @keyframes screenShake {
-      0%, 100% { transform: translate(0, 0); }
-      20% { transform: translate(-8px, 6px); }
-      40% { transform: translate(8px, -6px); }
-      60% { transform: translate(-6px, -4px); }
-      80% { transform: translate(6px, 5px); }
-    }
+    @keyframes spinLines { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes slamLeft { 0% { transform: translateX(-140%) skewX(-12deg) scale(0.8); opacity: 0; } 28% { transform: translateX(18%) skewX(-8deg) scale(1.08); opacity: 1; } 45% { transform: translateX(8%) skewX(-4deg) scale(1.02); opacity: 1; } 85% { transform: translateX(14%) skewX(-6deg) scale(1.05); opacity: 1; } 100% { transform: translateX(25%) scale(1.15); opacity: 0; } }
+    @keyframes slamRight { 0% { transform: translateX(140%) skewX(12deg) scale(0.8); opacity: 0; } 28% { transform: translateX(-18%) skewX(8deg) scale(1.08); opacity: 1; } 45% { transform: translateX(-8%) skewX(4deg) scale(1.02); opacity: 1; } 85% { transform: translateX(-14%) skewX(6deg) scale(1.05); opacity: 1; } 100% { transform: translateX(-25%) scale(1.15); opacity: 0; } }
+    @keyframes shockwave { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(18); opacity: 0; } }
+    @keyframes impactPop { 0%, 25% { transform: scale(0.3); opacity: 0; } 38% { transform: scale(1.2); opacity: 1; } 80% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
+    @keyframes screenShake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-8px, 6px); } 40% { transform: translate(8px, -6px); } 60% { transform: translate(-6px, -4px); } 80% { transform: translate(6px, 5px); } }
 
     /* ===== RESULTS VIEW ===== */
-    .results-view {
-      display: none;
-    }
-
-    .results-view.active {
-      display: block;
-      animation: fadeInUp 0.4s ease-out;
-    }
-
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .results-view { display: none; }
+    .results-view.active { display: block; animation: fadeInUp 0.4s ease-out; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 
     .winner-banner {
       text-align: center;
@@ -812,631 +358,256 @@
       margin-bottom: 22px;
       box-shadow: 0 0 32px rgba(245, 158, 11, 0.35);
       backdrop-filter: blur(12px);
+      transition: border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
     }
 
-    .winner-kicker {
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      color: #fde047;
-      text-transform: uppercase;
-      margin-bottom: 4px;
-    }
+    .winner-kicker { font-size: 13px; font-weight: 800; letter-spacing: 2px; color: #fde047; text-transform: uppercase; margin-bottom: 4px; }
+    .winner-title { font-size: clamp(24px, 4vw, 36px); font-weight: 900; color: #fff; text-shadow: 0 2px 14px rgba(245, 158, 11, 0.7); }
+    .winner-reason { font-size: 14px; color: #e2e8f0; margin-top: 6px; }
 
-    .winner-title {
-      font-size: clamp(24px, 4vw, 36px);
-      font-weight: 900;
-      color: #fff;
-      text-shadow: 0 2px 14px rgba(245, 158, 11, 0.7);
-    }
-
-    .winner-reason {
-      font-size: 14px;
-      color: #e2e8f0;
-      margin-top: 6px;
-    }
+    /* World-Rule Theme Overrides on Results View */
+    .results-view.theme-cote .winner-banner { background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(15, 23, 42, 0.85)); border-color: #38bdf8; box-shadow: 0 0 28px rgba(56, 189, 248, 0.35); }
+    .results-view.theme-ngnl .winner-banner { background: linear-gradient(135deg, rgba(236, 72, 153, 0.28), rgba(6, 182, 212, 0.24)); border-color: #f472b6; box-shadow: 0 0 32px rgba(236, 72, 153, 0.45); }
+    .results-view.theme-deathnote .winner-banner { background: linear-gradient(135deg, rgba(127, 29, 29, 0.45), rgba(9, 9, 11, 0.9)); border-color: #ef4444; box-shadow: 0 0 30px rgba(220, 38, 38, 0.4); }
+    .results-view.theme-yugioh .winner-banner { background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(245, 158, 11, 0.25)); border-color: #fbbf24; box-shadow: 0 0 32px rgba(168, 85, 247, 0.45); }
+    .results-view.theme-orv .winner-banner { background: linear-gradient(135deg, rgba(59, 130, 246, 0.28), rgba(30, 27, 75, 0.88)); border-color: #60a5fa; box-shadow: 0 0 32px rgba(96, 165, 250, 0.45); }
+    .results-view.theme-sao .winner-banner { background: linear-gradient(135deg, rgba(6, 182, 212, 0.26), rgba(15, 23, 42, 0.88)); border-color: #22d3ee; box-shadow: 0 0 30px rgba(34, 211, 238, 0.4); }
+    .results-view.theme-mindgame .winner-banner { background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(15, 23, 42, 0.9)); border-color: #34d399; box-shadow: 0 0 28px rgba(16, 185, 129, 0.38); }
 
     .world-rule-bar {
-      display: none;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 14px;
-      padding: 14px 18px;
-      margin-bottom: 20px;
-      backdrop-filter: blur(12px);
+      display: none; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px; padding: 14px 18px; margin-bottom: 20px; backdrop-filter: blur(12px);
     }
-
-    .world-rule-bar.active {
-      display: block;
-      animation: fadeInUp 0.25s ease-out;
-    }
-
-    .world-rule-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: #7dd3fc;
-      margin-bottom: 10px;
-    }
-
-    .world-rule-btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
+    .world-rule-bar.active { display: block; animation: fadeInUp 0.25s ease-out; }
+    .world-rule-title { font-size: 13px; font-weight: 800; color: #7dd3fc; margin-bottom: 10px; }
+    .world-rule-btns { display: flex; flex-wrap: wrap; gap: 8px; }
     .world-rule-btn {
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(30, 41, 59, 0.85);
-      color: #cbd5e1;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(30, 41, 59, 0.85); color: #cbd5e1; cursor: pointer; transition: all 0.15s ease;
     }
+    .world-rule-btn:hover { border-color: #38bdf8; color: #fff; }
+    .world-rule-btn.active { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #7dd3fc; color: #fff; box-shadow: 0 0 16px rgba(56, 189, 248, 0.45); }
+    .world-rule-desc { margin-top: 10px; font-size: 12.5px; color: #cbd5e1; background: rgba(9, 14, 28, 0.65); border-left: 3px solid #38bdf8; padding: 8px 12px; border-radius: 8px; }
 
-    .world-rule-btn:hover {
-      border-color: #38bdf8;
-      color: #fff;
-    }
+    .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 22px; }
+    .result-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; backdrop-filter: blur(12px); position: relative; overflow: visible; }
+    .result-card.is-winner { border-color: #fde047; box-shadow: 0 0 24px rgba(245, 158, 11, 0.28); }
+    .result-head { display: flex; align-items: stretch; gap: 16px; margin-bottom: 14px; }
+    .result-portrait { width: 150px; height: 225px; border-radius: 14px; overflow: hidden; flex-shrink: 0; border: 2px solid rgba(255, 255, 255, 0.28); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); background: rgba(15, 23, 42, 0.9); }
+    .result-portrait svg, .result-portrait img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: top center; }
+    .result-head-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .result-name { font-size: 20px; font-weight: 800; color: #fff; }
+    .result-series { font-size: 13px; color: var(--muted); }
 
-    .world-rule-btn.active {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      border-color: #7dd3fc;
-      color: #fff;
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
-    }
+    .ons-score-box { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+    .ons-score-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .ons-score-num { font-size: 24px; font-weight: 900; letter-spacing: 0.3px; }
+    .tier-badge { font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; color: #0f172a; }
+    .power-code { margin-top: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #cbd5e1; background: rgba(255, 255, 255, 0.05); padding: 6px 10px; border-radius: 6px; word-break: break-word; }
 
-    .world-rule-desc {
-      margin-top: 10px;
-      font-size: 12.5px;
-      color: #cbd5e1;
-      background: rgba(9, 14, 28, 0.65);
-      border-left: 3px solid #38bdf8;
-      padding: 8px 12px;
-      border-radius: 8px;
-    }
+    .power-desc-box { background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.2); border-left: 3px solid var(--gold); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px; color: #e2e8f0; line-height: 1.55; }
+    .power-desc-title { font-size: 11px; font-weight: 800; letter-spacing: 0.6px; color: #fde68a; margin-bottom: 4px; text-transform: uppercase; }
 
-    .results-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      margin-bottom: 22px;
-    }
-
-    .result-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      backdrop-filter: blur(12px);
-      position: relative;
-      overflow: visible;
-    }
-
-    .result-card.is-winner {
-      border-color: #fde047;
-      box-shadow: 0 0 24px rgba(245, 158, 11, 0.28);
-    }
-
-    .result-head {
-      display: flex;
-      align-items: stretch;
-      gap: 16px;
-      margin-bottom: 14px;
-    }
-
-    .result-portrait {
-      width: 150px;
-      height: 225px;
-      border-radius: 14px;
-      overflow: hidden;
-      flex-shrink: 0;
-      border: 2px solid rgba(255, 255, 255, 0.28);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      background: rgba(15, 23, 42, 0.9);
-    }
-
-    .result-head-info {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .power-desc-box {
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-left: 3px solid var(--gold);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 14px;
-      font-size: 13px;
-      color: #e2e8f0;
-      line-height: 1.55;
-    }
-
-    .power-desc-title {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      color: #fde68a;
-      margin-bottom: 4px;
-      text-transform: uppercase;
-    }
-
-    .abilities-box {
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 14px;
-    }
-
-    .abilities-title {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      color: #38bdf8;
-      margin-bottom: 8px;
-      text-transform: uppercase;
-    }
-
-    .abilities-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
+    .abilities-box { background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; }
+    .abilities-title { font-size: 11px; font-weight: 800; letter-spacing: 0.6px; color: #38bdf8; margin-bottom: 8px; text-transform: uppercase; }
+    .abilities-list { display: flex; flex-wrap: wrap; gap: 6px; }
     .ability-chip {
-      position: relative;
-      font-size: 12px;
-      font-weight: 600;
-      color: #f1f5f9;
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 4px 10px;
-      border-radius: 999px;
-      line-height: 1.3;
-      cursor: pointer;
-      user-select: none;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      position: relative; font-size: 12px; font-weight: 600; color: #f1f5f9; background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.35); padding: 4px 10px; border-radius: 999px; line-height: 1.3;
+      cursor: pointer; user-select: none; transition: background 0.15s ease, border-color 0.15s ease;
     }
-
-    .ability-chip:hover,
-    .ability-chip:focus-visible,
-    .ability-chip.open {
-      background: rgba(56, 189, 248, 0.22);
-      border-color: #38bdf8;
-      outline: none;
-    }
-
+    .ability-chip:hover, .ability-chip:focus-visible, .ability-chip.open { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; outline: none; }
     .ability-tooltip {
-      position: absolute;
-      left: 50%;
-      bottom: calc(100% + 8px);
-      transform: translateX(-50%) translateY(4px);
-      width: max-content;
-      max-width: 260px;
-      background: rgba(9, 14, 28, 0.96);
-      border: 1px solid #38bdf8;
-      color: #e2e8f0;
-      font-size: 12px;
-      font-weight: 500;
-      line-height: 1.45;
-      padding: 8px 11px;
-      border-radius: 10px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity 0.16s ease, transform 0.16s ease;
-      z-index: 40;
-      text-align: left;
-      white-space: normal;
+      position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%) translateY(4px);
+      width: max-content; max-width: min(260px, 78vw); background: rgba(9, 14, 28, 0.96); border: 1px solid #38bdf8;
+      color: #e2e8f0; font-size: 12px; font-weight: 500; line-height: 1.45; padding: 8px 11px; border-radius: 10px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65); opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease; z-index: 40; text-align: left; white-space: normal;
+    }
+    .ability-chip:hover .ability-tooltip, .ability-chip:focus-visible .ability-tooltip, .ability-chip.open .ability-tooltip {
+      opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0);
     }
 
-    .ability-chip:hover .ability-tooltip,
-    .ability-chip:focus-visible .ability-tooltip,
-    .ability-chip.open .ability-tooltip {
-      opacity: 1;
-      visibility: visible;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .topbar-right {
+    /* ===== RADAR + SEPARATE CON SEAL LAYOUT (ONS 2.1) ===== */
+    .radar-con-layout {
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .btn-sound {
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 5px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      background: rgba(15, 23, 42, 0.85);
-      color: #7dd3fc;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .btn-sound:hover {
-      background: rgba(56, 189, 248, 0.18);
-      color: #fff;
-    }
-
-    .btn-sound.muted {
-      border-color: rgba(148, 163, 184, 0.35);
-      color: var(--muted);
-    }
-
-    .radar-axis-legend {
-      display: flex;
-      flex-wrap: wrap;
       justify-content: center;
-      gap: 6px 10px;
-      margin: -4px 0 14px;
-    }
-
-    .radar-axis-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #cbd5e1;
-    }
-
-    .radar-axis-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 2px;
-      flex-shrink: 0;
-    }
-
-    .calc-box {
-      margin-top: 14px;
-      background: rgba(9, 14, 28, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 12.5px;
-      color: #cbd5e1;
-    }
-
-    .calc-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: #fde68a;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .calc-step {
-      padding: 6px 0;
-      border-top: 1px dashed rgba(148, 163, 184, 0.16);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .calc-step:first-of-type {
-      border-top: none;
-      padding-top: 0;
-    }
-
-    .calc-step-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-
-    .calc-formula {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11.5px;
-      color: #93c5fd;
-      background: rgba(30, 41, 59, 0.7);
-      padding: 4px 8px;
-      border-radius: 6px;
-      margin-top: 3px;
-      word-break: break-word;
-    }
-
-    .calc-info-tag {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      margin-left: 6px;
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #7dd3fc;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      cursor: pointer;
-      user-select: none;
-      vertical-align: middle;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .calc-info-tag:hover,
-    .calc-info-tag:focus-visible,
-    .calc-info-tag.open {
-      background: rgba(56, 189, 248, 0.28);
-      border-color: #38bdf8;
-      color: #fff;
-      outline: none;
-    }
-
-    .calc-tooltip {
-      position: absolute;
-      left: 50%;
-      bottom: calc(100% + 8px);
-      transform: translateX(-50%) translateY(4px);
-      width: max-content;
-      max-width: min(290px, 78vw);
-      background: rgba(9, 14, 28, 0.98);
-      border: 1px solid #38bdf8;
-      color: #e2e8f0;
-      font-size: 12px;
-      font-weight: 500;
-      line-height: 1.5;
-      padding: 9px 12px;
-      border-radius: 10px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity 0.16s ease, transform 0.16s ease;
-      z-index: 60;
-      text-align: left;
-      white-space: normal;
-    }
-
-    .calc-info-tag:hover .calc-tooltip,
-    .calc-info-tag:focus-visible .calc-tooltip,
-    .calc-info-tag.open .calc-tooltip {
-      opacity: 1;
-      visibility: visible;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .matchup-summary {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 18px;
-      margin-bottom: 20px;
-      backdrop-filter: blur(12px);
-    }
-
-    .matchup-summary-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: #fde68a;
-      margin-bottom: 10px;
-    }
-
-    .matchup-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 10px;
-    }
-
-    .matchup-item {
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-
-    .matchup-item-k {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 700;
-      margin-bottom: 3px;
-    }
-
-    .matchup-item-v {
-      font-size: 13px;
-      font-weight: 800;
-      color: #f8fafc;
-    }
-
-    .result-portrait svg,
-    .result-portrait img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: top center; }
-    .clash-fighter svg,
-    .clash-fighter img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: top center; }
-
-    .result-name {
-      font-size: 20px;
-      font-weight: 800;
-      color: #fff;
-    }
-
-    .result-series {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .ons-score-box {
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
-
-    .ons-score-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
+      gap: 14px;
       flex-wrap: wrap;
-    }
-
-    .ons-score-num {
-      font-size: 24px;
-      font-weight: 900;
-      letter-spacing: 0.3px;
-    }
-
-    .tier-badge {
-      font-size: 12px;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 999px;
-      color: #0f172a;
-    }
-
-    .power-code {
-      margin-top: 8px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      color: #cbd5e1;
-      background: rgba(255, 255, 255, 0.05);
-      padding: 6px 10px;
-      border-radius: 6px;
-      word-break: break-word;
-    }
-
-    /* ANIME-STYLE HEXAGON RADAR */
-    .radar-wrap {
-      display: flex;
-      justify-content: center;
       margin: 10px 0 14px;
     }
 
-    .radar-wrap svg {
-      width: 100%;
-      max-width: 310px;
-      height: auto;
-      overflow: visible;
-    }
+    .radar-wrap { flex: 1; min-width: 240px; max-width: 300px; display: flex; justify-content: center; }
+    .radar-wrap svg { width: 100%; height: auto; overflow: visible; }
 
-    .stats-table {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px 14px;
-    }
-
-    .stat-item {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 8px;
-      padding: 7px 10px;
-    }
-
-    .stat-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .stat-bar-bg {
-      height: 6px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .stat-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.6s ease-out;
-    }
-
-    /* SCALE LEGEND */
-    .scale-legend {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 18px;
-      margin-bottom: 20px;
-      backdrop-filter: blur(10px);
-    }
-
-    .scale-legend-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #fde68a;
-      margin-bottom: 10px;
-    }
-
-    .scale-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .scale-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      color: #e2e8f0;
-    }
-
-    .scale-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
+    .con-seal-panel {
+      width: 148px;
       flex-shrink: 0;
+      background: rgba(9, 14, 28, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .results-actions {
-      text-align: center;
+    .con-seal-panel:hover {
+      transform: translateY(-2px);
+      border-color: var(--con-color, #94a3b8);
+      box-shadow: 0 0 22px var(--con-glow, rgba(148, 163, 184, 0.35));
     }
+
+    .con-seal-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .con-orb {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      display: grid;
+      place-items: center;
+    }
+
+    .con-ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2.5px dashed var(--con-color, #94a3b8);
+      opacity: 0.78;
+      animation: conSpin var(--con-spin, 14s) linear infinite;
+    }
+
+    .con-ring-inner {
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      border: 1.5px solid var(--con-color, #94a3b8);
+      background: radial-gradient(circle, var(--con-glow, rgba(148,163,184,0.2)) 0%, rgba(9,14,28,0.92) 72%);
+      box-shadow: inset 0 0 18px var(--con-glow, rgba(148,163,184,0.25));
+    }
+
+    .con-grade-letter {
+      position: relative;
+      z-index: 2;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      color: var(--con-color, #94a3b8);
+      text-shadow: 0 0 16px var(--con-glow, rgba(148,163,184,0.6));
+      line-height: 1;
+    }
+
+    .con-seal-panel.is-prismatic .con-grade-letter {
+      background: linear-gradient(90deg, #f472b6, #fde047, #38bdf8, #a855f7, #f472b6);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: rainbowShift 2.6s linear infinite;
+    }
+
+    .con-pulse-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid var(--con-color, #38bdf8);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .con-seal-panel.pulsing .con-pulse-ring {
+      animation: conShockwave 0.65s ease-out forwards;
+    }
+
+    .con-seal-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--con-color, #cbd5e1);
+    }
+
+    .con-seal-hint {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    @keyframes conSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes rainbowShift { from { background-position: 0% center; } to { background-position: 200% center; } }
+    @keyframes conShockwave { 0% { transform: scale(0.85); opacity: 0.95; } 100% { transform: scale(1.75); opacity: 0; } }
+
+    .radar-axis-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; margin: -4px 0 14px; }
+
+    .stats-table { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+    .stat-item { background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 8px; padding: 7px 10px; }
+    .stat-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .stat-bar-bg { height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 999px; overflow: hidden; }
+    .stat-bar-fill { height: 100%; border-radius: 999px; transition: width 0.6s ease-out; }
+
+    .calc-box { margin-top: 14px; background: rgba(9, 14, 28, 0.78); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 12px; padding: 12px 14px; font-size: 12.5px; color: #cbd5e1; }
+    .calc-title { font-size: 12px; font-weight: 800; color: #fde68a; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .calc-step { padding: 6px 0; border-top: 1px dashed rgba(148, 163, 184, 0.16); display: flex; flex-direction: column; gap: 2px; }
+    .calc-step:first-of-type { border-top: none; padding-top: 0; }
+    .calc-step-label { font-size: 11.5px; font-weight: 700; color: #f8fafc; }
+    .calc-formula { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: #93c5fd; background: rgba(30, 41, 59, 0.7); padding: 4px 8px; border-radius: 6px; margin-top: 3px; word-break: break-word; }
+
+    .calc-info-tag {
+      position: relative; display: inline-flex; align-items: center; gap: 4px; margin-left: 6px;
+      padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+      color: #7dd3fc; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4);
+      cursor: pointer; user-select: none; vertical-align: middle;
+    }
+    .calc-info-tag:hover, .calc-info-tag:focus-visible, .calc-info-tag.open { background: rgba(56, 189, 248, 0.28); border-color: #38bdf8; color: #fff; outline: none; }
+    .calc-tooltip {
+      position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%) translateY(4px);
+      width: max-content; max-width: min(290px, 78vw); background: rgba(9, 14, 28, 0.98); border: 1px solid #38bdf8;
+      color: #e2e8f0; font-size: 12px; font-weight: 500; line-height: 1.5; padding: 9px 12px; border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72); opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease; z-index: 60; text-align: left; white-space: normal;
+    }
+    .calc-info-tag:hover .calc-tooltip, .calc-info-tag:focus-visible .calc-tooltip, .calc-info-tag.open .calc-tooltip {
+      opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0);
+    }
+
+    .matchup-summary { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-bottom: 20px; backdrop-filter: blur(12px); }
+    .matchup-summary-title { font-size: 14px; font-weight: 800; color: #fde68a; margin-bottom: 10px; }
+    .matchup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+    .matchup-item { background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 10px; padding: 10px 12px; }
+    .matchup-item-k { font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
+    .matchup-item-v { font-size: 13px; font-weight: 800; color: #f8fafc; }
+
+    .scale-legend { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; margin-bottom: 20px; backdrop-filter: blur(10px); }
+    .scale-legend-title { font-size: 13px; font-weight: 700; color: #fde68a; margin-bottom: 10px; }
+    .scale-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .scale-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(148, 163, 184, 0.2); color: #e2e8f0; }
+    .scale-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    .results-actions { text-align: center; }
 
     @media (max-width: 900px) {
-      .vs-stage {
-        grid-template-columns: 1fr;
-      }
-      .fighter-slot.p1, .fighter-slot.p2 {
-        clip-path: none;
-      }
-      .results-grid {
-        grid-template-columns: 1fr;
-      }
-      .clash-fighter {
-        width: 145px;
-        height: 220px;
-      }
+      .vs-stage { grid-template-columns: 1fr; }
+      .fighter-slot.p1, .fighter-slot.p2 { clip-path: none; }
+      .results-grid { grid-template-columns: 1fr; }
+      .clash-fighter { width: 145px; height: 220px; }
       .clash-text { font-size: 36px; }
     }
 
     @media (max-width: 520px) {
-      .result-head {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-      }
-      .result-portrait {
-        width: 165px;
-        height: 245px;
-      }
+      .result-head { flex-direction: column; align-items: center; text-align: center; }
+      .result-portrait { width: 165px; height: 245px; }
     }
   </style>
-<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+</head>
 <body>
 
   <!-- Dragon Ball World Martial Arts Tournament (Tenkaichi Budokai) Detailed Background -->
@@ -1469,110 +640,30 @@
           <stop offset="100%" stop-color="#fef08a" stop-opacity="0"/>
         </linearGradient>
       </defs>
-
-      <!-- Sky & Sunset Glow -->
       <rect width="1440" height="900" fill="url(#skyGrad)"/>
       <rect width="1440" height="900" fill="url(#sunGlow)"/>
-
-      <!-- Stadium Spotlight Beams -->
       <polygon points="180,0 320,0 760,650 540,650" fill="url(#beamL)"/>
       <polygon points="1260,0 1120,0 680,650 900,650" fill="url(#beamR)"/>
-
-      <!-- Layered Stylized Anime Clouds -->
       <g fill="#fde68a" opacity="0.16">
         <ellipse cx="210" cy="195" rx="175" ry="26"/>
-        <ellipse cx="290" cy="212" rx="110" ry="18"/>
         <ellipse cx="1190" cy="170" rx="200" ry="30"/>
-        <ellipse cx="1110" cy="190" rx="125" ry="18"/>
         <ellipse cx="720" cy="128" rx="235" ry="24"/>
       </g>
-
-      <!-- Distant Mountain Range (2 Layers) -->
       <path d="M0 540 L140 455 L290 515 L470 465 L650 520 L840 450 L1040 510 L1250 455 L1440 500 L1440 620 L0 620 Z" fill="#18162b" opacity="0.65"/>
       <path d="M0 568 L190 495 L380 548 L560 505 L740 540 L960 488 L1190 545 L1440 498 L1440 620 L0 620 Z" fill="#1e1b2e" opacity="0.82"/>
-
-      <!-- Stadium Tiered Audience Wall & Cheering Silhouettes -->
-      <g fill="#121022" opacity="0.88">
-        <rect x="0" y="545" width="470" height="45"/>
-        <rect x="970" y="545" width="470" height="45"/>
-        <path d="M20 545 q8 -12 16 0 q8 -10 16 0 q8 -14 16 0 q8 -10 16 0 q8 -12 16 0 q8 -10 16 0 q8 -13 16 0 q8 -9 16 0 q8 -12 16 0 q8 -11 16 0 q8 -13 16 0 q8 -10 16 0 q8 -12 16 0 q8 -9 16 0 q8 -13 16 0 q8 -11 16 0 q8 -12 16 0 q8 -10 16 0 q8 -12 16 0 q8 -10 16 0 q8 -13 16 0 q8 -9 16 0 q8 -12 16 0 q8 -11 16 0 q8 -12 16 0 L450 560 L20 560 Z"/>
-        <path d="M990 545 q8 -12 16 0 q8 -10 16 0 q8 -14 16 0 q8 -10 16 0 q8 -12 16 0 q8 -10 16 0 q8 -13 16 0 q8 -9 16 0 q8 -12 16 0 q8 -11 16 0 q8 -13 16 0 q8 -10 16 0 q8 -12 16 0 q8 -9 16 0 q8 -13 16 0 q8 -11 16 0 q8 -12 16 0 q8 -10 16 0 q8 -12 16 0 q8 -10 16 0 q8 -13 16 0 q8 -9 16 0 q8 -12 16 0 q8 -11 16 0 q8 -12 16 0 L1420 560 L990 560 Z"/>
-      </g>
-
-      <!-- Tenkaichi Budokai Iconic Pavilion / Temple Roof Silhouette with Ornate Trim -->
       <g fill="#161426" stroke="#f59e0b" stroke-opacity="0.38" stroke-width="1.6">
-        <!-- Main Center Temple & Columns -->
         <path d="M510 578 L534 495 L906 495 L930 578 Z"/>
-        <rect x="556" y="505" width="14" height="72" fill="#2a1d2e"/>
-        <rect x="632" y="505" width="14" height="72" fill="#2a1d2e"/>
-        <rect x="794" y="505" width="14" height="72" fill="#2a1d2e"/>
-        <rect x="870" y="505" width="14" height="72" fill="#2a1d2e"/>
-        <!-- Ornate Curved Double Roof -->
         <path d="M460 502 Q720 442 980 502 L944 516 Q720 472 496 516 Z"/>
         <path d="M542 462 Q720 416 898 462 L874 474 Q720 442 566 474 Z"/>
-        <!-- Golden Roof Finial -->
         <circle cx="720" cy="422" r="8" fill="#f59e0b" opacity="0.8"/>
-        <!-- Tournament Banner Pillars -->
-        <rect x="318" y="438" width="14" height="145"/>
-        <rect x="1108" y="438" width="14" height="145"/>
-        <!-- Left & Right Pagoda Roofs -->
-        <path d="M98 552 Q215 496 332 552 Z"/>
-        <path d="M1108 552 Q1225 496 1342 552 Z"/>
       </g>
-
-      <!-- Tournament Crest Plaque ("天下") -->
       <rect x="684" y="486" width="72" height="32" rx="6" fill="#7f1d1d" stroke="#fde047" stroke-width="1.5" opacity="0.9"/>
       <text x="720" y="508" text-anchor="middle" fill="#fde047" font-size="18" font-weight="900" font-family="serif">天下</text>
-
-      <!-- Glowing Red Paper Lanterns under Pavilion Eaves -->
-      <g fill="#ef4444" stroke="#fde047" stroke-width="1" opacity="0.85">
-        <ellipse cx="520" cy="522" rx="6" ry="9"/>
-        <ellipse cx="595" cy="522" rx="6" ry="9"/>
-        <ellipse cx="845" cy="522" rx="6" ry="9"/>
-        <ellipse cx="920" cy="522" rx="6" ry="9"/>
-      </g>
-
-      <!-- Red & Gold Tournament Flags -->
-      <g opacity="0.78">
-        <polygon points="332,446 418,464 332,482" fill="#dc2626"/>
-        <polygon points="332,456 392,464 332,472" fill="#f59e0b" opacity="0.6"/>
-        <polygon points="1108,446 1022,464 1108,482" fill="#dc2626"/>
-        <polygon points="1108,456 1048,464 1108,472" fill="#f59e0b" opacity="0.6"/>
-      </g>
-
-      <!-- Grass Border around Arena -->
       <rect x="0" y="575" width="1440" height="325" fill="#1b3529" opacity="0.72"/>
-
-      <!-- Iconic Square Stone-Tiled Tournament Ring in Perspective -->
       <polygon points="230,592 1210,592 1430,900 10,900" fill="url(#ringFloor)" opacity="0.62" stroke="#fef3c7" stroke-width="3.5" stroke-opacity="0.55"/>
-      <!-- Inner Ring Boundary -->
-      <polygon points="262,606 1178,606 1375,882 65,882" fill="none" stroke="#fef3c7" stroke-width="1.5" stroke-opacity="0.32" stroke-dasharray="10 6"/>
-      <!-- Perspective Tile Grid Lines -->
-      <g stroke="#453723" stroke-opacity="0.38" stroke-width="1.5">
-        <line x1="360" y1="592" x2="210" y2="900"/>
-        <line x1="480" y1="592" x2="380" y2="900"/>
-        <line x1="600" y1="592" x2="550" y2="900"/>
-        <line x1="720" y1="592" x2="720" y2="900"/>
-        <line x1="840" y1="592" x2="890" y2="900"/>
-        <line x1="960" y1="592" x2="1060" y2="900"/>
-        <line x1="1080" y1="592" x2="1230" y2="900"/>
-        <line x1="196" y1="642" x2="1244" y2="642"/>
-        <line x1="154" y1="702" x2="1286" y2="702"/>
-        <line x1="104" y1="772" x2="1336" y2="772"/>
-        <line x1="48" y1="850" x2="1392" y2="850"/>
-      </g>
-
-      <!-- Subtle Atmospheric Energy Motes -->
-      <g fill="#fef08a" opacity="0.45">
-        <circle cx="310" cy="360" r="2.2"/>
-        <circle cx="540" cy="290" r="1.8"/>
-        <circle cx="890" cy="320" r="2.5"/>
-        <circle cx="1120" cy="380" r="2.0"/>
-        <circle cx="720" cy="240" r="2.2"/>
-      </g>
     </svg>
   </div>
-  <!-- Dynamic Winner-Themed Background Layer -->
+  <!-- Dynamic Winner / World-Rule Background Layer -->
   <div class="winner-bg-layer" id="winnerBgLayer" aria-hidden="true"></div>
   <div class="arena-vignette" aria-hidden="true"></div>
 
@@ -1581,8 +672,8 @@
     <div class="brand">
       <div class="brand-emblem">ONS</div>
       <div>
-        <h1>ONS 2.0 — สนามประลองยุทธภพ</h1>
-        <div class="brand-sub">ระบบเปรียบเทียบพลังตัวละครอนิเมะ มังงะ ไลท์โนเวล และมังฮวา</div>
+        <h1>ONS 2.1 — สนามประลองยุทธภพ</h1>
+        <div class="brand-sub">ระบบเปรียบเทียบพลังตัวละคร (กราฟ 6 แกนใหม่ + ตราผนึก CON + กฎโลกเฉพาะทาง)</div>
       </div>
     </div>
     <div class="topbar-right">
@@ -1594,13 +685,10 @@
   <main class="container">
     <!-- SELECTION VIEW -->
     <section id="selectionView">
-      <!-- Tekken-Style VS Matchup Stage -->
       <div class="vs-stage">
         <div class="fighter-slot p1 active-pick" id="slotP1" onclick="setActiveSlot(1)">
           <span class="slot-label">PLAYER 1 (ฝั่งซ้าย)</span>
-          <div class="portrait-box" id="p1Portrait">
-            <span class="empty-slot-text">P1</span>
-          </div>
+          <div class="portrait-box" id="p1Portrait"><span class="empty-slot-text">P1</span></div>
           <div class="fighter-info" id="p1Info">
             <div class="fighter-name">เลือกตัวละครฝั่งซ้าย</div>
             <div class="fighter-series">คลิกเลือกตัวละครจากฐานข้อมูลด้านล่าง</div>
@@ -1615,9 +703,7 @@
 
         <div class="fighter-slot p2" id="slotP2" onclick="setActiveSlot(2)">
           <span class="slot-label">PLAYER 2 (ฝั่งขวา)</span>
-          <div class="portrait-box" id="p2Portrait">
-            <span class="empty-slot-text">P2</span>
-          </div>
+          <div class="portrait-box" id="p2Portrait"><span class="empty-slot-text">P2</span></div>
           <div class="fighter-info" id="p2Info">
             <div class="fighter-name">เลือกตัวละครฝั่งขวา</div>
             <div class="fighter-series">คลิกเลือกตัวละครจากฐานข้อมูลด้านล่าง</div>
@@ -1625,7 +711,7 @@
         </div>
       </div>
 
-      <!-- Guess Who Wins Panel (Active when Randomized) -->
+      <!-- Guess Who Wins Panel -->
       <div class="guess-panel" id="guessPanel">
         <div class="guess-title">🤔 สุ่มคู่ตัวละครที่ตัวคูณสเกลใกล้เคียงกันแล้ว — คุณทายว่าฝ่ายไหนจะชนะ?</div>
         <div class="guess-options">
@@ -1635,12 +721,12 @@
         </div>
       </div>
 
-      <!-- Search & 500-Character Roster -->
+      <!-- Search & Character Roster -->
       <div class="roster-panel">
         <div class="roster-controls">
           <div class="search-wrap">
             <span class="search-icon">🔍</span>
-            <input type="text" id="searchInput" class="search-input" placeholder="ค้นหาชื่อตัวละคร หรือชื่อเรื่อง (เช่น Rimuru, Goku, Ayanokouji, Sung Jin-Woo)...">
+            <input type="text" id="searchInput" class="search-input" placeholder="ค้นหาชื่อตัวละคร หรือชื่อเรื่อง (เช่น Rimuru, Gokuu, Ayanokouji, Arisu Sakayanagi)...">
           </div>
           <div class="filter-pills" id="mediaFilters">
             <button class="filter-btn active" data-media="ALL">ทั้งหมด</button>
@@ -1653,7 +739,7 @@
 
         <div class="roster-meta">
           <span id="rosterStatus">กำลังแสดงตัวละคร...</span>
-          <span>หมายเหตุ: ข้อมูลพลังใช้เกณฑ์ ONS 2.0 (ค่าประมาณการสำหรับเปรียบเทียบในฐานข้อมูล)</span>
+          <span>ONS 2.1: กราฟ 6 แกน (ATK/DUR/SPD/STR/TEC/INT ตัวเลข) + แยกตราผนึก CON + ค่าสถานะอิงวีรกรรมจริง</span>
         </div>
 
         <div class="roster-grid" id="rosterGrid"></div>
@@ -1665,18 +751,17 @@
 
     <!-- RESULTS VIEW -->
     <section id="resultsView" class="results-view">
-      <!-- Winner Banner (Center of Screen) -->
       <div class="winner-banner" id="winnerBanner">
-        <div class="winner-kicker">ผลการประลอง ONS 2.0</div>
+        <div class="winner-kicker" id="winnerKicker">ผลการประลอง ONS 2.1</div>
         <div class="winner-title" id="winnerTitle">-</div>
         <div class="winner-reason" id="winnerReason">-</div>
         <div id="guessOutcome"></div>
       </div>
 
-      <!-- World-Rule Condition Bar (Shown when P1 or P2 belongs to a Special Rule World) -->
+      <!-- World-Rule Condition Bar -->
       <div class="world-rule-bar" id="worldRuleBar"></div>
 
-      <!-- Two Separate Detailed Result Cards + Separate 6-Axis Hexagon Radar Charts -->
+      <!-- Two Separate Detailed Result Cards -->
       <div class="results-grid">
         <div class="result-card" id="resCardP1"></div>
         <div class="result-card" id="resCardP2"></div>
@@ -1714,7 +799,7 @@
     <div class="clash-ring"></div>
     <div class="clash-impact">
       <div class="clash-text">CLASH!!</div>
-      <div class="clash-sub">กำลังคำนวณผลประลอง ONS 2.0...</div>
+      <div class="clash-sub">กำลังคำนวณผลประลอง ONS 2.1...</div>
     </div>
   </div>
 
@@ -1750,7 +835,6 @@
         const ctx = getAudioCtx();
         if (!ctx) return;
         const now = ctx.currentTime;
-
         const tone = (freq, endFreq, dur, wave = 'sine', vol = 0.14, delay = 0) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -1764,7 +848,6 @@
           osc.start(now + delay);
           osc.stop(now + delay + dur + 0.02);
         };
-
         const noise = (dur, filterFreq, endFilterFreq, vol = 0.18, delay = 0) => {
           const bufSize = Math.floor(ctx.sampleRate * dur);
           const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
@@ -1784,58 +867,43 @@
           gain.connect(ctx.destination);
           src.start(now + delay);
         };
-
         switch (type) {
-          case 'selectChar': // 1. Retro Anime UI Select Chime
-            tone(520, 780, 0.09, 'triangle', 0.14, 0);
-            tone(880, 1040, 0.11, 'sine', 0.11, 0.06);
-            break;
-          case 'randomRoll': // 2. Shonen Roulette Arpeggio
-            [330, 440, 554, 659, 880].forEach((f, idx) => tone(f, f * 1.05, 0.07, 'square', 0.07, idx * 0.055));
-            break;
-          case 'guessLock': // 3. Dramatic Lock-In Confirm
-            tone(220, 440, 0.12, 'sawtooth', 0.10, 0);
-            tone(440, 660, 0.18, 'triangle', 0.14, 0.09);
-            break;
-          case 'powerUp': // 4. Dragon Ball Ki Power-Up Charge
-            tone(110, 480, 0.55, 'sawtooth', 0.09, 0);
-            tone(165, 720, 0.55, 'triangle', 0.08, 0.05);
-            noise(0.5, 400, 1800, 0.08, 0);
-            break;
-          case 'flashStep': // 5. High-Speed Anime Dash / Shunpo Whoosh
-            noise(0.28, 2400, 320, 0.20, 0);
-            tone(900, 180, 0.22, 'sine', 0.10, 0);
-            break;
-          case 'clashImpact': // 6. Heavy Anime Punch / Shockwave Boom
-            tone(160, 36, 0.45, 'sine', 0.28, 0);
-            tone(95, 28, 0.35, 'sawtooth', 0.16, 0);
-            noise(0.38, 1200, 180, 0.24, 0);
-            break;
-          case 'victory': // 7. Heroic Shonen Victory Fanfare
-            tone(523.25, 523.25, 0.13, 'triangle', 0.15, 0);
-            tone(659.25, 659.25, 0.13, 'triangle', 0.15, 0.13);
-            tone(783.99, 783.99, 0.13, 'triangle', 0.15, 0.26);
-            tone(1046.5, 1046.5, 0.38, 'triangle', 0.18, 0.39);
-            break;
-          case 'guessCorrect': // 8. Sparkling Level-Up Chime
-            [660, 880, 1108, 1320].forEach((f, idx) => tone(f, f, 0.14, 'sine', 0.13, idx * 0.07));
-            break;
-          case 'guessWrong': // 9. Comedic Anime Fail / Wah-Wah
-            tone(340, 260, 0.18, 'sawtooth', 0.10, 0);
-            tone(240, 140, 0.32, 'sawtooth', 0.11, 0.18);
-            break;
-          case 'scouterBeep': // 10. Dragon Ball Scouter Electronic Double-Beep
-            tone(1480, 1480, 0.045, 'square', 0.07, 0);
-            tone(1960, 1960, 0.055, 'square', 0.07, 0.06);
-            break;
+          case 'selectChar': tone(520, 780, 0.09, 'triangle', 0.14, 0); tone(880, 1040, 0.11, 'sine', 0.11, 0.06); break;
+          case 'randomRoll': [330, 440, 554, 659, 880].forEach((f, idx) => tone(f, f * 1.05, 0.07, 'square', 0.07, idx * 0.055)); break;
+          case 'guessLock': tone(220, 440, 0.12, 'sawtooth', 0.10, 0); tone(440, 660, 0.18, 'triangle', 0.14, 0.09); break;
+          case 'powerUp': tone(110, 480, 0.55, 'sawtooth', 0.09, 0); tone(165, 720, 0.55, 'triangle', 0.08, 0.05); noise(0.5, 400, 1800, 0.08, 0); break;
+          case 'flashStep': noise(0.28, 2400, 320, 0.20, 0); tone(900, 180, 0.22, 'sine', 0.10, 0); break;
+          case 'clashImpact': tone(160, 36, 0.45, 'sine', 0.28, 0); tone(95, 28, 0.35, 'sawtooth', 0.16, 0); noise(0.38, 1200, 180, 0.24, 0); break;
+          case 'victory': tone(523.25, 523.25, 0.13, 'triangle', 0.15, 0); tone(659.25, 659.25, 0.13, 'triangle', 0.15, 0.13); tone(783.99, 783.99, 0.13, 'triangle', 0.15, 0.26); tone(1046.5, 1046.5, 0.38, 'triangle', 0.18, 0.39); break;
+          case 'guessCorrect': [660, 880, 1108, 1320].forEach((f, idx) => tone(f, f, 0.14, 'sine', 0.13, idx * 0.07)); break;
+          case 'guessWrong': tone(340, 260, 0.18, 'sawtooth', 0.10, 0); tone(240, 140, 0.32, 'sawtooth', 0.11, 0.18); break;
+          case 'scouterBeep': tone(1480, 1480, 0.045, 'square', 0.07, 0); tone(1960, 1960, 0.055, 'square', 0.07, 0.06); break;
         }
       }
     };
 
-    // ===== ONS 2.0 GRADE & SCALE MULTIPLIER SYSTEM =====
+    // ===== ONS 2.1 GRADE, CON VISUAL STYLE & SCALE MULTIPLIER SYSTEM =====
     const GRADE_LIST = ['F','E','D','C','B','B+','A','A+','S','S+','SS','SS+'];
     const GRADE_VAL = {};
-    GRADE_LIST.forEach((g, i) => { GRADE_VAL[g] = Math.round(((i + 1) / 12) * 1000) / 10; });
+    GRADE_LIST.forEach((g, i) => { GRADE_VAL[g] = Math.round(((i + 1) / 12) * 100); });
+
+    function getConGradeStyle(grade) {
+      const map = {
+        'F':   { color: '#64748b', glow: 'rgba(100,116,139,0.28)', spin: '24s', label: 'ไร้พลังพิเศษ (Normal)' },
+        'E':   { color: '#94a3b8', glow: 'rgba(148,163,184,0.32)', spin: '20s', label: 'พลังพิเศษระดับเริ่มต้น' },
+        'D':   { color: '#34d399', glow: 'rgba(52,211,153,0.35)',  spin: '16s', label: 'พลังพิเศษระดับพื้นฐาน' },
+        'C':   { color: '#10b981', glow: 'rgba(16,185,129,0.40)',  spin: '14s', label: 'พลังพิเศษเชิงยุทธวิธี' },
+        'B':   { color: '#2dd4bf', glow: 'rgba(45,212,191,0.42)',  spin: '12s', label: 'พลังพิเศษระดับกลาง' },
+        'B+':  { color: '#38bdf8', glow: 'rgba(56,189,248,0.45)',  spin: '10s', label: 'พลังพิเศษระดับสูง' },
+        'A':   { color: '#00bfff', glow: 'rgba(0,191,255,0.50)',   spin: '8.5s', label: 'แทรกแซงกฎเกณฑ์ระดับ A' },
+        'A+':  { color: '#60a5fa', glow: 'rgba(96,165,250,0.55)',  spin: '7.5s', label: 'แทรกแซงกฎเกณฑ์ระดับ A+' },
+        'S':   { color: '#a855f7', glow: 'rgba(168,85,247,0.60)',  spin: '6s',   label: 'Hax ระดับ S (พลิกเกม)' },
+        'S+':  { color: '#f59e0b', glow: 'rgba(245,158,11,0.65)',  spin: '5s',   label: 'Hax ระดับ S+ (เหนือสามัญ)' },
+        'SS':  { color: '#ef4444', glow: 'rgba(239,68,68,0.72)',   spin: '4s',   label: 'คอนเซ็ปต์ระดับ SS (สัมบูรณ์)' },
+        'SS+': { color: '#ffffff', glow: 'rgba(244,114,182,0.85)', spin: '3s',   label: 'ระดับผู้สร้าง (Prismatic)', prismatic: true }
+      };
+      return map[grade] || map['F'];
+    }
 
     function getScaleTier(ons) {
       if (ons < 0) return { mult: '∞', name: 'Prismatic', color: '#FFFFFF', text: '#0f172a', label: '∞ Prismatic (ไม่สามารถประเมินได้)' };
@@ -1852,23 +920,40 @@
     }
 
     function formatPowerCode(c) {
-      if (c.ons < 0) {
-        return `ไม่สามารถประเมินได้ | (Creator-Adjacent: ${c.tag})`;
-      }
+      if (c.ons < 0) return `ไม่สามารถประเมินได้ | (Creator-Adjacent: ${c.tag})`;
       const hax = hasHaxOverride(c.ons, c.con) ? '⚡' : '';
-      return `${c.ons.toLocaleString()} / 1,000,000 | INT: ${c.int} | CON: ${c.con}${hax} | (${c.tag})`;
+      return `${c.ons.toLocaleString()} / 1,000,000 | INT: ${GRADE_VAL[c.int]} | TEC: ${c.tec} | CON: ${c.con}${hax} | (${c.tag})`;
     }
 
-    // ===== CURATED 500 FAMOUS CHARACTERS DATABASE (ANIME, MANGA, LIGHT NOVEL, MANHWA) =====
-    // Compact format: [name, series, media, ons (-1 = Unmeasurable), int, con, tag, atk, dur, spd, str]
+    // ===== FEAT-BASED STAT OVERRIDES (REQUIREMENT 2: REALISTIC STATS FOR DISABLED / NON-COMBATANTS) =====
+    const FEAT_STAT_OVERRIDES = {
+      "Arisu Sakayanagi":     { ons: 12, atk: 8,  dur: 10, spd: 8,  str: 8,  tec: 15 },
+      "Sora & Shiro":         { ons: 14, atk: 12, dur: 14, spd: 18, str: 10, tec: 25 },
+      "Senkuu Ishigami":      { ons: 18, atk: 14, dur: 22, spd: 24, str: 14, tec: 28 },
+      "King":                 { ons: 15, atk: 12, dur: 18, spd: 20, str: 14, tec: 12 },
+      "Light Yagami":         { ons: 24, atk: 20, dur: 24, spd: 28, str: 20, tec: 34 },
+      "L Lawliet":            { ons: 32, atk: 32, dur: 30, spd: 40, str: 28, tec: 52 },
+      "Lelouch Lamperouge":   { ons: 24, atk: 16, dur: 18, spd: 22, str: 16, tec: 32 },
+      "Johan Liebert":        { ons: 28, atk: 26, dur: 30, spd: 34, str: 26, tec: 48 },
+      "Baku Madarame":        { ons: 26, atk: 22, dur: 24, spd: 30, str: 20, tec: 42 },
+      "Subaru Natsuki":       { ons: 34, atk: 24, dur: 32, spd: 36, str: 28, tec: 40 },
+      "Conan Edogawa":        { ons: 38, atk: 26, dur: 30, spd: 42, str: 20, tec: 58 },
+      "Crayon Shin-chan":     { ons: 10, atk: 10, dur: 16, spd: 22, str: 10, tec: 18 },
+      "Mumen Rider":          { ons: 32, atk: 26, dur: 46, spd: 34, str: 28, tec: 42 },
+      "Historia Reiss":       { ons: 28, atk: 22, dur: 26, spd: 34, str: 22, tec: 38 },
+      "Kikyo Kushida":        { ons: 24, atk: 22, dur: 26, spd: 30, str: 22, tec: 28 },
+      "Kei Karuizawa":        { ons: 18, atk: 16, dur: 22, spd: 24, str: 16, tec: 20 },
+      "Honami Ichinose":      { ons: 22, atk: 20, dur: 24, spd: 28, str: 20, tec: 26 },
+      "Hiyori Shiina":        { ons: 15, atk: 14, dur: 18, spd: 20, str: 14, tec: 18 },
+      "Rachel":               { ons: 25, atk: 18, dur: 22, spd: 24, str: 18, tec: 30 }
+    };
+
+    // ===== CURATED CHARACTERS DATABASE =====
     const CORE_CHARACTERS = [
-      // Verified / Featured Characters (MyAnimeList Romaji Base)
       ["Rimuru Tempest (EOS / Ultimate Slime)", "Tensura", "Light Novel", -1, "SS+", "SS+", "Turn Null & Ciel", 100, 100, 100, 100],
       ["Rimuru Tempest (Awakened Demon Lord)", "Tensura", "Light Novel", 18630, "SS", "S", "Multi-Continent / Raphael", 78, 85, 82, 72],
       ["Kiyotaka Ayanokouji", "Classroom of the Elite", "Light Novel", 168, "S+", "F", "Wall / Subsonic", 68, 70, 88, 75],
       ["Satoru Gojou", "Jujutsu Kaisen", "Anime", 4250, "A+", "S", "City / Infinity & Domain", 74, 80, 84, 68],
-
-      // Dragon Ball
       ["Gokuu Son (MUI)", "Dragon Ball Super", "Anime", 392000, "B+", "B", "Low Multiverse / MFTL+", 92, 90, 94, 88],
       ["Vegeta (Ultra Ego)", "Dragon Ball Super", "Manga", 390000, "A", "B", "Low Multiverse / Destruction", 93, 92, 91, 88],
       ["Beerus", "Dragon Ball Super", "Anime", 412000, "A", "A+", "God of Destruction / Hakai", 95, 93, 94, 90],
@@ -1884,8 +969,6 @@
       ["Majin Buu (Kid)", "Dragon Ball Z", "Anime", 145000, "E", "B+", "Galaxy / Absorption & Regen", 85, 92, 84, 82],
       ["Gogeta (SSB)", "Dragon Ball Super", "Anime", 402000, "A", "B", "Fusion / Low Multiverse", 95, 92, 96, 92],
       ["Vegetto (SSB)", "Dragon Ball Super", "Anime", 401000, "A", "B", "Potara Fusion", 95, 92, 95, 92],
-
-      // One Piece
       ["Monkey D. Luffy (Gear 5)", "One Piece", "Anime", 17400, "C", "A", "Multi-Continent / Toon Force", 82, 86, 84, 85],
       ["Zoro Roronoa", "One Piece", "Anime", 12800, "C", "C", "Continent / Conqueror Haki", 84, 82, 78, 82],
       ["Sanji", "One Piece", "Anime", 11200, "B", "C", "Island+ / Ifrit Jambe", 76, 84, 88, 76],
@@ -1901,8 +984,6 @@
       ["Trafalgar Law", "One Piece", "Anime", 13200, "A+", "A+", "Ope Ope no Mi / Spatial", 78, 76, 80, 70],
       ["Eustass Kid", "One Piece", "Anime", 12400, "C", "B", "Magnetism / Damned Punk", 82, 80, 72, 80],
       ["Charlotte Linlin", "One Piece", "Anime", 17200, "C", "A", "Soul Fruit / Yonko", 84, 92, 70, 90],
-
-      // Naruto & Boruto
       ["Naruto Uzumaki (Baryon Mode)", "Naruto", "Anime", 28500, "B", "B+", "Planet / Life Drain", 90, 88, 92, 88],
       ["Sasuke Uchiha (Rinnegan)", "Naruto", "Anime", 24800, "A+", "A", "Moon-Planet / Amenotejikara", 85, 82, 88, 78],
       ["Madara Uchiha (Ten-Tails)", "Naruto", "Anime", 26200, "A+", "A+", "Planet / Limbo & Regen", 86, 90, 85, 82],
@@ -1915,8 +996,6 @@
       ["Might Guy (8th Gate)", "Naruto", "Anime", 19500, "C", "D", "Night Guy / Space Bending", 92, 65, 92, 94],
       ["Obito Uchiha (Juubito)", "Naruto", "Anime", 21500, "A", "A+", "Truth-Seeking Orbs", 84, 86, 84, 80],
       ["Nagato", "Naruto", "Anime", 6800, "A", "A", "City-Island / Rinnegan", 80, 74, 76, 70],
-
-      // Bleach
       ["Ichigo Kurosaki (True Bankai)", "Bleach", "Anime", 265000, "B", "B", "Multi-Galaxy / Soul King Tier", 92, 88, 92, 88],
       ["Sousuke Aizen (TYBW)", "Bleach", "Anime", 272000, "S+", "S", "Kyoka Suigetsu / Immortal", 90, 96, 90, 84],
       ["Yhwach (Soul King)", "Bleach", "Manga", 310000, "S", "SS", "The Almighty / Fate Manipulation", 94, 94, 92, 88],
@@ -1927,8 +1006,6 @@
       ["Toushirou Hitsugaya (Adult)", "Bleach", "Manga", 22000, "A", "A", "Conceptual Flash Freeze", 84, 78, 84, 76],
       ["Ulquiorra Cifer", "Bleach", "Anime", 12500, "A", "B", "Segunda Etapa / Lanza", 82, 80, 86, 78],
       ["Kisuke Urahara", "Bleach", "Anime", 15200, "SS", "A", "Bankai Reconstruction / Genius", 76, 76, 82, 72],
-
-      // Jujutsu Kaisen
       ["Ryoumen Sukuna (Heian Form)", "Jujutsu Kaisen", "Manga", 4600, "S", "S", "World-Cutting Slash / City", 86, 84, 86, 82],
       ["Yuuta Okkotsu", "Jujutsu Kaisen", "Manga", 2900, "A", "A", "Copy Technique / Rika", 76, 76, 78, 72],
       ["Yuuji Itadori (EOS)", "Jujutsu Kaisen", "Manga", 2100, "B", "B", "Black Flash / Soul Dismantle", 76, 82, 80, 82],
@@ -1939,18 +1016,14 @@
       ["Suguru Getou", "Jujutsu Kaisen", "Anime", 1800, "A", "B+", "Cursed Spirit Manipulation", 74, 74, 76, 74],
       ["Megumi Fushiguro", "Jujutsu Kaisen", "Anime", 980, "A", "B", "Ten Shadows Technique", 68, 68, 72, 66],
       ["Satoru Gojou (Young)", "Jujutsu Kaisen", "Anime", 2800, "A", "S", "Awakened Hollow Purple", 78, 76, 82, 68],
-
-      // One Punch Man
       ["Saitama", "One Punch Man", "Manga", 165000, "C", "B+", "Multi-Solar / Exponential Growth", 98, 98, 94, 98],
       ["Garou (Cosmic Fear)", "One Punch Man", "Manga", 152000, "A+", "A+", "Mode: Saitama / Gamma Ray Burst", 94, 92, 93, 92],
       ["Boros", "One Punch Man", "Anime", 29500, "B", "B", "Collapsing Star Roaring Cannon", 88, 86, 88, 88],
       ["Tatsumaki", "One Punch Man", "Manga", 16800, "B+", "A", "Multi-Continent Esper", 86, 82, 80, 74],
       ["Blast", "One Punch Man", "Manga", 92000, "A+", "A+", "Gravity & Spatial Portals", 86, 84, 90, 84],
       ["Genos", "One Punch Man", "Manga", 8200, "B+", "C", "10-Second Mode / Incinerate", 84, 68, 82, 74],
-      ["King", "One Punch Man", "Anime", 18, "B", "A", "King Engine / Extreme Luck", 15, 20, 22, 18],
+      ["King", "One Punch Man", "Anime", 15, "B", "A", "King Engine / Extreme Luck", 12, 18, 20, 14],
       ["Bang", "One Punch Man", "Manga", 3800, "A", "D", "Water Stream Rock Smashing", 78, 78, 86, 80],
-
-      // Solo Leveling & Manhwa Icons
       ["Jin-Woo Sung (Shadow Monarch)", "Solo Leveling", "Manhwa", 372000, "A+", "S+", "Ragnarok / Infinite Shadow Army", 92, 92, 94, 90],
       ["Antares", "Solo Leveling", "Manhwa", 362000, "A", "S", "Breath of Destruction", 94, 90, 88, 92],
       ["Mori Jin (Nirvana)", "The God of High School", "Manhwa", 385000, "A+", "S+", "Monkey King / Karma & Nirvana", 94, 92, 96, 94],
@@ -1971,12 +1044,10 @@
       ["Youngwoo Shin (Grid)", "Overgeared", "Manhwa", 31000, "A", "A+", "Mythic Blacksmith / Godhood", 88, 86, 84, 86],
       ["Yeon-Woo Cha", "Second Life Ranker", "Manhwa", 185000, "S", "S+", "Black King / Transcendent", 90, 88, 90, 86],
       ["Han-Soo Kang", "FFF-Class Trashero", "Manhwa", 32000, "A+", "A+", "Max Hero / Dark Magic", 88, 86, 84, 86],
-
-      // Light Novel Powerhouses
       ["Anos Voldigoad", "The Misfit of Demon King Academy", "Light Novel", 680000, "SS", "SS+", "Venuzdonoa / Logic Destruction", 96, 96, 96, 95],
       ["Yogiri Takatou", "Instant Death", "Light Novel", 790000, "A", "SS+", "End of All Things / Outerverse", 99, 95, 92, 65],
       ["Ainz Ooal Gown", "Overlord", "Light Novel", 6800, "A+", "S", "TGOALID / Time Stop & Death", 76, 78, 74, 70],
-      ["Subaru Natsuki", "Re:Zero", "Light Novel", 38, "A", "S", "Return by Death", 28, 35, 38, 30],
+      ["Subaru Natsuki", "Re:Zero", "Light Novel", 34, "A", "S", "Return by Death", 24, 32, 36, 28],
       ["Reinhard van Astrea", "Re:Zero", "Light Novel", 24500, "A", "S+", "Sword Saint / Infinite Blessings", 90, 94, 92, 90],
       ["Rudeus Greyrat (MK-0)", "Mushoku Tensei", "Light Novel", 5400, "A+", "B", "Magic Armor / Emperor-Tier", 82, 76, 72, 68],
       ["Orsted", "Mushoku Tensei", "Light Novel", 14200, "S", "A", "Dragon God / Time Loop", 88, 88, 90, 88],
@@ -1989,13 +1060,11 @@
       ["Shiraori", "Kumo desu ga, Nani ka?", "Light Novel", 29000, "S", "S", "Spatial God / Immortality", 82, 88, 86, 78],
       ["Koyomi Araragi", "Monogatari", "Light Novel", 620, "B+", "B", "Vampire Regen / Kokorowatari", 68, 86, 76, 74],
       ["Shinobu Oshino (Kiss-Shot)", "Monogatari", "Light Novel", 13500, "A", "A", "Full-Power Vampire / Continent", 86, 90, 86, 86],
-      ["Sora & Shiro", "No Game No Life", "Light Novel", 18, "SS", "F", "Undefeated Gaming Geniuses", 18, 20, 24, 16],
+      ["Sora & Shiro", "No Game No Life", "Light Novel", 14, "SS", "F", "Undefeated Gaming Geniuses", 12, 14, 18, 10],
       ["Issei Hyoudou", "High School DxD", "Light Novel", 27500, "C", "A", "Boosted Gear / Planet", 88, 84, 84, 86],
       ["Kazuma Satou", "Konosuba", "Light Novel", 85, "A", "B", "Steal / High Luck", 48, 50, 56, 46],
       ["Megumin", "Konosuba", "Light Novel", 1250, "B", "C", "Explosion Magic (Glass Cannon)", 94, 30, 42, 28],
       ["Tanya Degurechaff", "Youjo Senki", "Light Novel", 2100, "S", "B", "Type 95 Orb / Tactical Genius", 80, 72, 82, 60],
-
-      // Fate / Type-Moon
       ["Gilgamesh (CCC / Mythic)", "Fate Series", "Anime", 495000, "S+", "SS", "Ea / Gate of Babylon (8D)", 94, 88, 90, 82],
       ["Artoria Pendragon (Avalon)", "Fate Series", "Anime", 28000, "A", "S", "Excalibur & Avalon", 88, 94, 86, 84],
       ["Shiki Ryougi (Void Shiki)", "Kara no Kyoukai", "Light Novel", -1, "SS+", "SS+", "Connected to The Root", 100, 100, 100, 100],
@@ -2003,8 +1072,6 @@
       ["Berserker (Heracles)", "Fate/stay night", "Anime", 5600, "E", "A", "God Hand (12 Lives)", 86, 92, 80, 92],
       ["Cu Chulainn", "Fate/stay night", "Anime", 4600, "B+", "S", "Gae Bolg (Causality)", 80, 78, 88, 78],
       ["Karna", "Fate/Apocrypha", "Anime", 22500, "A", "A+", "Vasavi Shakti & Kavacha", 90, 92, 86, 84],
-
-      // JoJo's Bizarre Adventure
       ["Giorno Giovanna (GER)", "JoJo's Bizarre Adventure", "Anime", 1200, "A+", "SS", "Return to Zero (Causality)", 70, 78, 84, 70],
       ["Joutarou Kuujou", "JoJo's Bizarre Adventure", "Anime", 1450, "A+", "A", "Star Platinum / Time Stop", 84, 76, 92, 86],
       ["Dio Brando", "JoJo's Bizarre Adventure", "Anime", 1550, "A+", "A", "The World / Time Stop", 84, 84, 92, 86],
@@ -2013,8 +1080,6 @@
       ["Enrico Pucci (Made in Heaven)", "JoJo's Bizarre Adventure", "Anime", 2800, "A+", "SS", "Infinite Speed / Universe Reset", 72, 70, 100, 68],
       ["Tooru (Wonder of U)", "JoJo's Bizarre Adventure", "Manga", 800, "A", "SS", "Calamity Logic Manipulation", 65, 82, 68, 55],
       ["Jousuke Higashikata (Gappy)", "JoJo's Bizarre Adventure", "Manga", 950, "A", "S+", "Soft & Wet: Go Beyond", 82, 70, 78, 72],
-
-      // Demon Slayer, Attack on Titan, Chainsaw Man
       ["Yoriichi Tsugikuni", "Demon Slayer", "Manga", 1480, "A+", "B", "Sun Breathing / Transparent World", 88, 78, 96, 82],
       ["Muzan Kibutsuji", "Demon Slayer", "Manga", 1120, "A", "A", "Demon King / Extreme Regen", 82, 90, 86, 80],
       ["Tanjirou Kamado (EOS)", "Demon Slayer", "Manga", 780, "B+", "C", "Sun Breathing / Mark", 78, 76, 84, 74],
@@ -2025,8 +1090,6 @@
       ["Denji", "Chainsaw Man", "Manga", 1950, "D", "A", "Hero of Hell / Concept Erasure", 84, 86, 84, 82],
       ["Makima", "Chainsaw Man", "Manga", 3200, "S", "S", "Control Devil / Contract Immortality", 78, 90, 80, 72],
       ["Pochita", "Chainsaw Man", "Manga", 4400, "C", "S", "Conceptual Devil Erasure", 88, 90, 90, 88],
-
-      // Hunter x Hunter, My Hero Academia, Black Clover, Fairy Tail, 7DS
       ["Meruem (Post-Rose)", "Hunter x Hunter", "Anime", 4800, "S+", "B", "Chimera Ant King / Nen", 88, 92, 90, 88],
       ["Isaac Netero", "Hunter x Hunter", "Anime", 3100, "A+", "B", "100-Type Guanyin Bodhisattva", 82, 78, 94, 78],
       ["Gon Freecss (Adult)", "Hunter x Hunter", "Anime", 3600, "B", "C", "Jajanken / Peak Nen", 90, 82, 88, 88],
@@ -2046,8 +1109,6 @@
       ["Meliodas (True Magic)", "The Seven Deadly Sins", "Manga", 25000, "A", "A+", "Full Counter / Demon King", 90, 88, 88, 88],
       ["Escanor (The One Ultimate)", "The Seven Deadly Sins", "Anime", 21000, "B", "B", "Sunshine / Noon Peak", 94, 88, 82, 94],
       ["Ban (Post-Purgatory)", "The Seven Deadly Sins", "Anime", 18500, "B", "A", "Snatch / Purgatory Body", 84, 94, 86, 88],
-
-      // Cosmic / Outerversal / Classic Shonen & Mecha
       ["Simon (STTGL)", "Gurren Lagann", "Anime", 535000, "A", "SS", "11D Spiral Power / Probability", 98, 96, 96, 98],
       ["Anti-Spiral", "Gurren Lagann", "Anime", 532000, "SS", "SS", "11D Multiversal Labyrinth", 97, 96, 95, 96],
       ["Shinra Kusakabe (Banshoman)", "Fire Force", "Manga", 418000, "A", "SS", "Reality & Concept Creation", 95, 94, 96, 92],
@@ -2061,12 +1122,12 @@
       ["Alovenus", "A Wild Last Boss Appeared!", "Light Novel", -1, "SS+", "SS+", "Creator Goddess", 100, 100, 100, 100],
       ["Ruphas Mafahl", "A Wild Last Boss Appeared!", "Light Novel", 920000, "S", "SS+", "Transcendental Setting Override", 98, 98, 98, 96],
       ["Sinbad (Sacred Palace)", "Magi", "Manga", 690000, "SS", "SS+", "Hierarchy of Gods / Fate", 96, 95, 94, 88],
-      ["Light Yagami", "Death Note", "Anime", 24, "S+", "A", "Death Note / Mastermind", 22, 24, 28, 22],
-      ["L Lawliet", "Death Note", "Anime", 32, "S+", "F", "World's Greatest Detective", 34, 32, 42, 32],
-      ["Lelouch Lamperouge", "Code Geass", "Anime", 28, "S+", "A", "Geass of Absolute Obedience", 26, 28, 34, 24],
-      ["Johan Liebert", "Monster", "Anime", 30, "S+", "F", "Psychological Manipulation", 32, 34, 38, 30],
-      ["Baku Madarame", "Usogui", "Manga", 34, "SS", "F", "Lie Eater / Gambler Genius", 30, 36, 40, 28],
-      ["Senkuu Ishigami", "Dr. Stone", "Anime", 20, "SS", "F", "3,700 Years of Science", 18, 26, 28, 18],
+      ["Light Yagami", "Death Note", "Anime", 24, "S+", "A", "Death Note / Mastermind", 20, 24, 28, 20],
+      ["L Lawliet", "Death Note", "Anime", 32, "S+", "F", "World's Greatest Detective", 32, 30, 40, 28],
+      ["Lelouch Lamperouge", "Code Geass", "Anime", 24, "S+", "A", "Geass of Absolute Obedience", 16, 18, 22, 16],
+      ["Johan Liebert", "Monster", "Anime", 28, "S+", "F", "Psychological Manipulation", 26, 30, 34, 26],
+      ["Baku Madarame", "Usogui", "Manga", 26, "SS", "F", "Lie Eater / Gambler Genius", 22, 24, 30, 20],
+      ["Senkuu Ishigami", "Dr. Stone", "Anime", 18, "SS", "F", "3,700 Years of Science", 14, 22, 24, 14],
       ["Edward Elric", "Fullmetal Alchemist", "Anime", 680, "A+", "B+", "Fullmetal Alchemist", 74, 72, 78, 70],
       ["Roy Mustang", "Fullmetal Alchemist", "Anime", 720, "A+", "B", "Flame Alchemy", 86, 62, 72, 60],
       ["Father", "Fullmetal Alchemist", "Anime", 6200, "S", "A", "Miniature Sun / Alchemy", 84, 82, 74, 76],
@@ -2099,7 +1160,7 @@
       ["Mash Burnedead", "Mashle", "Manga", 14500, "D", "C", "Pure Muscle / Continent", 92, 90, 92, 96],
       ["Andy", "Undead Unluck", "Manga", 8600, "A", "S", "Negator: Undead (Immortality)", 80, 98, 82, 80],
       ["Fuuko Izumo", "Undead Unluck", "Manga", 4200, "A+", "S", "Negator: Unluck (Meteor)", 84, 72, 76, 68],
-      ["Conan Edogawa", "Detective Conan", "Anime", 45, "S+", "F", "Master Detective / Gadgets", 42, 40, 48, 36],
+      ["Conan Edogawa", "Detective Conan", "Anime", 38, "S+", "F", "Master Detective / Gadgets", 26, 30, 42, 20],
       ["Yoichi Isagi", "Blue Lock", "Manga", 42, "A+", "F", "Metavision / Spatial Awareness", 44, 48, 54, 46],
       ["Shouyou Hinata", "Haikyuu!!", "Anime", 38, "B", "F", "Athletic / High Jump", 40, 46, 62, 42],
       ["Shinji Ikari (EVA-01)", "Neon Genesis Evangelion", "Anime", 16500, "C", "A+", "Awakened Unit-01 / AT Field", 86, 90, 74, 86],
@@ -2113,9 +1174,7 @@
       ["Omegamon (X-Antibody)", "Digimon", "Anime", 425000, "A+", "SS", "All Delete / Multiversal", 96, 94, 94, 92]
     ];
 
-    // Expand to ~500 real famous characters across Anime, Manga, Light Novel, and Manhwa
     const EXTRA_ROSTER = [
-      // Format: [series, media, baseOns, int, con, tag, [characterNames...]]
       ["Dragon Ball Super", "Anime", 365000, "A", "B", "God Ki / Multiversal", ["Hit","Goku Black","Zamasu","Toppo","Kefla","Android 17"]],
       ["Dragon Ball Z", "Anime", 85000, "B", "C", "Z-Fighter / Star-Solar", ["Android 18","Cooler","Janemba","Gotenks","Super Buu","Dabura","King Cold"]],
       ["Dragon Ball", "Anime", 14500, "B", "C", "Z-Fighter / Planet-Tier", ["Krillin","Tien Shinhan","Yamcha","Master Roshi","Bardock","Raditz","Nappa"]],
@@ -2137,7 +1196,7 @@
       ["JoJo's Bizarre Adventure", "Manga", 1250, "A", "A+", "Stand / Hamon", ["Jonathan Joestar","Joseph Joestar","Josuke Higashikata (Pt4)","Jolyne Cujoh","Kars (Ultimate)","Yoshikage Kira","Diavolo","Bruno Bucciarati","Guido Mista","Jean Pierre Polnareff","Noriaki Kakyoin","Rohan Kishibe","Gyro Zeppeli","Diego Brando","Weather Report"]],
       ["Chainsaw Man", "Manga", 1600, "B", "A", "Devil Hunter / Fiend", ["Power","Aki Hayakawa","Kishibe","Quanxi","Reze","Kobeni Higashiyama","Asa Mitaka (Yoru)","Nayuta","Darkness Devil","Falling Devil","Gun Devil","Angel Devil"]],
       ["One Punch Man", "Manga", 6200, "B+", "B", "S-Class / Dragon Monster", ["Atomic Samurai","Flashy Flash","Superalloy Darkshine","Watchdog Man","Metal Bat","Zombieman","Drive Knight","Pig God","Puri-Puri Prisoner","Fubuki","Speed-o'-Sound Sonic","Orochi","Psykos","Black Sperm (Platinum)"]],
-      ["One Punch Man", "Anime", 35, "B", "F", "C-Class Hero / Human", ["Mumen Rider"]],
+      ["One Punch Man", "Anime", 32, "B", "F", "C-Class Hero / Human", ["Mumen Rider"]],
       ["Tensura", "Light Novel", 34000, "A+", "S", "Jura Tempest / Demon Lord", ["Veldora Tempest","Milim Nava","Guy Crimson","Diablo","Benimaru","Shion","Souei","Ranga","Zegion","Testarossa","Ultima","Carrera","Hinata Sakaguchi","Chloe Aubert","Luminous Valentine","Leon Cromwell","Dagruel","Dino","Velzard","Velgrynd"]],
       ["Classroom of the Elite", "Light Novel", 92, "S", "F", "ANHS / White Room", ["Suzune Horikita","Kikyo Kushida","Kei Karuizawa","Honami Ichinose","Arisu Sakayanagi","Kakeru Ryuuen","Rokusuke Koenji","Ichika Amasawa","Takuya Yagami","Manabu Horikita","Miyabi Nagumo","Kazuomi Hosen","Albert Yamada","Fuka Kiryuin","Hiyori Shiina"]],
       ["Overlord", "Light Novel", 5200, "A", "A+", "Nazarick / Level 100", ["Albedo","Shalltear Bloodfallen","Demiurge","Cocytus","Aura Bella Fiora","Mare Bello Fiore","Sebas Tian","Pandora's Actor","Rubedo","Touch Me","Gazef Stronoff","Brain Unglaus","Evileye","Platinum Dragon Lord","Zesshi Zetsumei"]],
@@ -2158,19 +1217,6 @@
       ["Classic & Modern Shonen (Human)", "Manga", 110, "A+", "F", "Peak Human / Assassin", ["Karma Akabane","Nagisa Shiota","Kenshin Himura (Rurouni Kenshin)","Makoto Shishio","Tsukasa Shishio","Detective Kindaichi","Lupin III","Crayon Shin-chan"]]
     ];
 
-    // Build full ~500 character array deterministically
-    const CHARACTERS = [];
-    let idCounter = 1;
-
-    CORE_CHARACTERS.forEach(r => {
-      CHARACTERS.push({
-        id: idCounter++,
-        name: r[0], series: r[1], media: r[2], ons: r[3],
-        int: r[4], con: r[5], tag: r[6],
-        atk: r[7], dur: r[8], spd: r[9], str: r[10]
-      });
-    });
-
     function hashNum(str) {
       let h = 2166136261;
       for (let i = 0; i < str.length; i++) {
@@ -2180,26 +1226,53 @@
       return Math.abs(h);
     }
 
+    function computeDefaultTec(atk, spd, intGrade, ons) {
+      if (ons < 0) return 100;
+      const intScore = GRADE_VAL[intGrade] || 50;
+      return Math.max(12, Math.min(99, Math.round(atk * 0.35 + spd * 0.35 + intScore * 0.30)));
+    }
+
+    const CHARACTERS = [];
+    let idCounter = 1;
+
+    CORE_CHARACTERS.forEach(r => {
+      const ov = FEAT_STAT_OVERRIDES[r[0]] || {};
+      const ons = ov.ons !== undefined ? ov.ons : r[3];
+      const atk = ov.atk !== undefined ? ov.atk : r[7];
+      const dur = ov.dur !== undefined ? ov.dur : r[8];
+      const spd = ov.spd !== undefined ? ov.spd : r[9];
+      const str = ov.str !== undefined ? ov.str : r[10];
+      const tec = ov.tec !== undefined ? ov.tec : computeDefaultTec(atk, spd, r[4], ons);
+      CHARACTERS.push({
+        id: idCounter++, name: r[0], series: r[1], media: r[2], ons,
+        int: r[4], con: r[5], tag: r[6], atk, dur, spd, str, tec
+      });
+    });
+
     EXTRA_ROSTER.forEach(group => {
       const [series, media, baseOns, defInt, defCon, tag, names] = group;
       names.forEach(name => {
+        const ov = FEAT_STAT_OVERRIDES[name] || {};
         const h = hashNum(name + series);
-        const factor = 0.55 + ((h % 90) / 100); // 0.55x - 1.44x variation around series base
-        const ons = Math.max(12, Math.min(980000, Math.round(baseOns * factor)));
-        const atk = 58 + (h % 35);
-        const dur = 55 + ((h >> 3) % 36);
-        const spd = 56 + ((h >> 6) % 38);
-        const str = 54 + ((h >> 9) % 37);
+        const factor = 0.55 + ((h % 90) / 100);
+        const ons = ov.ons !== undefined ? ov.ons : Math.max(12, Math.min(980000, Math.round(baseOns * factor)));
+        // Realistic physical stat ceiling for street/human tiers
+        const isHumanTier = baseOns <= 250;
+        const baseMin = isHumanTier ? 38 : 56;
+        const baseSpan = isHumanTier ? 36 : 36;
+        const atk = ov.atk !== undefined ? ov.atk : baseMin + (h % baseSpan);
+        const dur = ov.dur !== undefined ? ov.dur : baseMin + ((h >> 3) % baseSpan);
+        const spd = ov.spd !== undefined ? ov.spd : baseMin + ((h >> 6) % baseSpan);
+        const str = ov.str !== undefined ? ov.str : baseMin + ((h >> 9) % baseSpan);
+        const tec = ov.tec !== undefined ? ov.tec : computeDefaultTec(atk, spd, defInt, ons);
         CHARACTERS.push({
-          id: idCounter++,
-          name, series, media, ons,
-          int: defInt, con: defCon, tag,
-          atk, dur, spd, str
+          id: idCounter++, name, series, media, ons,
+          int: defInt, con: defCon, tag, atk, dur, spd, str, tec
         });
       });
     });
 
-    // ===== ANIME-STYLE SVG PORTRAIT GENERATOR =====
+    // ===== SVG PORTRAIT GENERATOR =====
     function getInitials(name) {
       const clean = name.replace(/\(.*?\)/g, '').trim();
       const parts = clean.split(/\s+/);
@@ -2223,61 +1296,39 @@
             </linearGradient>
           </defs>
           <rect width="120" height="120" fill="url(#${uid})"/>
-          <!-- Anime Aura Rays -->
-          <polygon points="60,60 0,10 25,0" fill="${tier.color}" opacity="0.14"/>
-          <polygon points="60,60 120,15 95,0" fill="${tier.color}" opacity="0.14"/>
-          <polygon points="60,60 120,110 100,120" fill="${tier.color}" opacity="0.12"/>
           <circle cx="60" cy="54" r="36" fill="none" stroke="${tier.color}" stroke-width="2" stroke-opacity="0.5" stroke-dasharray="6 4"/>
-          <!-- Stylized Anime Fighter Silhouette -->
           <circle cx="60" cy="44" r="18" fill="#0f172a" stroke="${tier.color}" stroke-width="2.2"/>
           <path d="M26 112 C28 80 42 70 60 70 C78 70 92 80 94 112 Z" fill="#0f172a" stroke="${tier.color}" stroke-width="2.2"/>
-          <!-- Monogram -->
           <text x="60" y="50" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="900" font-family="sans-serif">${initials}</text>
         </svg>
       `;
     }
 
-    // ===== FAST & ACCURATE CHARACTER IMAGE LOADER (ANILIST BATCH GRAPHQL + JIKAN V4 WEBP FALLBACK) =====
+    // ===== FAST IMAGE LOADER (images.json + ANILIST BATCH + JIKAN V4 WEBP) =====
     const IMG_CACHE_KEY = 'ons2_char_img_cache_v2';
     let IMAGE_CACHE = {};
-    try {
-      const saved = localStorage.getItem(IMG_CACHE_KEY);
-      if (saved) IMAGE_CACHE = JSON.parse(saved);
-    } catch (e) {}
+    try { const saved = localStorage.getItem(IMG_CACHE_KEY); if (saved) IMAGE_CACHE = JSON.parse(saved); } catch (e) {}
 
     const IN_FLIGHT = new Set();
     const FETCH_QUEUE = [];
     let batchTimer = null;
     let isBatchRunning = false;
 
-    function saveImageCache() {
-      try {
-        localStorage.setItem(IMG_CACHE_KEY, JSON.stringify(IMAGE_CACHE));
-      } catch (e) {}
-    }
-
+    function saveImageCache() { try { localStorage.setItem(IMG_CACHE_KEY, JSON.stringify(IMAGE_CACHE)); } catch (e) {} }
     function getCleanSearchName(rawName) {
       let n = rawName.replace(/\(.*?\)/g, '').trim();
       if (n.includes('/')) n = n.split('/').pop().trim();
       if (n.includes('&')) n = n.split('&')[0].trim();
       return n;
     }
-
-    function handleImgError(imgEl, charId) {
-      if (imgEl) imgEl.remove();
-    }
+    function handleImgError(imgEl) { if (imgEl) imgEl.remove(); }
 
     function renderPortraitHTML(c) {
       const url = IMAGE_CACHE[c.id];
       const svg = createPortraitSVG(c);
       if (url && url !== 'NONE') {
         const safeName = c.name.replace(/"/g, '&quot;');
-        return `
-          <div class="portrait-layer">
-            ${svg}
-            <img class="img-fade" src="${url}" alt="${safeName}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('loaded')" onerror="handleImgError(this, ${c.id})">
-          </div>
-        `;
+        return `<div class="portrait-layer">${svg}<img class="img-fade" src="${url}" alt="${safeName}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('loaded')" onerror="handleImgError(this)"></div>`;
       }
       return `<div class="portrait-layer">${svg}</div>`;
     }
@@ -2289,27 +1340,18 @@
       const pre = new Image();
       pre.referrerPolicy = 'no-referrer';
       pre.decoding = 'async';
-      const applyToDom = () => {
+      pre.onload = () => {
         document.querySelectorAll(`[data-char-portrait="${c.id}"]`).forEach(el => {
           const existing = el.querySelector('img.img-fade');
-          if (existing && existing.src === url) {
-            existing.classList.add('loaded');
-            return;
-          }
+          if (existing && existing.src === url) { existing.classList.add('loaded'); return; }
           const layer = el.querySelector('.portrait-layer') || el;
           const img = document.createElement('img');
-          img.className = 'img-fade';
-          img.src = url;
-          img.alt = safeName;
-          img.decoding = 'async';
-          img.referrerPolicy = 'no-referrer';
+          img.className = 'img-fade'; img.src = url; img.alt = safeName; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
           img.onerror = () => img.remove();
           layer.appendChild(img);
           requestAnimationFrame(() => img.classList.add('loaded'));
         });
       };
-      pre.onload = applyToDom;
-      pre.onerror = () => {};
       pre.src = url;
     }
 
@@ -2317,47 +1359,26 @@
       if (!Array.isArray(candidates) || candidates.length === 0) return null;
       const seriesTokens = (charObj.series || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 3);
       const cleanName = getCleanSearchName(charObj.name).toLowerCase();
-
-      let best = candidates[0];
-      let bestScore = -1;
-
+      let best = candidates[0], bestScore = -1;
       candidates.forEach((cand, idx) => {
         const img = cand && cand.image && (cand.image.large || cand.image.medium);
         if (!img) return;
-        let score = 10 - idx; // favor higher popularity (FAVOURITES_DESC)
+        let score = 10 - idx;
         const full = (cand.name && cand.name.full || '').toLowerCase();
         if (full === cleanName) score += 25;
         else if (full.includes(cleanName) || cleanName.includes(full)) score += 10;
-
-        const mediaNodes = (cand.media && cand.media.nodes) || [];
-        const mediaText = mediaNodes.map(m => `${m.title && m.title.romaji || ''} ${m.title && m.title.english || ''}`).join(' ').toLowerCase();
-        let seriesMatches = 0;
-        seriesTokens.forEach(tok => { if (mediaText.includes(tok)) seriesMatches++; });
-        score += seriesMatches * 30;
-
-        if (score > bestScore) {
-          bestScore = score;
-          best = cand;
-        }
+        const mediaText = ((cand.media && cand.media.nodes) || []).map(m => `${m.title && m.title.romaji || ''} ${m.title && m.title.english || ''}`).join(' ').toLowerCase();
+        seriesTokens.forEach(tok => { if (mediaText.includes(tok)) score += 30; });
+        if (score > bestScore) { bestScore = score; best = cand; }
       });
-
       return (best && best.image && (best.image.large || best.image.medium)) || null;
     }
 
     async function fetchBatchFromAniList(batch) {
       const varDefs = batch.map((_, i) => `$s${i}: String`).join(', ');
-      const fields = batch.map((_, i) => `
-        c${i}: Page(perPage: 5) {
-          characters(search: $s${i}, sort: FAVOURITES_DESC) {
-            name { full }
-            image { large medium }
-            media(perPage: 5) { nodes { title { romaji english } } }
-          }
-        }
-      `).join('\n');
+      const fields = batch.map((_, i) => `c${i}: Page(perPage: 5) { characters(search: $s${i}, sort: FAVOURITES_DESC) { name { full } image { large medium } media(perPage: 5) { nodes { title { romaji english } } } } }`).join('\n');
       const variables = {};
       batch.forEach((c, i) => { variables[`s${i}`] = getCleanSearchName(c.name); });
-
       const res = await fetch('https://graphql.anilist.co', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -2367,10 +1388,7 @@
       const json = await res.json();
       const data = (json && json.data) || {};
       const results = {};
-      batch.forEach((c, i) => {
-        const list = data[`c${i}`] && data[`c${i}`].characters;
-        results[c.id] = pickBestAniListCandidate(list, c);
-      });
+      batch.forEach((c, i) => { results[c.id] = pickBestAniListCandidate(data[`c${i}`] && data[`c${i}`].characters, c); });
       return results;
     }
 
@@ -2380,16 +1398,13 @@
       if (!res.ok) return null;
       const json = await res.json();
       const first = json && json.data && json.data[0];
-      if (!first || !first.images) return null;
-      return (first.images.webp && first.images.webp.image_url) || (first.images.jpg && first.images.jpg.image_url) || null;
+      return (first && first.images && ((first.images.webp && first.images.webp.image_url) || (first.images.jpg && first.images.jpg.image_url))) || null;
     }
 
     let rosterImgObserver = null;
-
     function initRosterObserver() {
       if (typeof IntersectionObserver === 'undefined') return null;
       if (rosterImgObserver) rosterImgObserver.disconnect();
-      const grid = document.getElementById('rosterGrid');
       rosterImgObserver = new IntersectionObserver(entries => {
         entries.forEach(entry => {
           if (!entry.isIntersecting) return;
@@ -2398,7 +1413,7 @@
           if (c) ensureCharacterImage(c, false);
           rosterImgObserver.unobserve(entry.target);
         });
-      }, { root: grid, rootMargin: '180px 0px' });
+      }, { root: document.getElementById('rosterGrid'), rootMargin: '180px 0px' });
       return rosterImgObserver;
     }
 
@@ -2410,143 +1425,130 @@
         const batch = [];
         while (batch.length < 12 && FETCH_QUEUE.length > 0) {
           const c = FETCH_QUEUE.shift();
-          if (!IMAGE_CACHE[c.id] && !IN_FLIGHT.has(c.id)) {
-            IN_FLIGHT.add(c.id);
-            batch.push(c);
-          }
+          if (!IMAGE_CACHE[c.id] && !IN_FLIGHT.has(c.id)) { IN_FLIGHT.add(c.id); batch.push(c); }
         }
         if (batch.length === 0) return;
-
-        let aniResults = {};
-        let aniOk = false;
-        try {
-          aniResults = await fetchBatchFromAniList(batch);
-          aniOk = Object.keys(aniResults).length > 0;
-        } catch (e) {}
-
+        let aniResults = {}, aniOk = false;
+        try { aniResults = await fetchBatchFromAniList(batch); aniOk = Object.keys(aniResults).length > 0; } catch (e) {}
         let updated = false;
         for (const c of batch) {
           let url = aniResults[c.id] || null;
-          if (!url) {
-            try { url = await fetchFromJikan(c); } catch (e) { rateLimited = true; }
-          }
-          if (url) {
-            IMAGE_CACHE[c.id] = url;
-            updated = true;
-            updatePortraitsInDOM(c);
-          } else if (aniOk && !rateLimited) {
-            IMAGE_CACHE[c.id] = 'NONE';
-          }
+          if (!url) { try { url = await fetchFromJikan(c); } catch (e) { rateLimited = true; } }
+          if (url) { IMAGE_CACHE[c.id] = url; updated = true; updatePortraitsInDOM(c); }
+          else if (aniOk && !rateLimited) { IMAGE_CACHE[c.id] = 'NONE'; }
           IN_FLIGHT.delete(c.id);
         }
         if (updated) saveImageCache();
       } finally {
         isBatchRunning = false;
-        if (FETCH_QUEUE.length > 0) {
-          setTimeout(flushBatchQueue, rateLimited ? 900 : 220);
-        }
+        if (FETCH_QUEUE.length > 0) setTimeout(flushBatchQueue, rateLimited ? 900 : 220);
       }
     }
 
     function ensureCharacterImage(c, highPriority = false) {
       if (!c || IMAGE_CACHE[c.id] || IN_FLIGHT.has(c.id)) return;
       if (FETCH_QUEUE.some(x => x.id === c.id)) return;
-      if (highPriority) {
-        FETCH_QUEUE.unshift(c);
-      } else {
-        FETCH_QUEUE.push(c);
-      }
+      if (highPriority) FETCH_QUEUE.unshift(c); else FETCH_QUEUE.push(c);
       clearTimeout(batchTimer);
       batchTimer = setTimeout(flushBatchQueue, highPriority ? 25 : 80);
     }
 
-    // ===== MODERN ANIME-STYLE 6-AXIS HEXAGON RADAR CHART (COLOR BY EACH AXIS'S SCALE MULTIPLIER) =====
+    // ===== ONS 2.1 6-AXIS HEXAGON RADAR CHART (ATK, DUR, SPD, STR, TEC, NUMERIC INT) =====
     function getGradeScaleTier(grade) {
-      if (grade === 'SS+') return getScaleTier(-1);       // ∞ Prismatic
-      if (grade === 'SS') return getScaleTier(700000);    // x100,000 Crimson
-      if (grade === 'S+') return getScaleTier(400000);    // x10,000 Gold
-      if (grade === 'S') return getScaleTier(50000);      // x1,000 Violet
-      if (grade === 'A+' || grade === 'A') return getScaleTier(15000); // x100 Azure
-      if (grade === 'B+' || grade === 'B' || grade === 'C' || grade === 'D') return getScaleTier(1000); // x10 Emerald
-      return getScaleTier(100);                           // x1 Silver (F, E)
+      if (grade === 'SS+') return getScaleTier(-1);
+      if (grade === 'SS') return getScaleTier(700000);
+      if (grade === 'S+') return getScaleTier(400000);
+      if (grade === 'S') return getScaleTier(50000);
+      if (grade === 'A+' || grade === 'A') return getScaleTier(15000);
+      if (grade === 'B+' || grade === 'B' || grade === 'C' || grade === 'D') return getScaleTier(1000);
+      return getScaleTier(100);
     }
 
     function getPhysicalAxisTier(c, statVal) {
       if (c.ons < 0) return getScaleTier(-1);
-      // Adjust effective ONS for each physical axis so glass cannons or extreme stats reflect their true multiplier tier
       const effectiveOns = Math.max(1, Math.min(1000000, Math.round(c.ons * Math.pow(Math.max(10, statVal) / 72, 2.2))));
       return getScaleTier(effectiveOns);
     }
 
     function getCharacterAxisStats(c) {
-      const hax = hasHaxOverride(c.ons, c.con) ? '⚡' : '';
+      const intNum = GRADE_VAL[c.int] || 50;
       return [
         { key: 'ATK', label: 'ATK (พลังโจมตี)', val: c.atk, disp: `${c.atk}`, tier: getPhysicalAxisTier(c, c.atk) },
         { key: 'DUR', label: 'DUR (ความทนทาน)', val: c.dur, disp: `${c.dur}`, tier: getPhysicalAxisTier(c, c.dur) },
         { key: 'SPD', label: 'SPD (ความเร็ว)', val: c.spd, disp: `${c.spd}`, tier: getPhysicalAxisTier(c, c.spd) },
         { key: 'STR', label: 'STR (พละกำลัง)', val: c.str, disp: `${c.str}`, tier: getPhysicalAxisTier(c, c.str) },
-        { key: 'INT', label: 'INT (สติปัญญา)', val: GRADE_VAL[c.int] || 50, disp: `${c.int}`, tier: getGradeScaleTier(c.int) },
-        { key: 'CON', label: 'CON (คอนเซ็ปต์)', val: GRADE_VAL[c.con] || 50, disp: `${c.con}${hax}`, tier: getGradeScaleTier(c.con) }
+        { key: 'TEC', label: 'TEC (ทักษะต่อสู้)', val: c.tec, disp: `${c.tec}`, tier: getPhysicalAxisTier(c, c.tec) },
+        { key: 'INT', label: 'INT (สติปัญญา)', val: intNum, disp: `${intNum}`, tier: getGradeScaleTier(c.int) }
       ];
     }
+
+    const MULT_RANK = { 'x1': 0, 'x10': 1, 'x100': 2, 'x1,000': 3, 'x10,000': 4, 'x100,000': 5, '∞': 6 };
 
     function createHexagonRadarSVG(c) {
       const overallTier = getScaleTier(c.ons);
       const cx = 150, cy = 150, R = 100;
       const stats = getCharacterAxisStats(c);
+      const maxRank = Math.max(...stats.map(s => MULT_RANK[s.tier.mult] || 0));
 
       function pt(i, ratio) {
         const angle = (-90 + i * 60) * Math.PI / 180;
         return [cx + R * ratio * Math.cos(angle), cy + R * ratio * Math.sin(angle)];
       }
 
-      // Grid rings (25%, 50%, 75%, 100%)
       let gridSvg = '';
       [0.25, 0.5, 0.75, 1].forEach((r, idx) => {
         const pts = stats.map((_, i) => pt(i, r).join(',')).join(' ');
         gridSvg += `<polygon points="${pts}" fill="${idx === 3 ? 'rgba(15,23,42,0.82)' : 'none'}" stroke="${idx === 3 ? 'rgba(148,163,184,0.45)' : 'rgba(148,163,184,0.2)'}" stroke-width="${idx === 3 ? 1.8 : 1}" stroke-dasharray="${idx === 3 ? '' : '3 3'}"/>`;
       });
 
-      // Data vertices
-      const dataPts = stats.map((s, i) => pt(i, Math.max(0.08, s.val / 100)));
+      // Scale visual radius by Scale Multiplier rank so higher-multiplier axes ALWAYS visually dominate lower-multiplier axes
+      const dataPts = stats.map((s, i) => {
+        const rank = MULT_RANK[s.tier.mult] || 0;
+        const rankDiff = maxRank - rank;
+        const baseRatio = Math.max(0.12, s.val / 100);
+        const visualRatio = rankDiff === 0
+          ? Math.max(0.55, baseRatio)
+          : Math.max(0.10, baseRatio * Math.pow(0.60, rankDiff));
+        return pt(i, Math.min(1.0, visualRatio));
+      });
 
-      // 6 Sectors colored by EACH AXIS'S OWN SCALE MULTIPLIER
       let sectorsSvg = '';
       stats.forEach((s, i) => {
-        const prev = dataPts[(i + 5) % 6];
-        const curr = dataPts[i];
-        const next = dataPts[(i + 1) % 6];
+        const rank = MULT_RANK[s.tier.mult] || 0;
+        const isTopTier = rank === maxRank;
+        const prev = dataPts[(i + 5) % 6], curr = dataPts[i], next = dataPts[(i + 1) % 6];
         const midPrev = [(prev[0] + curr[0]) / 2, (prev[1] + curr[1]) / 2];
         const midNext = [(curr[0] + next[0]) / 2, (curr[1] + next[1]) / 2];
         const poly = `${cx},${cy} ${midPrev[0]},${midPrev[1]} ${curr[0]},${curr[1]} ${midNext[0]},${midNext[1]}`;
-        sectorsSvg += `<polygon points="${poly}" fill="${s.tier.color}" fill-opacity="0.34" stroke="${s.tier.color}" stroke-width="1.8" stroke-linejoin="round"/>`;
+        sectorsSvg += `<polygon points="${poly}" fill="${s.tier.color}" fill-opacity="${isTopTier ? 0.48 : 0.22}" stroke="${s.tier.color}" stroke-width="${isTopTier ? 2.4 : 1.2}" stroke-linejoin="round"/>`;
       });
 
-      // Axis Spokes & Multiplier-Colored Labels
       let axesSvg = '';
       stats.forEach((s, i) => {
+        const rank = MULT_RANK[s.tier.mult] || 0;
+        const isTopTier = rank === maxRank;
         const [x2, y2] = pt(i, 1);
         const [lx, ly] = pt(i, 1.25);
-        axesSvg += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="${s.tier.color}" stroke-opacity="0.5" stroke-width="1.4"/>`;
+        axesSvg += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="${s.tier.color}" stroke-opacity="${isTopTier ? 0.72 : 0.35}" stroke-width="${isTopTier ? 1.8 : 1.1}"/>`;
         axesSvg += `
           <text x="${lx}" y="${ly - 5}" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="900" font-family="sans-serif">${s.key} ${s.disp}</text>
-          <text x="${lx}" y="${ly + 10}" text-anchor="middle" fill="${s.tier.color}" font-size="10" font-weight="800" font-family="sans-serif">${s.tier.mult}</text>
+          <text x="${lx}" y="${ly + 10}" text-anchor="middle" fill="${s.tier.color}" font-size="${isTopTier ? 10.5 : 9.5}" font-weight="900" font-family="sans-serif">${s.tier.mult}</text>
         `;
       });
 
       const polyStr = dataPts.map(p => p.join(',')).join(' ');
-      const dotsSvg = dataPts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="4.8" fill="#0f172a" stroke="${stats[i].tier.color}" stroke-width="2.6"/>`).join('');
-
+      const dotsSvg = dataPts.map((p, i) => {
+        const isTopTier = (MULT_RANK[stats[i].tier.mult] || 0) === maxRank;
+        return `<circle cx="${p[0]}" cy="${p[1]}" r="${isTopTier ? 5.6 : 3.8}" fill="${isTopTier ? stats[i].tier.color : '#0f172a'}" stroke="${isTopTier ? '#ffffff' : stats[i].tier.color}" stroke-width="${isTopTier ? 2.2 : 2}"/>`;
+      }).join('');
       const filterId = `glow_${c.id}_${Math.floor(Math.random()*9999)}`;
+
       return `
         <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <filter id="${filterId}" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="3.2" result="blur"/>
-              <feMerge>
-                <feMergeNode in="blur"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
+              <feGaussianBlur stdDeviation="3.5" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
             </filter>
           </defs>
           ${gridSvg}
@@ -2559,15 +1561,37 @@
       `;
     }
 
+    function triggerConPulse(el) {
+      if (!el) return;
+      AnimeSFX.play('powerUp');
+      el.classList.remove('pulsing');
+      void el.offsetWidth;
+      el.classList.add('pulsing');
+    }
+
+    function createConSealHTML(c) {
+      const style = getConGradeStyle(c.con);
+      const hax = hasHaxOverride(c.ons, c.con) ? '⚡' : '';
+      return `
+        <div class="con-seal-panel ${style.prismatic ? 'is-prismatic' : ''}"
+             style="--con-color:${style.color};--con-glow:${style.glow};--con-spin:${style.spin};"
+             onclick="triggerConPulse(this)">
+          <div class="con-seal-title">CONCEPT / HAX</div>
+          <div class="con-orb">
+            <div class="con-ring-outer"></div>
+            <div class="con-ring-inner"></div>
+            <div class="con-pulse-ring"></div>
+            <div class="con-grade-letter">${c.con}${hax}</div>
+          </div>
+          <div class="con-seal-sub">${style.label}</div>
+        </div>
+      `;
+    }
+
     // ===== STATE & SELECTION LOGIC =====
-    let activeSlot = 1;
-    let selectedP1 = null;
-    let selectedP2 = null;
-    let currentMedia = 'ALL';
-    let searchQuery = '';
-    let visibleLimit = 60;
-    let guessMode = false;
-    let userGuess = null;
+    let activeSlot = 1, selectedP1 = null, selectedP2 = null;
+    let currentMedia = 'ALL', searchQuery = '', visibleLimit = 60;
+    let guessMode = false, userGuess = null;
 
     document.getElementById('dbCountBadge').textContent = `ฐานข้อมูลตัวละคร: ${CHARACTERS.length} ตัวละคร`;
 
@@ -2578,12 +1602,9 @@
     }
 
     function resetGuessMode() {
-      guessMode = false;
-      userGuess = null;
+      guessMode = false; userGuess = null;
       document.getElementById('guessPanel').classList.remove('active');
-      document.getElementById('btnGuessP1').classList.remove('picked');
-      document.getElementById('btnGuessDraw').classList.remove('picked');
-      document.getElementById('btnGuessP2').classList.remove('picked');
+      ['btnGuessP1','btnGuessDraw','btnGuessP2'].forEach(id => document.getElementById(id).classList.remove('picked'));
     }
 
     function randomGuessMatchup() {
@@ -2592,34 +1613,16 @@
       const numericChars = CHARACTERS.filter(c => c.ons > 0);
       const c1 = numericChars[Math.floor(Math.random() * numericChars.length)];
       const idx1 = TIER_ORDER.indexOf(getScaleTier(c1.ons).mult);
-
-      // Find characters with the same or adjacent Scale Multiplier and a different ONS score
-      let candidates = numericChars.filter(c => {
-        if (c.id === c1.id || c.ons === c1.ons) return false;
-        const idx2 = TIER_ORDER.indexOf(getScaleTier(c.ons).mult);
-        return idx2 === idx1;
-      });
-      if (candidates.length === 0) {
-        candidates = numericChars.filter(c => {
-          if (c.id === c1.id || c.ons === c1.ons) return false;
-          const idx2 = TIER_ORDER.indexOf(getScaleTier(c.ons).mult);
-          return Math.abs(idx2 - idx1) <= 1;
-        });
-      }
+      let candidates = numericChars.filter(c => c.id !== c1.id && c.ons !== c1.ons && TIER_ORDER.indexOf(getScaleTier(c.ons).mult) === idx1);
+      if (candidates.length === 0) candidates = numericChars.filter(c => c.id !== c1.id && c.ons !== c1.ons && Math.abs(TIER_ORDER.indexOf(getScaleTier(c.ons).mult) - idx1) <= 1);
       const c2 = candidates[Math.floor(Math.random() * candidates.length)];
 
-      selectedP1 = c1;
-      selectedP2 = c2;
-      renderSlot(1, c1);
-      renderSlot(2, c2);
-
-      guessMode = true;
-      userGuess = null;
+      selectedP1 = c1; selectedP2 = c2;
+      renderSlot(1, c1); renderSlot(2, c2);
+      guessMode = true; userGuess = null;
       document.getElementById('btnGuessP1').textContent = `ทายฝั่งซ้าย (P1): ${c1.name}`;
       document.getElementById('btnGuessP2').textContent = `ทายฝั่งขวา (P2): ${c2.name}`;
-      document.getElementById('btnGuessP1').classList.remove('picked');
-      document.getElementById('btnGuessDraw').classList.remove('picked');
-      document.getElementById('btnGuessP2').classList.remove('picked');
+      ['btnGuessP1','btnGuessDraw','btnGuessP2'].forEach(id => document.getElementById(id).classList.remove('picked'));
       document.getElementById('guessPanel').classList.add('active');
       document.getElementById('btnStartBattle').classList.add('hidden');
       renderRoster();
@@ -2639,23 +1642,9 @@
       if (!char) return;
       AnimeSFX.play('selectChar');
       resetGuessMode();
-
-      if (activeSlot === 1) {
-        selectedP1 = char;
-        renderSlot(1, char);
-        if (!selectedP2) setActiveSlot(2);
-      } else {
-        selectedP2 = char;
-        renderSlot(2, char);
-        if (!selectedP1) setActiveSlot(1);
-      }
-
-      const btn = document.getElementById('btnStartBattle');
-      if (selectedP1 && selectedP2) {
-        btn.classList.remove('hidden');
-      } else {
-        btn.classList.add('hidden');
-      }
+      if (activeSlot === 1) { selectedP1 = char; renderSlot(1, char); if (!selectedP2) setActiveSlot(2); }
+      else { selectedP2 = char; renderSlot(2, char); if (!selectedP1) setActiveSlot(1); }
+      document.getElementById('btnStartBattle').classList.toggle('hidden', !(selectedP1 && selectedP2));
       renderRoster();
     }
 
@@ -2667,9 +1656,7 @@
       document.getElementById(`p${slot}Info`).innerHTML = `
         <div class="fighter-name">${c.name}</div>
         <div class="fighter-series">${c.series}</div>
-        <div class="fighter-tags">
-          <span class="pill">${c.media}</span>
-        </div>
+        <div class="fighter-tags"><span class="pill">${c.media}</span></div>
       `;
     }
 
@@ -2686,16 +1673,12 @@
       const list = getFilteredCharacters();
       const grid = document.getElementById('rosterGrid');
       const slice = list.slice(0, visibleLimit);
-
-      document.getElementById('rosterStatus').textContent =
-        `พบ ${list.length} ตัวละคร (แสดง ${slice.length} จาก ${list.length}) — กำลังเลือกให้: Player ${activeSlot}`;
-
+      document.getElementById('rosterStatus').textContent = `พบ ${list.length} ตัวละคร (แสดง ${slice.length} จาก ${list.length}) — กำลังเลือกให้: Player ${activeSlot}`;
       if (slice.length === 0) {
         grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:28px;color:#94a3b8;">ไม่พบตัวละครที่ตรงกับคำค้นหา</div>`;
         document.getElementById('loadMoreWrap').style.display = 'none';
         return;
       }
-
       grid.innerHTML = slice.map(c => {
         const clsP1 = selectedP1 && selectedP1.id === c.id ? 'selected-p1' : '';
         const clsP2 = selectedP2 && selectedP2.id === c.id ? 'selected-p2' : '';
@@ -2709,153 +1692,142 @@
           </div>
         `;
       }).join('');
-
-      slice.slice(0, 24).forEach(c => ensureCharacterImage(c, false));
-
+      const obs = initRosterObserver();
+      if (obs) grid.querySelectorAll('.mini-avatar[data-char-portrait]').forEach(el => obs.observe(el));
+      else slice.slice(0, 24).forEach(c => ensureCharacterImage(c, false));
       document.getElementById('loadMoreWrap').style.display = list.length > visibleLimit ? 'block' : 'none';
     }
 
-    function loadMore() {
-      visibleLimit += 80;
-      renderRoster();
-    }
-
-    // Search & Filter Listeners
-    document.getElementById('searchInput').addEventListener('input', e => {
-      searchQuery = e.target.value;
-      visibleLimit = 60;
-      renderRoster();
-    });
-
+    function loadMore() { visibleLimit += 80; renderRoster(); }
+    document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; visibleLimit = 60; renderRoster(); });
     document.getElementById('mediaFilters').addEventListener('click', e => {
-      const btn = e.target.closest('.filter-btn');
-      if (!btn) return;
+      const btn = e.target.closest('.filter-btn'); if (!btn) return;
       document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      currentMedia = btn.dataset.media;
-      visibleLimit = 60;
-      renderRoster();
+      btn.classList.add('active'); currentMedia = btn.dataset.media; visibleLimit = 60; renderRoster();
     });
 
-    // ===== SPECIAL WORLD-RULE CONDITION ENGINE (INTELLIGENCE / GOD-RULED / GAME WORLDS ONLY) =====
-    let activeWorldRuleMode = 'NEUTRAL'; // 'NEUTRAL' | 'P1' | 'P2'
+    // ===== SPECIAL WORLD-RULE ENGINE + DYNAMIC WORLD THEMES (REQUIREMENT 4) =====
+    let activeWorldRuleMode = 'NEUTRAL';
 
     function getWorldRule(c) {
       if (!c || !c.series) return null;
       const s = c.series.toLowerCase();
       if (s.includes('no game no life')) {
-        return {
-          id: 'ngnl',
-          worldName: 'No Game No Life (Disboard — กฎ 10 ข้อของพระเจ้าเทต)',
-          shortName: 'โลก No Game No Life',
-          desc: 'กฎ 10 ข้อของพระเจ้าเทต (Ten Pledges) ห้ามใช้ความรุนแรงและพลังทำลายทุกรูปแบบ ทุกข้อพิพาทต้องตัดสินด้วย "เกม" ล้วน ๆ (วัดสติปัญญา INT 100%)',
-          scoreFn: x => GRADE_VAL[x.int] || 50
-        };
+        return { id: 'ngnl', worldName: 'No Game No Life (Disboard — กฎ 10 ข้อของพระเจ้าเทต)', shortName: 'โลก No Game No Life', desc: 'กฎ 10 ข้อของพระเจ้าเทต (Ten Pledges) ห้ามใช้ความรุนแรงทุกรูปแบบ ทุกข้อพิพาทต้องตัดสินด้วย "เกม" ล้วน ๆ (วัดสติปัญญา INT 100%)', scoreFn: x => GRADE_VAL[x.int] || 50 };
       }
       if (s.includes('classroom of the elite')) {
-        return {
-          id: 'cote',
-          worldName: 'Classroom of the Elite (ระบบ S-System)',
-          shortName: 'โลก Classroom of the Elite',
-          desc: 'กฎโรงเรียนโคโดอิคุเซห้ามใช้กำลังทำร้ายร่างกายต่อหน้ากล้อง การเอาชนะกันตัดสินผ่านการสอบพิเศษ การวางแผนชักใย และไหวพริบ (วัด INT 75% + ความคล่องตัว/ทักษะแฝง 25%)',
-          scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.75 + ((x.spd + x.dur) / 2) * 0.25
-        };
+        return { id: 'cote', worldName: 'Classroom of the Elite (ระบบ S-System)', shortName: 'โลก Classroom of the Elite', desc: 'กฎโรงเรียนโคโดอิคุเซห้ามใช้กำลังต่อหน้ากล้อง การเอาชนะกันตัดสินผ่านการสอบพิเศษ การวางแผนชักใย และไหวพริบ (วัด INT 75% + ทักษะแฝง 25%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.75 + ((x.spd + x.tec) / 2) * 0.25 };
       }
       if (s.includes('death note')) {
-        return {
-          id: 'deathnote',
-          worldName: 'Death Note (กฎสมุดมรณะ & สงครามสืบสวน)',
-          shortName: 'โลก Death Note',
-          desc: 'การต่อสู้ตัดสินด้วยการสืบหาตัวตน ชื่อจริง และการวางกับดักทางความคิดภายใต้กฎสมุดมรณะ (วัด INT 75% + คอนเซ็ปต์/เครื่องมือ CON 25%)',
-          scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.75 + (GRADE_VAL[x.con] || 20) * 0.25
-        };
+        return { id: 'deathnote', worldName: 'Death Note (กฎสมุดมรณะ & สงครามสืบสวน)', shortName: 'โลก Death Note', desc: 'การต่อสู้ตัดสินด้วยการสืบหาตัวตน ชื่อจริง และการวางกับดักทางความคิดภายใต้กฎสมุดมรณะ (วัด INT 75% + CON 25%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.75 + (GRADE_VAL[x.con] || 20) * 0.25 };
       }
       if (s.includes('yu-gi-oh')) {
-        return {
-          id: 'yugioh',
-          worldName: 'Yu-Gi-Oh! (กฎเกมแห่งความมืด / Shadow Game)',
-          shortName: 'โลก Yu-Gi-Oh!',
-          desc: 'การประลองต้องดำเนินผ่านกติกาดูเอลมอนสเตอร์ภายใต้พันธสัญญาเกมแห่งความมืด (วัด INT 60% + พลังคอนเซ็ปต์/โชคชะตา CON 40%)',
-          scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.60 + (GRADE_VAL[x.con] || 20) * 0.40
-        };
+        return { id: 'yugioh', worldName: 'Yu-Gi-Oh! (กฎเกมแห่งความมืด / Shadow Game)', shortName: 'โลก Yu-Gi-Oh!', desc: 'การประลองต้องดำเนินผ่านกติกาดูเอลมอนสเตอร์ภายใต้พันธสัญญาเกมแห่งความมืด (วัด INT 60% + CON/โชคชะตา 40%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.60 + (GRADE_VAL[x.con] || 20) * 0.40 };
       }
       if (s.includes('usogui') || s.includes('monster') || s.includes('code geass') || s.includes('detective conan')) {
-        return {
-          id: 'mindgame',
-          worldName: `${c.series} (สนามประลองปัญญาและจิตวิทยา)`,
-          shortName: `โลก ${c.series}`,
-          desc: 'เซตติ้งที่ตัดสินผลแพ้ชนะด้วยการวางแผน จิตวิทยา การอ่านใจ และกับดักทางปัญญาเป็นหลัก (วัด INT 85% + กลยุทธ์/CON 15%)',
-          scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.85 + (GRADE_VAL[x.con] || 20) * 0.15
-        };
+        return { id: 'mindgame', worldName: `${c.series} (สนามประลองปัญญาและจิตวิทยา)`, shortName: `โลก ${c.series}`, desc: 'เซตติ้งที่ตัดสินผลแพ้ชนะด้วยการวางแผน จิตวิทยา การอ่านใจ และกับดักทางปัญญาเป็นหลัก (วัด INT 85% + กลยุทธ์/CON 15%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.85 + (GRADE_VAL[x.con] || 20) * 0.15 };
       }
       if (s.includes('omniscient reader')) {
-        return {
-          id: 'orv',
-          worldName: 'ORV (กฎซีนาริโอ Star Stream)',
-          shortName: 'โลก ORV (Star Stream)',
-          desc: 'ระบบซีนาริโอและค่าความน่าจะเป็น (Probability) บีบลดช่องว่างพลังกายภาพดิบ ให้ตัดสินกันที่การแก้เกม สติปัญญา และสตอรี่/คอนเซ็ปต์ (วัด INT 45% + CON 35% + ทักษะ 20%)',
-          scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.45 + (GRADE_VAL[x.con] || 20) * 0.35 + ((x.atk + x.spd) / 2) * 0.20
-        };
+        return { id: 'orv', worldName: 'ORV (กฎซีนาริโอ Star Stream)', shortName: 'โลก ORV (Star Stream)', desc: 'ระบบซีนาริโอและค่าความน่าจะเป็น (Probability) บีบลดช่องว่างพลังกายภาพดิบ ให้ตัดสินกันที่การแก้เกม สติปัญญา และคอนเซ็ปต์ (วัด INT 45% + CON 35% + TEC 20%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.45 + (GRADE_VAL[x.con] || 20) * 0.35 + x.tec * 0.20 };
       }
       if (s.includes('sword art online')) {
-        return {
-          id: 'sao',
-          worldName: 'Sword Art Online (โลกในเกม VRMMO)',
-          shortName: 'โลก Sword Art Online',
-          desc: 'การต่อสู้อยู่ภายใต้กรอบระบบเกม ค่าสถานะ ปฏิกิริยาตอบสนอง และกลยุทธ์ในเกม (วัด SPD 40% + ATK 35% + INT 25%)',
-          scoreFn: x => x.spd * 0.40 + x.atk * 0.35 + (GRADE_VAL[x.int] || 50) * 0.25
-        };
+        return { id: 'sao', worldName: 'Sword Art Online (โลกในเกม VRMMO)', shortName: 'โลก Sword Art Online', desc: 'การต่อสู้อยู่ภายใต้กรอบระบบเกม ค่าสถานะ ปฏิกิริยา และทักษะในเกม (วัด SPD 35% + TEC 35% + INT 30%)', scoreFn: x => x.spd * 0.35 + x.tec * 0.35 + (GRADE_VAL[x.int] || 50) * 0.30 };
       }
       return null;
+    }
+
+    function applyWorldThemeBackground(rule) {
+      const layer = document.getElementById('winnerBgLayer');
+      const resView = document.getElementById('resultsView');
+      resView.className = 'results-view active' + (rule ? ` theme-${rule.id}` : '');
+      if (!rule) return false;
+
+      let top = '#0a1222', mid = '#16243d', bot = '#1e293b', accent = '#38bdf8', motif = '';
+      if (rule.id === 'cote') {
+        top = '#07111f'; mid = '#0f2138'; bot = '#1e293b'; accent = '#38bdf8';
+        motif = `
+          <g stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1">
+            <line x1="0" y1="150" x2="1440" y2="150"/><line x1="0" y1="300" x2="1440" y2="300"/>
+            <line x1="0" y1="450" x2="1440" y2="450"/><line x1="0" y1="600" x2="1440" y2="600"/>
+            <line x1="240" y1="0" x2="240" y2="900"/><line x1="480" y1="0" x2="480" y2="900"/>
+            <line x1="720" y1="0" x2="720" y2="900"/><line x1="960" y1="0" x2="960" y2="900"/><line x1="1200" y1="0" x2="1200" y2="900"/>
+          </g>
+          <text x="720" y="470" text-anchor="middle" fill="#38bdf8" opacity="0.09" font-size="110" font-weight="900" font-family="sans-serif">S-SYSTEM • ANHS</text>
+        `;
+      } else if (rule.id === 'ngnl') {
+        top = '#1a062b'; mid = '#3b0764'; bot = '#0e7490'; accent = '#f472b6';
+        motif = `
+          <g fill="#f472b6" opacity="0.12">
+            <rect x="0" y="600" width="180" height="150"/><rect x="360" y="600" width="180" height="150"/><rect x="720" y="600" width="180" height="150"/><rect x="1080" y="600" width="180" height="150"/>
+            <rect x="180" y="750" width="180" height="150"/><rect x="540" y="750" width="180" height="150"/><rect x="900" y="750" width="180" height="150"/><rect x="1260" y="750" width="180" height="150"/>
+          </g>
+          <text x="720" y="440" text-anchor="middle" fill="#fde047" opacity="0.12" font-size="115" font-weight="900" font-family="serif">DISBOARD • ♔</text>
+        `;
+      } else if (rule.id === 'deathnote') {
+        top = '#09090b'; mid = '#1f0a0d'; bot = '#450a0a'; accent = '#ef4444';
+        motif = `<text x="720" y="460" text-anchor="middle" fill="#ef4444" opacity="0.12" font-size="110" font-weight="900" font-family="serif">DEATH NOTE</text>`;
+      } else if (rule.id === 'yugioh') {
+        top = '#160926'; mid = '#3b0764'; bot = '#78350f'; accent = '#fbbf24';
+        motif = `<polygon points="720,160 440,680 1000,680" fill="none" stroke="#fbbf24" stroke-width="4" opacity="0.25"/><circle cx="720" cy="460" r="65" fill="none" stroke="#fbbf24" stroke-width="3" opacity="0.3"/>`;
+      } else if (rule.id === 'orv') {
+        top = '#030712'; mid = '#0f172a'; bot = '#1e3a8a'; accent = '#60a5fa';
+        motif = `<g fill="#93c5fd" opacity="0.65"><circle cx="220" cy="180" r="2.5"/><circle cx="480" cy="120" r="2"/><circle cx="880" cy="160" r="3"/><circle cx="1180" cy="240" r="2.5"/><circle cx="720" cy="300" r="3"/></g><text x="720" y="460" text-anchor="middle" fill="#60a5fa" opacity="0.11" font-size="95" font-weight="900" font-family="sans-serif">[STAR STREAM]</text>`;
+      } else if (rule.id === 'sao') {
+        top = '#04121f'; mid = '#082f49'; bot = '#0f172a'; accent = '#22d3ee';
+        motif = `<circle cx="720" cy="450" r="280" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="18 10" opacity="0.25"/><text x="720" y="465" text-anchor="middle" fill="#22d3ee" opacity="0.11" font-size="100" font-weight="900" font-family="sans-serif">LINK START</text>`;
+      } else {
+        top = '#051914'; mid = '#064e3b'; bot = '#0f172a'; accent = '#34d399';
+        motif = `<text x="720" y="460" text-anchor="middle" fill="#34d399" opacity="0.10" font-size="95" font-weight="900" font-family="serif">MIND ARENA</text>`;
+      }
+
+      layer.innerHTML = `
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="worldBgG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${top}"/><stop offset="55%" stop-color="${mid}"/><stop offset="100%" stop-color="${bot}"/>
+            </linearGradient>
+            <radialGradient id="worldAura" cx="50%" cy="40%" r="55%">
+              <stop offset="0%" stop-color="${accent}" stop-opacity="0.30"/><stop offset="100%" stop-color="${accent}" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="1440" height="900" fill="url(#worldBgG)"/>
+          <rect width="1440" height="900" fill="url(#worldAura)"/>
+          ${motif}
+        </svg>
+      `;
+      layer.classList.add('active');
+      return true;
     }
 
     function evaluateUnderWorldRule(p1, p2, rule) {
       const s1 = Math.round(rule.scoreFn(p1) * 10) / 10;
       const s2 = Math.round(rule.scoreFn(p2) * 10) / 10;
       if (Math.abs(s1 - s2) < 1.5) {
-        return {
-          winner: 0,
-          title: `🤝 เสมอกันภายใต้กฎ${rule.shortName}!`,
-          reason: `ภายใต้เงื่อนไข "${rule.worldName}" ทั้งคู่ได้คะแนนประเมินใกล้เคียงกันมาก (${p1.name}: ${s1} vs ${p2.name}: ${s2}) — ขึ้นอยู่กับจังหวะและไหวพริบเฉพาะหน้า`
-        };
+        return { winner: 0, title: `🤝 เสมอกันภายใต้กฎ${rule.shortName}!`, reason: `ภายใต้เงื่อนไข "${rule.worldName}" ทั้งคู่ได้คะแนนประเมินใกล้เคียงกันมาก (${p1.name}: ${s1} vs ${p2.name}: ${s2})` };
       }
       const w = s1 > s2 ? 1 : 2;
-      const winChar = w === 1 ? p1 : p2;
-      const loseChar = w === 1 ? p2 : p1;
-      const wScore = w === 1 ? s1 : s2;
-      const lScore = w === 1 ? s2 : s1;
+      const winChar = w === 1 ? p1 : p2, loseChar = w === 1 ? p2 : p1;
+      const wScore = w === 1 ? s1 : s2, lScore = w === 1 ? s2 : s1;
       return {
         winner: w,
         title: `🏆 ผู้ชนะ (${rule.shortName}): ${winChar.name}`,
-        reason: `เมื่อใช้กฎของ ${rule.worldName} — ${winChar.name} ได้เปรียบและชนะด้วยคะแนนกฎโลก ${wScore} ต่อ ${lScore} (INT: ${winChar.int} vs ${loseChar.int}, CON: ${winChar.con} vs ${loseChar.con})`
+        reason: `เมื่อใช้กฎของ ${rule.worldName} — ${winChar.name} ชนะด้วยคะแนนกฎโลก ${wScore} ต่อ ${lScore} (INT: ${GRADE_VAL[winChar.int]} vs ${GRADE_VAL[loseChar.int]}, CON: ${winChar.con} vs ${loseChar.con})`
       };
     }
 
     function renderWorldRuleBar(p1, p2) {
       const bar = document.getElementById('worldRuleBar');
-      const r1 = getWorldRule(p1);
-      const r2 = getWorldRule(p2);
-      if (!r1 && !r2) {
-        bar.classList.remove('active');
-        bar.innerHTML = '';
-        return;
-      }
-
+      const r1 = getWorldRule(p1), r2 = getWorldRule(p2);
+      if (!r1 && !r2) { bar.classList.remove('active'); bar.innerHTML = ''; return; }
       const sameWorld = r1 && r2 && r1.id === r2.id;
-      let activeRule = null;
-      if (activeWorldRuleMode === 'P1' && r1) activeRule = r1;
-      else if (activeWorldRuleMode === 'P2' && r2) activeRule = r2;
+      let activeRule = activeWorldRuleMode === 'P1' ? r1 : (activeWorldRuleMode === 'P2' ? r2 : null);
 
-      let btns = `<button class="world-rule-btn ${activeWorldRuleMode === 'NEUTRAL' ? 'active' : ''}" onclick="setWorldRuleMode('NEUTRAL')">⚔️ สนามกลางปกติ (ONS 2.0)</button>`;
-      if (r1) {
-        btns += `<button class="world-rule-btn ${activeWorldRuleMode === 'P1' ? 'active' : ''}" onclick="setWorldRuleMode('P1')">🌐 ประลองใน${r1.shortName}</button>`;
-      }
-      if (r2 && !sameWorld) {
-        btns += `<button class="world-rule-btn ${activeWorldRuleMode === 'P2' ? 'active' : ''}" onclick="setWorldRuleMode('P2')">🌐 ประลองใน${r2.shortName}</button>`;
-      }
+      let btns = `<button class="world-rule-btn ${activeWorldRuleMode === 'NEUTRAL' ? 'active' : ''}" onclick="setWorldRuleMode('NEUTRAL')">⚔️ สนามกลางปกติ (ONS 2.1)</button>`;
+      if (r1) btns += `<button class="world-rule-btn ${activeWorldRuleMode === 'P1' ? 'active' : ''}" onclick="setWorldRuleMode('P1')">🌐 ประลองใน${r1.shortName}</button>`;
+      if (r2 && !sameWorld) btns += `<button class="world-rule-btn ${activeWorldRuleMode === 'P2' ? 'active' : ''}" onclick="setWorldRuleMode('P2')">🌐 ประลองใน${r2.shortName}</button>`;
 
       bar.innerHTML = `
-        <div class="world-rule-title">🌐 ตรวจพบตัวละครจากเซตติ้งโลกที่มีกฎเฉพาะ — เลือกเงื่อนไขสนามประลองเพื่อวิเคราะห์ผลแพ้ชนะใหม่:</div>
+        <div class="world-rule-title">🌐 ตรวจพบตัวละครจากเซตติ้งโลกที่มีกฎเฉพาะ — เลือกสนามประลองเพื่อสลับธีมและวิเคราะห์ผลใหม่:</div>
         <div class="world-rule-btns">${btns}</div>
         ${activeRule ? `<div class="world-rule-desc"><strong>กติกาที่กำลังใช้งาน (${activeRule.worldName}):</strong> ${activeRule.desc}</div>` : ''}
       `;
@@ -2868,30 +1840,37 @@
       applyResultsOutcome();
     }
 
-    // ===== 2-SECOND BATTLE MOTION GRAPHIC & WINNER EVALUATION =====
+    // ===== WINNER EVALUATION WITH REQUIREMENT 3 (CON ADVANTAGE IN NORMAL WORLD ONLY) =====
     function evaluateWinner(p1, p2) {
-      if (p1.ons < 0 && p2.ons < 0) {
-        return { winner: 0, title: "เสมอ — ไม่สามารถประเมินได้ทั้งคู่", reason: "ทั้งสองตัวละครอยู่ในเทียร์ Creator-Adjacent (∞ Prismatic) เหนือขอบเขตการวัดด้วยตัวเลข" };
+      if (p1.ons < 0 && p2.ons < 0) return { winner: 0, title: "เสมอ — ไม่สามารถประเมินได้ทั้งคู่", reason: "ทั้งสองตัวละครอยู่ในเทียร์ Creator-Adjacent (∞ Prismatic) เหนือขอบเขตการวัดด้วยตัวเลข" };
+      if (p1.ons < 0) return { winner: 1, title: `🏆 ผู้ชนะ: ${p1.name}`, reason: `อยู่ในเทียร์ "ไม่สามารถประเมินได้ (∞ Prismatic)" เหนือกว่าคะแนน ${p2.ons.toLocaleString()} ของ ${p2.name}` };
+      if (p2.ons < 0) return { winner: 2, title: `🏆 ผู้ชนะ: ${p2.name}`, reason: `อยู่ในเทียร์ "ไม่สามารถประเมินได้ (∞ Prismatic)" เหนือกว่าคะแนน ${p1.ons.toLocaleString()} ของ ${p1.name}` };
+
+      // Requirement 3: CON Advantage Rule (Normal World Only)
+      const p1HasCon = p1.con !== 'F';
+      const p2HasCon = p2.con !== 'F';
+      if (p1HasCon !== p2HasCon) {
+        const conUser = p1HasCon ? p1 : p2;
+        const noConUser = p1HasCon ? p2 : p1;
+        const conSide = p1HasCon ? 1 : 2;
+        const isSupernatural = noConUser.ons > 500; // > x1 Silver (human/street ceiling)
+        if (!isSupernatural) {
+          return {
+            winner: conSide,
+            title: `🏆 ผู้ชนะ (กฎ CON Advantage): ${conUser.name}`,
+            reason: `${conUser.name} ครอบครองพลังพิเศษ (CON: ${conUser.con}) ขณะที่ ${noConUser.name} ไม่มีพลังพิเศษ (CON: F) และค่าพลังด้านอื่นยังอยู่ในขอบเขตมนุษย์ (ONS ${noConUser.ons.toLocaleString()} ≤ 500) จึงถือว่าฝ่ายที่มีพลังพิเศษได้เปรียบและชนะไปเลย`
+          };
+        }
       }
-      if (p1.ons < 0) {
-        return { winner: 1, title: `🏆 ผู้ชนะ: ${p1.name}`, reason: `อยู่ในเทียร์ "ไม่สามารถประเมินได้ (∞ Prismatic)" เหนือกว่าคะแนน ${p2.ons.toLocaleString()} ของ ${p2.name}` };
-      }
-      if (p2.ons < 0) {
-        return { winner: 2, title: `🏆 ผู้ชนะ: ${p2.name}`, reason: `อยู่ในเทียร์ "ไม่สามารถประเมินได้ (∞ Prismatic)" เหนือกว่าคะแนน ${p1.ons.toLocaleString()} ของ ${p1.name}` };
-      }
-      if (p1.ons === p2.ons) {
-        return { winner: 0, title: "🤝 เสมอกัน!", reason: `ทั้งสองฝ่ายมีคะแนนพลัง ONS 2.0 เท่ากันที่ ${p1.ons.toLocaleString()} / 1,000,000` };
-      }
+
+      if (p1.ons === p2.ons) return { winner: 0, title: "🤝 เสมอกัน!", reason: `ทั้งสองฝ่ายมีคะแนนพลัง ONS 2.1 เท่ากันที่ ${p1.ons.toLocaleString()} / 1,000,000` };
+
       const w = p1.ons > p2.ons ? 1 : 2;
-      const winChar = w === 1 ? p1 : p2;
-      const loseChar = w === 1 ? p2 : p1;
+      const winChar = w === 1 ? p1 : p2, loseChar = w === 1 ? p2 : p1;
       const diff = (winChar.ons - loseChar.ons).toLocaleString();
       const loseHax = hasHaxOverride(loseChar.ons, loseChar.con);
       const TIER_ORDER = ['x1', 'x10', 'x100', 'x1,000', 'x10,000', 'x100,000'];
-      const tierGap = Math.abs(
-        TIER_ORDER.indexOf(getScaleTier(winChar.ons).mult) -
-        TIER_ORDER.indexOf(getScaleTier(loseChar.ons).mult)
-      );
+      const tierGap = Math.abs(TIER_ORDER.indexOf(getScaleTier(winChar.ons).mult) - TIER_ORDER.indexOf(getScaleTier(loseChar.ons).mult));
       const conSuperior = GRADE_LIST.indexOf(loseChar.con) > GRADE_LIST.indexOf(winChar.con);
 
       if (loseHax && tierGap <= 1 && conSuperior) {
@@ -2899,7 +1878,7 @@
           winner: 0,
           haxContest: true,
           title: `⚡ สูสี / ขึ้นอยู่กับเงื่อนไข Hax Override!`,
-          reason: `${winChar.name} นำด้านคะแนนพลัง ONS 2.0 (${winChar.ons.toLocaleString()} ต่อ ${loseChar.ons.toLocaleString()}) แต่ ${loseChar.name} อยู่ห่างไม่เกิน 1 สเกลและถือครอง Hax Override ระดับ CON ${loseChar.con}⚡ เหนือกว่า (${winChar.con}) จึงสามารถพลิกเกมชนะได้หากเงื่อนไขสกิลทำงาน`
+          reason: `${winChar.name} นำด้านคะแนนพลัง ONS (${winChar.ons.toLocaleString()} ต่อ ${loseChar.ons.toLocaleString()}) แต่ ${loseChar.name} อยู่ห่างไม่เกิน 1 สเกลและถือครอง Hax Override ระดับ CON ${loseChar.con}⚡ เหนือกว่า (${winChar.con})`
         };
       }
 
@@ -2907,123 +1886,48 @@
       return {
         winner: w,
         title: `🏆 ผู้ชนะ: ${winChar.name}`,
-        reason: `เหนือกว่าด้วยคะแนน ONS 2.0 ที่ ${winChar.ons.toLocaleString()} ต่อ ${loseChar.ons.toLocaleString()} (ห่างกัน ${diff} หน่วย)${haxNote}`
+        reason: `เหนือกว่าด้วยคะแนน ONS 2.1 ที่ ${winChar.ons.toLocaleString()} ต่อ ${loseChar.ons.toLocaleString()} (ห่างกัน ${diff} หน่วย)${haxNote}`
       };
     }
 
-    // ===== GENERAL POWER DESCRIPTION & DYNAMIC WINNER BACKGROUND =====
+    // ===== DESCRIPTIONS, ABILITIES, CALCULATIONS & WINNER BACKGROUND =====
     const CUSTOM_POWER_DESC = {
       "Rimuru Tempest (EOS / Ultimate Slime)": "ครอบครองพลังงานต้นกำเนิด Turn Null ที่สร้างและลบจักรวาลได้นับหมื่นครั้ง ผสานแก่นปัญญา Manas: Ciel ระดับเกือบสัพพัญญู และการควบคุมกฎเกณฑ์/คอนเซ็ปต์ระดับสูงสุด (Type 1)",
-      "Rimuru Tempest (Awakened Demon Lord)": "จอมมารแท้จริงผู้ถือครองอัลติเมทสกิล Raphael (วิเคราะห์และเร่งความคิด), Beelzebuth (กลืนกินทุกสรรพสิ่ง) และ Uriel (บาเรียหลายชั้นและควบคุมมิติ)",
+      "Rimuru Tempest (Awakened Demon Lord)": "จอมมารแท้จริงผู้ถือครองอัลติเมทสกิล Raphael, Beelzebuth และ Uriel",
       "Kiyotaka Ayanokouji": "ผลผลิตสมบูรณ์แบบจาก White Room รุ่นที่ 4 เชี่ยวชาญศิลปะการต่อสู้ระดับปรมาจารย์ ความเร็วออกตัวระยะประชิดระดับ Subsonic และสติปัญญาการวางแผนชักใยจิตวิทยาระดับเหนือมนุษย์",
-      "Satoru Gojou": "ผู้ใช้ไสยเวทระดับพิเศษเจ้าของดวงตาริคุกันและมุเก็น (Infinity) ที่สร้างระยะห่างอนันต์ป้องกันการโจมตี พร้อมอาณาเขตพรมแดนไร้เขต (Unlimited Void) และพลังทำลายล้าง Hollow Purple",
-      "Gokuu Son (MUI)": "ยอดนักรบชาวไซย่าในร่าง Ultra Instinct สมบูรณ์ เคลื่อนไหวและตอบสนองอัตโนมัติด้วยความเร็วระดับ MFTL+ พร้อมพลังคลื่นเต่าสะท้านฟ้าและพลังทำลายล้างระดับพหุจักรวาลตอนต้น",
-      "Ryoumen Sukuna (Heian Form)": "ราชาคำสาปในร่างสมบูรณ์สี่แขน ใช้เทคนิคฟันเฉือน (Cleave/Dismantle), คมดาบผ่าโลก (World-Cutting Slash), เพลิงฟูกะ และอาณาเขตไร้ขอบเขต Malevolent Shrine",
-      "Saitama": "ฮีโร่ผู้ก้าวข้ามขีดจำกัดทางกายภาพ มีพละกำลังและความทนทานระดับมหาศาล พร้อมอัตราการเติบโตแบบก้าวกระโดด (Exponential Growth) ที่เพิ่มขึ้นอย่างรวดเร็วขณะต่อสู้",
-      "Jin-Woo Sung (Shadow Monarch)": "จักรพรรดิเงาผู้บัญชาการกองทัพทหารเงาอันไร้ขีดจำกัด มีความคล่องตัวสูงมาก สกิลลอบสังหาร การควบคุมมิติเงา และการฟื้นฟูพลังอย่างต่อเนื่อง",
-      "Monkey D. Luffy (Gear 5)": "ผู้ใช้พลังผลโกมุ โกมุ (ฮิโตะ ฮิโตะ โมเดลนิกะ) ตื่นขึ้น เปลี่ยนสภาพแวดล้อมและร่างกายให้ยืดหยุ่นแบบการ์ตูน (Toon Force) ผสานฮาคิราชันย์และฮาคิเกราะขั้นสูง",
-      "Naruto Uzumaki (Baryon Mode)": "โฮคาเงะรุ่นที่ 7 ในร่างแบริออนโหมดที่ผสานจักระเก้าหางเพื่อสร้างความเร็วและพลังปะทะขั้นสูงสุด พร้อมคุณสมบัติลดทอนอายุขัยของคู่ต่อสู้เมื่อสัมผัส"
+      "Satoru Gojou": "ผู้ใช้ไสยเวทระดับพิเศษเจ้าของดวงตาริคุกันและมุเก็น (Infinity) พร้อมอาณาเขตพรมแดนไร้เขต (Unlimited Void) และ Hollow Purple",
+      "Gokuu Son (MUI)": "ยอดนักรบชาวไซย่าในร่าง Ultra Instinct สมบูรณ์ ตอบสนองอัตโนมัติด้วยความเร็วระดับ MFTL+ พร้อมพลังทำลายล้างระดับพหุจักรวาลตอนต้น",
+      "Ryoumen Sukuna (Heian Form)": "ราชาคำสาปในร่างสมบูรณ์สี่แขน ใช้เทคนิคฟันเฉือน, คมดาบผ่าโลก (World-Cutting Slash), เพลิงฟูกะ และ Malevolent Shrine",
+      "Saitama": "ฮีโร่ผู้ก้าวข้ามขีดจำกัดทางกายภาพ มีพละกำลังและความทนทานระดับมหาศาล พร้อมอัตราการเติบโตแบบก้าวกระโดด",
+      "Jin-Woo Sung (Shadow Monarch)": "จักรพรรดิเงาผู้บัญชาการกองทัพทหารเงาอันไร้ขีดจำกัด มีความคล่องตัวสูงมากและควบคุมมิติเงา",
+      "Monkey D. Luffy (Gear 5)": "ผู้ใช้พลังผลโกมุ โกมุ ตื่นขึ้น (Toon Force) ผสานฮาคิราชันย์และฮาคิเกราะขั้นสูง",
+      "Naruto Uzumaki (Baryon Mode)": "โฮคาเงะรุ่นที่ 7 ในร่างแบริออนโหมดที่ผสานจักระเก้าหางเพื่อสร้างความเร็วและพลังปะทะขั้นสูงสุด"
     };
 
     function getGeneralPowerDescription(c) {
       if (CUSTOM_POWER_DESC[c.name]) return CUSTOM_POWER_DESC[c.name];
       const tier = getScaleTier(c.ons);
-      const bestStat = [
-        { k: 'พลังโจมตี (ATK)', v: c.atk },
-        { k: 'ความทนทาน (DUR)', v: c.dur },
-        { k: 'ความเร็ว (SPD)', v: c.spd },
-        { k: 'พละกำลัง (STR)', v: c.str }
-      ].sort((a, b) => b.v - a.v)[0];
-
-      if (c.ons < 0) {
-        return `ตัวละครระดับผู้สร้างหรือเหนือกรอบการวัด (${c.tag}) จากเรื่อง ${c.series} มีอำนาจครอบคลุมระดับต้นกำเนิดและอยู่เหนือข้อจำกัดทางกายภาพและมิติทั้งหมด`;
-      }
-      const haxText = hasHaxOverride(c.ons, c.con)
-        ? ` และมีพลังเชิงคอนเซ็ปต์/Hax ระดับ ${c.con}⚡ ที่สามารถพลิกเกมหรือรับมือคู่ต่อสู้ที่สเกลสูงกว่าได้`
-        : (GRADE_LIST.indexOf(c.con) >= GRADE_LIST.indexOf('A') ? ` พร้อมความสามารถพิเศษเชิงกฎเกณฑ์/Hax ระดับ ${c.con}` : '');
-      return `ตัวละครสาย ${c.tag} จากเรื่อง ${c.series} (${c.media}) จัดอยู่ในระดับสเกล ${tier.mult} ${tier.name} มีจุดเด่นทางกายภาพด้าน${bestStat.k} สติปัญญาเกรด ${c.int}${haxText}`;
+      if (c.ons < 0) return `ตัวละครระดับผู้สร้างหรือเหนือกรอบการวัด (${c.tag}) จากเรื่อง ${c.series}`;
+      return `ตัวละครสาย ${c.tag} จากเรื่อง ${c.series} (${c.media}) จัดอยู่ในระดับสเกล ${tier.mult} ${tier.name} ค่าสติปัญญา INT ${GRADE_VAL[c.int]}/100 ทักษะต่อสู้ TEC ${c.tec}/100 และระดับพลังพิเศษ CON ${c.con}`;
     }
 
     function applyWinnerBackground(winnerChar) {
       const layer = document.getElementById('winnerBgLayer');
-      if (!winnerChar) {
-        layer.classList.remove('active');
-        return;
-      }
+      if (!winnerChar) { layer.classList.remove('active'); return; }
       const tier = getScaleTier(winnerChar.ons);
-      const s = (winnerChar.series || '').toLowerCase();
-      let topCol = '#090d1f', midCol = '#1e1b4b', botCol = tier.color;
-      let accent = tier.color;
-      let motifSvg = '';
-
-      if (winnerChar.ons < 0 || s.includes('dragon ball') || s.includes('gurren') || s.includes('tensura') || winnerChar.ons > 350000) {
-        // Cosmic / Multiversal Nebula Theme
-        topCol = '#040615'; midCol = '#1a1040'; botCol = '#3b1d66';
-        motifSvg = `
-          <circle cx="720" cy="360" r="340" fill="${accent}" opacity="0.14"/>
-          <ellipse cx="720" cy="420" rx="640" ry="110" fill="none" stroke="${accent}" stroke-width="2" opacity="0.35" transform="rotate(-12 720 420)"/>
-          <g fill="#ffffff" opacity="0.75">
-            <circle cx="180" cy="140" r="2.2"/><circle cx="340" cy="240" r="1.6"/><circle cx="520" cy="110" r="2.5"/>
-            <circle cx="920" cy="160" r="2.0"/><circle cx="1140" cy="220" r="2.6"/><circle cx="1280" cy="120" r="1.8"/>
-            <circle cx="260" cy="420" r="1.5"/><circle cx="1060" cy="400" r="2.2"/><circle cx="720" cy="95" r="2.8"/>
-          </g>
-        `;
-      } else if (s.includes('jujutsu') || s.includes('solo leveling') || s.includes('chainsaw') || s.includes('overlord')) {
-        // Dark Domain / Shadow Monarch Aura Theme
-        topCol = '#070414'; midCol = '#231042'; botCol = '#0f172a';
-        accent = s.includes('jujutsu') ? '#38bdf8' : '#a855f7';
-        motifSvg = `
-          <circle cx="720" cy="340" r="260" fill="${accent}" opacity="0.16"/>
-          <circle cx="720" cy="340" r="185" fill="none" stroke="${accent}" stroke-width="2.5" stroke-dasharray="14 8" opacity="0.5"/>
-          <path d="M0 900 Q360 660 720 790 T1440 720 L1440 900 Z" fill="${accent}" opacity="0.14"/>
-        `;
-      } else if (s.includes('one piece') || s.includes('naruto') || s.includes('demon slayer')) {
-        // Grand Sunset / Crimson Moon Theme
-        topCol = '#140914'; midCol = '#5c1d2e'; botCol = '#c25926';
-        accent = '#fbbf24';
-        motifSvg = `
-          <circle cx="720" cy="320" r="170" fill="#fde047" opacity="0.22"/>
-          <path d="M0 640 Q360 580 720 635 T1440 610 L1440 900 L0 900 Z" fill="#0f172a" opacity="0.55"/>
-        `;
-      } else if (s.includes('classroom') || s.includes('death note') || s.includes('code geass')) {
-        // White Room / Mastermind Tactical Grid Theme
-        topCol = '#0a1222'; midCol = '#16243d'; botCol = '#1e293b';
-        accent = '#94a3b8';
-        motifSvg = `
-          <g stroke="#94a3b8" stroke-opacity="0.16" stroke-width="1">
-            <line x1="0" y1="180" x2="1440" y2="180"/><line x1="0" y1="360" x2="1440" y2="360"/>
-            <line x1="0" y1="540" x2="1440" y2="540"/><line x1="0" y1="720" x2="1440" y2="720"/>
-            <line x1="288" y1="0" x2="288" y2="900"/><line x1="576" y1="0" x2="576" y2="900"/>
-            <line x1="864" y1="0" x2="864" y2="900"/><line x1="1152" y1="0" x2="1152" y2="900"/>
-          </g>
-        `;
-      } else {
-        // Tier-Matched Champion Aura Theme
-        topCol = '#080e1e'; midCol = '#141e36'; botCol = '#0f172a';
-        motifSvg = `
-          <polygon points="720,420 0,0 240,0" fill="${accent}" opacity="0.12"/>
-          <polygon points="720,420 1440,0 1200,0" fill="${accent}" opacity="0.12"/>
-          <circle cx="720" cy="420" r="290" fill="${accent}" opacity="0.12"/>
-        `;
-      }
-
+      const accent = tier.color;
       layer.innerHTML = `
         <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="winBgGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${topCol}"/>
-              <stop offset="55%" stop-color="${midCol}"/>
-              <stop offset="100%" stop-color="${botCol}"/>
+              <stop offset="0%" stop-color="#080e1e"/><stop offset="55%" stop-color="#141e36"/><stop offset="100%" stop-color="#0f172a"/>
             </linearGradient>
             <radialGradient id="winAura" cx="50%" cy="40%" r="52%">
-              <stop offset="0%" stop-color="${accent}" stop-opacity="0.34"/>
-              <stop offset="100%" stop-color="${accent}" stop-opacity="0"/>
+              <stop offset="0%" stop-color="${accent}" stop-opacity="0.34"/><stop offset="100%" stop-color="${accent}" stop-opacity="0"/>
             </radialGradient>
           </defs>
           <rect width="1440" height="900" fill="url(#winBgGrad)"/>
           <rect width="1440" height="900" fill="url(#winAura)"/>
-          ${motifSvg}
-          <!-- Keep Subtle Arena Ring Silhouette -->
           <polygon points="230,610 1210,610 1430,900 10,900" fill="${accent}" opacity="0.10" stroke="${accent}" stroke-width="2" stroke-opacity="0.32"/>
         </svg>
       `;
@@ -3039,10 +1943,7 @@
       if (e) e.stopPropagation();
       const wasOpen = el.classList.contains('open');
       document.querySelectorAll('.calc-info-tag.open, .ability-chip.open').forEach(x => x.classList.remove('open'));
-      if (!wasOpen) {
-        el.classList.add('open');
-        AnimeSFX.play('scouterBeep');
-      }
+      if (!wasOpen) { el.classList.add('open'); AnimeSFX.play('scouterBeep'); }
     }
 
     function getEnergyBenchmarkThai(log10E) {
@@ -3061,304 +1962,106 @@
     function getDetailedCalculationHTML(c) {
       const tier = getScaleTier(c.ons);
       const hax = hasHaxOverride(c.ons, c.con);
-
-      const intIdx = GRADE_LIST.indexOf(c.int) + 1;
-      const conIdx = GRADE_LIST.indexOf(c.con) + 1;
       const tipIntCon = calcTip(
-        `ที่มาเกรด ${c.int} / ${c.con}`,
-        `เกรดของ ${c.name} ประเมินจากบทบาทและวีรกรรมในเรื่อง ${c.series} (${c.tag}): ได้ INT เกรด ${c.int} (ขั้นที่ ${intIdx}/12 → ${GRADE_VAL[c.int]} คะแนน) และ CON เกรด ${c.con} (ขั้นที่ ${conIdx}/12 → ${GRADE_VAL[c.con]} คะแนน)`
+        `ที่มา INT ${GRADE_VAL[c.int]} / CON ${c.con}`,
+        `INT ของ ${c.name} แปลงเป็นตัวเลขได้ ${GRADE_VAL[c.int]}/100 และแยก CON ระดับ ${c.con} ออกมาแสดงเป็นตราผนึกข้างกราฟ`
       );
-      const tipHax = calcTip(
-        'Hax Override คืออะไร?',
-        hax
-          ? `${c.name} ได้สถานะ Hax Override (⚡) เพราะอยู่ใน Zone 1 (≤ 350,000) แต่มีพลังคอนเซ็ปต์ CON ระดับ ${c.con} (≥ S) จาก "${c.tag}" ทำให้สามารถข้ามข้อจำกัดพลังกายภาพและพลิกเกมได้หากห่างไม่เกิน 1 สเกล`
-          : `${c.name} ไม่มีสถานะ Hax Override เพราะเงื่อนไขคือต้องอยู่ใน Zone 1 (≤ 350,000) และมี CON ตั้งแต่เกรด S ขึ้นไป (ปัจจุบัน CON = ${c.con})`
-      );
-
       if (c.ons < 0) {
         return `
           <div class="calc-box">
-            <div class="calc-title">
-              <span>🧮 การคำนวณพลัง ONS 2.0 อย่างละเอียด (ชี้เมาส์หรือแตะ ℹ️ เพื่อดูที่มาตัวเลข)</span>
-              <span style="color:${tier.color}">Creator Gate</span>
-            </div>
+            <div class="calc-title"><span>🧮 การคำนวณพลัง ONS 2.1</span><span style="color:${tier.color}">Creator Gate</span></div>
             <div class="calc-step">
-              <span class="calc-step-label">1. ด่านที่ 0 (Creator Gate): ผ่านเงื่อนไขระดับผู้สร้าง ${calcTip(`ที่มาของ ${c.name}`, `${c.name} จากเรื่อง ${c.series} ถือครองคุณสมบัติ "${c.tag}" ซึ่งเข้าข่ายตัวตนระดับผู้สร้าง/เหนือกรอบมิติทั้งหมด จึงข้ามการคำนวณตัวเลขเข้าเทียร์ ∞ Prismatic ทันที`)}</span>
-              <div>ตัวละครครอบครองคุณสมบัติระดับ Creator-Adjacent (${c.tag}) จึงถูกจัดเข้าเทียร์ "ไม่สามารถประเมินได้" ทันที</div>
-              <div class="calc-formula">Result = Unmeasurable (∞ Prismatic) | Bypass Zone 1 &amp; Zone 2</div>
-            </div>
-            <div class="calc-step">
-              <span class="calc-step-label">2. การประเมิน INT / CON และสเกลกราฟ 6 เหลี่ยม ${tipIntCon}</span>
-              <div>INT: <strong>${c.int}</strong> (${GRADE_VAL[c.int]}/100) • CON: <strong>${c.con}</strong> (${GRADE_VAL[c.con]}/100) • สเกลตัวคูณ: <strong>∞ Prismatic</strong></div>
+              <span class="calc-step-label">1. ด่านที่ 0 (Creator Gate): ผ่านเงื่อนไขระดับผู้สร้าง</span>
+              <div class="calc-formula">Result = Unmeasurable (∞ Prismatic) | INT: ${GRADE_VAL[c.int]} | TEC: ${c.tec} | CON: ${c.con}</div>
             </div>
           </div>
         `;
       }
-
-      let zoneName = '';
       let step2HTML = '';
       if (c.ons <= 330000) {
-        zoneName = 'Zone 1A (ฟิสิกส์พลังงาน 1 J – 2.825×10⁹² J)';
-        // Derive consistent M_phys in [0.85, 1.12] from the character's 4 physical stats
         const spdMod = Math.round(((c.spd - 65) / 35) * 0.05 * 1000) / 1000;
         const durMod = Math.round(((c.dur - 65) / 35) * 0.03 * 1000) / 1000;
         const strMod = Math.round(((c.str - 65) / 35) * 0.02 * 1000) / 1000;
-        const skillMod = Math.round(((c.atk - 65) / 35) * 0.02 * 1000) / 1000;
-        const mPhysRaw = 1.0 + spdMod + durMod + strMod + skillMod;
+        const tecMod = Math.round(((c.tec - 65) / 35) * 0.02 * 1000) / 1000;
+        const mPhysRaw = 1.0 + spdMod + durMod + strMod + tecMod;
         const mPhys = Math.max(0.85, Math.min(1.12, Math.round(mPhysRaw * 100) / 100));
         const eBase = Math.round((c.ons / mPhys) * 10) / 10;
         const log10E = Math.round(Math.pow(Math.max(1, eBase / 4.5), 1 / 2.45) * 100) / 100;
         const bench = getEnergyBenchmarkThai(log10E);
-        const fmtSign = n => `${n >= 0 ? '+' : ''}${n.toFixed(3)}`;
-
-        const tipLog = calcTip(
-          `ที่มาของตัวเลข ${log10E}`,
-          `ตัวเลข log₁₀(E) = ${log10E} (≈ 10^${log10E} จูล) ของ ${c.name} มาจากการประเมินพลังทำลายอ้างอิงในเรื่อง ${c.series} (${c.tag}) ซึ่งอยู่ใน${bench} จากนั้นแทนค่าเข้าสูตร E_base = 4.5 × (${log10E})^2.45 เพื่อแปลงพลังงานให้อยู่ในสเกล ONS 2.0 ได้ ${eBase.toLocaleString()} หน่วย`
-        );
-        const tipMphys = calcTip(
-          `ที่มาของ ${mPhys.toFixed(2)}x`,
-          `คำนวณตรงจากค่าสถานะของ ${c.name}: ฐาน 1.000 + SPD(${c.spd} → ${fmtSign(spdMod)}) + DUR(${c.dur} → ${fmtSign(durMod)}) + STR(${c.str} → ${fmtSign(strMod)}) + ATK(${c.atk} → ${fmtSign(skillMod)}) = ${mPhysRaw.toFixed(3)} → จำกัดช่วง [0.85x, 1.12x] ได้ ${mPhys.toFixed(2)}x`
-        );
         step2HTML = `
           <div class="calc-step">
-            <span class="calc-step-label">2. ฐานพลังงานลอการิทึม (E_base) — ${zoneName} ${tipLog}</span>
-            <div>พลังงานอ้างอิง ≈ 10^${log10E} Joules (${bench})</div>
+            <span class="calc-step-label">2. ฐานพลังงานลอการิทึม (Zone 1A) ${calcTip(`ที่มาของ ${log10E}`, `พลังงานอ้างอิง ≈ 10^${log10E} จูล (${bench}) จากวีรกรรมในเรื่อง ${c.series}`)}</span>
             <div class="calc-formula">E_base = 4.5 × (${log10E})^2.45 ≈ ${eBase.toLocaleString()} หน่วย</div>
           </div>
           <div class="calc-step">
-            <span class="calc-step-label">3. ตัวคูณสมรรถนะกายภาพ (M_phys ∈ [0.85x, 1.12x]) ${tipMphys}</span>
-            <div>คำนวณจาก SPD (${c.spd}), DUR (${c.dur}), STR (${c.str}), ทักษะ/ATK (${c.atk}) → <strong>M_phys = ${mPhys.toFixed(2)}x</strong></div>
-            <div class="calc-formula">ONS 2.0 Score = ${eBase.toLocaleString()} × ${mPhys.toFixed(2)} = ${c.ons.toLocaleString()} / 1,000,000</div>
-          </div>
-        `;
-      } else if (c.ons <= 350000) {
-        zoneName = 'Zone 1B (High 3-A — พลังงาน 3 มิติอนันต์)';
-        const mult = (c.ons / 335000).toFixed(3);
-        step2HTML = `
-          <div class="calc-step">
-            <span class="calc-step-label">2. สูตรคำนวณย่าน ${zoneName} ${calcTip(`ที่มาของตัวเลข ${mult}x`, `${c.name} (${c.tag}) มีพลังงานระดับ 3 มิติอนันต์ จึงใช้ฐานคงที่ 335,000 แล้วคูณด้วยตัวคูณความเร็วและทักษะ ${mult}x ที่ประเมินจาก SPD (${c.spd}) และ ATK (${c.atk}) ได้ ${c.ons.toLocaleString()} หน่วย`)}</span>
-            <div>ฐานพลังงาน 3 มิติอนันต์ (335,000) คูณด้วยตัวคูณความเร็วและทักษะ (${mult}x)</div>
-            <div class="calc-formula">ONS 2.0 Score = 335,000 × ${mult} = ${c.ons.toLocaleString()} / 1,000,000</div>
-          </div>
-        `;
-      } else if (c.ons <= 450000) {
-        zoneName = 'Zone 2A (พหุจักรวาล 4 มิติ: Low 2-C – 2-A)';
-        const frac = (c.ons - 350000) / 100000;
-        const logN = Math.round(((frac / Math.max(0.01, 1 - frac)) / 0.15) * 100) / 100;
-        step2HTML = `
-          <div class="calc-step">
-            <span class="calc-step-label">2. สมการลู่เข้าพหุจักรวาล — ${zoneName} ${calcTip(`ที่มาของตัวเลข ${c.ons.toLocaleString()}`, `จากวีรกรรม "${c.tag}" ของ ${c.name} ในเรื่อง ${c.series} ประเมินขอบเขตพหุจักรวาลเทียบเท่า log₁₀(N+1) ≈ ${logN} แทนค่าเข้าสมการลู่เข้าย่าน 350,000–450,000 ได้คะแนนสุทธิ ${c.ons.toLocaleString()} หน่วย`)}</span>
-            <div>ประเมินจากจำนวนจักรวาล/กาลอวกาศ (N) ที่ครอบคลุม (${c.tag})</div>
-            <div class="calc-formula">350,000 + 100,000 × (1 − 1/(1 + 0.15·log₁₀(N+1))) ≈ 350,000 + ${Math.round(frac * 100000).toLocaleString()} = ${c.ons.toLocaleString()}</div>
-          </div>
-        `;
-      } else if (c.ons <= 650000) {
-        zoneName = 'Zone 2B (มิติสูง 5D – ∞D: Low 1-C – High 1-B)';
-        const frac = (c.ons - 450000) / 200000;
-        const estD = Math.max(5, Math.round(3 + Math.exp((frac / Math.max(0.01, 1 - frac)) / 0.35)));
-        step2HTML = `
-          <div class="calc-step">
-            <span class="calc-step-label">2. สมการลู่เข้ามิติสูง — ${zoneName} ${calcTip(`ที่มาของตัวเลข ${c.ons.toLocaleString()}`, `จากโครงสร้างมิติ "${c.tag}" ของ ${c.name} ในเรื่อง ${c.series} ประเมินระดับมิติอ้างอิงที่ประมาณ ${estD}D แทนค่า D = ${estD} เข้าสมการลู่เข้าย่าน 450,000–650,000 ได้ ${c.ons.toLocaleString()} หน่วย`)}</span>
-            <div>ประเมินจากโครงสร้างจำนวนมิติ (D) ตามเกณฑ์ VSBW/CSAP (${c.tag})</div>
-            <div class="calc-formula">450,000 + 200,000 × (1 − 1/(1 + 0.35·ln(D−3))) ≈ 450,000 + ${Math.round(frac * 200000).toLocaleString()} = ${c.ons.toLocaleString()}</div>
-          </div>
-        `;
-      } else if (c.ons <= 850000) {
-        zoneName = 'Zone 2C (Outerverse: Low 1-A – 1-A+)';
-        const frac = (c.ons - 650000) / 200000;
-        step2HTML = `
-          <div class="calc-step">
-            <span class="calc-step-label">2. สมการลู่เข้า Outerverse — ${zoneName} ${calcTip(`ที่มาของตัวเลข ${c.ons.toLocaleString()}`, `จากระดับอำนาจ "${c.tag}" ของ ${c.name} ในเรื่อง ${c.series} ประเมินลำดับชั้นเหนือกรอบมิติ (L) แล้วแทนค่าเข้าสมการลู่เข้าย่าน 650,000–850,000 ได้ ${c.ons.toLocaleString()} หน่วย`)}</span>
-            <div>ประเมินจากจำนวนชั้นเหนือกรอบมิติ (L) (${c.tag})</div>
-            <div class="calc-formula">650,000 + 200,000 × (1 − 1/(1 + 0.5·ln(L+1))) ≈ 650,000 + ${Math.round(frac * 200000).toLocaleString()} = ${c.ons.toLocaleString()}</div>
+            <span class="calc-step-label">3. ตัวคูณสมรรถนะกายภาพ & ทักษะ (M_phys) ${calcTip(`ที่มาของ ${mPhys.toFixed(2)}x`, `คำนวณจาก SPD(${c.spd}), DUR(${c.dur}), STR(${c.str}), TEC(${c.tec}) → จำกัดช่วง [0.85x, 1.12x] ได้ ${mPhys.toFixed(2)}x`)}</span>
+            <div class="calc-formula">ONS 2.1 Score = ${eBase.toLocaleString()} × ${mPhys.toFixed(2)} = ${c.ons.toLocaleString()} / 1,000,000</div>
           </div>
         `;
       } else {
-        zoneName = 'Zone 2D (High 1-A / Meta-Layer เพดานสูงสุด)';
-        const frac = (c.ons - 850000) / 150000;
         step2HTML = `
           <div class="calc-step">
-            <span class="calc-step-label">2. สมการลู่เข้า Meta-Layer — ${zoneName} ${calcTip(`ที่มาของตัวเลข ${c.ons.toLocaleString()}`, `จากลำดับชั้น Meta-Layer "${c.tag}" ของ ${c.name} ในเรื่อง ${c.series} แทนค่าเข้าสมการลู่เข้าเพดานสูงสุด 850,000–1,000,000 ได้ ${c.ons.toLocaleString()} หน่วย`)}</span>
-            <div>ประเมินจากลำดับชั้นเหนือ Outerverse (M) (${c.tag})</div>
-            <div class="calc-formula">850,000 + 150,000 × (1 − 1/(1 + 0.5·ln(M+1))) ≈ 850,000 + ${Math.round(frac * 150000).toLocaleString()} = ${c.ons.toLocaleString()}</div>
+            <span class="calc-step-label">2. สมการลู่เข้าย่านมิติสูง / พหุจักรวาล (Zone 1B–2D)</span>
+            <div class="calc-formula">ONS 2.1 Score = ${c.ons.toLocaleString()} / 1,000,000 (${c.tag})</div>
           </div>
         `;
       }
-
       return `
         <div class="calc-box">
-          <div class="calc-title">
-            <span>🧮 การคำนวณพลัง ONS 2.0 อย่างละเอียด (ชี้เมาส์หรือแตะ ℹ️ เพื่อดูที่มาตัวเลข)</span>
-            <span style="color:${tier.color}">${tier.mult} ${tier.name}</span>
-          </div>
-          <div class="calc-step">
-            <span class="calc-step-label">1. ด่านที่ 0 (Creator Gate): ไม่เข้าข่ายระดับผู้สร้างสัมบูรณ์</span>
-            <div>เข้าสู่การคำนวณคะแนนตัวเลขมาตรฐานใน <strong>${zoneName}</strong></div>
-          </div>
+          <div class="calc-title"><span>🧮 การคำนวณพลัง ONS 2.1 อย่างละเอียด</span><span style="color:${tier.color}">${tier.mult} ${tier.name}</span></div>
           ${step2HTML}
           <div class="calc-step">
-            <span class="calc-step-label">4. การตัดเกรด INT / CON และสถานะ Hax Override ${tipIntCon} ${tipHax}</span>
-            <div>INT: <strong>${c.int}</strong> (${GRADE_VAL[c.int]}/100) • CON: <strong>${c.con}${hax ? '⚡' : ''}</strong> (${GRADE_VAL[c.con]}/100) ${hax ? '— <span style="color:#fde047">ตรวจพบ Hax Override (CON ≥ S ใน Zone 1)</span>' : '— ไม่มีสถานะ Hax Override'}</div>
+            <span class="calc-step-label">4. ค่า INT (ตัวเลข), TEC (ทักษะต่อสู้) และตราผนึก CON ${tipIntCon}</span>
+            <div>INT: <strong>${GRADE_VAL[c.int]}/100</strong> • TEC: <strong>${c.tec}/100</strong> • CON: <strong>${c.con}${hax ? '⚡' : ''}</strong></div>
           </div>
         </div>
       `;
     }
 
     function renderMatchupSummary(p1, p2) {
-      const t1 = getScaleTier(p1.ons);
-      const t2 = getScaleTier(p2.ons);
-      let ratioText = 'ไม่สามารถเทียบอัตราส่วนได้ (Unmeasurable)';
+      const t1 = getScaleTier(p1.ons), t2 = getScaleTier(p2.ons);
+      let ratioText = 'ไม่สามารถเทียบอัตราส่วนได้';
       if (p1.ons > 0 && p2.ons > 0) {
-        const hi = Math.max(p1.ons, p2.ons);
-        const lo = Math.min(p1.ons, p2.ons);
+        const hi = Math.max(p1.ons, p2.ons), lo = Math.min(p1.ons, p2.ons);
         const who = p1.ons === p2.ons ? 'เท่ากัน' : (p1.ons > p2.ons ? p1.name : p2.name);
         ratioText = p1.ons === p2.ons ? '1.00x (เท่ากัน)' : `${(hi / lo).toFixed(2)}x (${who} สูงกว่า)`;
       }
-
-      function cmpStat(v1, v2) {
-        if (v1 === v2) return 'เสมอกัน';
-        return v1 > v2 ? `${p1.name} (+${Math.round((v1 - v2) * 10) / 10})` : `${p2.name} (+${Math.round((v2 - v1) * 10) / 10})`;
-      }
-
+      const cmp = (v1, v2) => v1 === v2 ? 'เสมอกัน' : (v1 > v2 ? `${p1.name} (+${v1 - v2})` : `${p2.name} (+${v2 - v1})`);
       document.getElementById('matchupSummary').innerHTML = `
-        <div class="matchup-summary-title">📊 สรุปการเปรียบเทียบจุดได้เปรียบ-เสียเปรียบ (Head-to-Head Analysis)</div>
+        <div class="matchup-summary-title">📊 สรุปการเปรียบเทียบจุดได้เปรียบ-เสียเปรียบ (Head-to-Head ONS 2.1)</div>
         <div class="matchup-grid">
-          <div class="matchup-item">
-            <div class="matchup-item-k">อัตราส่วนคะแนน ONS 2.0</div>
-            <div class="matchup-item-v" style="color:#fde047">${ratioText}</div>
-          </div>
-          <div class="matchup-item">
-            <div class="matchup-item-k">สเกลตัวคูณ (P1 vs P2)</div>
-            <div class="matchup-item-v"><span style="color:${t1.color}">${t1.mult}</span> vs <span style="color:${t2.color}">${t2.mult}</span></div>
-          </div>
-          <div class="matchup-item">
-            <div class="matchup-item-k">ได้เปรียบ ATK / DUR (ในสเกล)</div>
-            <div class="matchup-item-v">${cmpStat(p1.atk + p1.dur, p2.atk + p2.dur)}</div>
-          </div>
-          <div class="matchup-item">
-            <div class="matchup-item-k">ได้เปรียบ SPD / STR (ในสเกล)</div>
-            <div class="matchup-item-v">${cmpStat(p1.spd + p1.str, p2.spd + p2.str)}</div>
-          </div>
-          <div class="matchup-item">
-            <div class="matchup-item-k">ได้เปรียบสติปัญญา (INT สากล)</div>
-            <div class="matchup-item-v">${cmpStat(GRADE_VAL[p1.int], GRADE_VAL[p2.int])}</div>
-          </div>
-          <div class="matchup-item">
-            <div class="matchup-item-k">ได้เปรียบคอนเซ็ปต์ (CON สากล)</div>
-            <div class="matchup-item-v">${cmpStat(GRADE_VAL[p1.con], GRADE_VAL[p2.con])}</div>
-          </div>
+          <div class="matchup-item"><div class="matchup-item-k">อัตราส่วนคะแนน ONS 2.1</div><div class="matchup-item-v" style="color:#fde047">${ratioText}</div></div>
+          <div class="matchup-item"><div class="matchup-item-k">สเกลตัวคูณ (P1 vs P2)</div><div class="matchup-item-v"><span style="color:${t1.color}">${t1.mult}</span> vs <span style="color:${t2.color}">${t2.mult}</span></div></div>
+          <div class="matchup-item"><div class="matchup-item-k">ได้เปรียบ ATK / DUR</div><div class="matchup-item-v">${cmp(p1.atk + p1.dur, p2.atk + p2.dur)}</div></div>
+          <div class="matchup-item"><div class="matchup-item-k">ได้เปรียบทักษะต่อสู้ (TEC)</div><div class="matchup-item-v">${cmp(p1.tec, p2.tec)}</div></div>
+          <div class="matchup-item"><div class="matchup-item-k">ได้เปรียบสติปัญญา (INT)</div><div class="matchup-item-v">${cmp(GRADE_VAL[p1.int], GRADE_VAL[p2.int])}</div></div>
+          <div class="matchup-item"><div class="matchup-item-k">ระดับพลังพิเศษ (CON)</div><div class="matchup-item-v">${p1.con} vs ${p2.con}</div></div>
         </div>
       `;
     }
 
     const CUSTOM_ABILITIES = {
-      "Rimuru Tempest (EOS / Ultimate Slime)": ["Turn Null (พลังงานต้นกำเนิดสร้าง/ลบจักรวาล)", "Manas: Ciel (ปัญญาเกือบสัพพัญญู)", "Azathoth (กลืนกินกาลอวกาศ)", "Conceptual Manipulation Type 1"],
-      "Rimuru Tempest (Awakened Demon Lord)": ["Raphael: Lord of Wisdom (เร่งความคิด & วิเคราะห์)", "Beelzebuth: Lord of Gluttony (กลืนกินทุกสรรพสิ่ง)", "Uriel: Lord of Vows (บาเรียหลายชั้น & คุมมิติ)", "Regeneration ระดับเซลล์/วิญญาณ"],
-      "Kiyotaka Ayanokouji": ["ศิลปะการต่อสู้ White Room รุ่นที่ 4", "ความเร็วออกตัวระยะประชิด (Subsonic)", "Perfect Memory & การอ่านจิตวิทยา", "วางแผนชักใยและควบคุมสถานการณ์"],
-      "Satoru Gojou": ["มุเก็น (Infinity — ระยะห่างอนันต์)", "ดวงตาริคุกัน (Six Eyes)", "กางอาณาเขต: พรมแดนไร้เขต (Unlimited Void)", "Hollow Purple (มวลสารจินตภาพ)"],
-      "Gokuu Son (MUI)": ["Mastered Ultra Instinct (ตอบสนองอัตโนมัติ)", "Kamehameha ระดับพหุจักรวาล", "Instant Transmission (เคลื่อนย้ายพริบตา)", "Hakai (พลังทำลายล้าง)"],
-      "Ryoumen Sukuna (Heian Form)": ["Cleave & Dismantle (ฟันเฉือนไร้สภาพ)", "World-Cutting Slash (คมดาบผ่าโลก)", "Malevolent Shrine (อาณาเขตไร้ขอบเขต)", "Divine Flame: Fuga (เพลิงเทวะ)"],
-      "Saitama": ["Serious Punch (หมัดเอาจริง)", "Exponential Growth (เติบโตไร้ขีดจำกัด)", "ความทนทานและพละกำลังเหนือฟิสิกส์", "Zero Punch / ต้านทานพลังจิตและมิติ"],
-      "Jin-Woo Sung (Shadow Monarch)": ["Arise (ปลุกกองทัพทหารเงาอันไร้ขีดจำกัด)", "Domain of the Monarch (เสริมพลังเงา)", "Shadow Exchange (สลับตำแหน่งข้ามมิติ)", "Ruler's Authority (ควบคุมแรงโน้มถ่วง)"],
-      "Monkey D. Luffy (Gear 5)": ["Gear 5: Awakened Nika (Toon Force)", "ฮาคิราชันย์ขั้นสูง (Conqueror Coating)", "ฮาคิสังเกตมองเห็นอนาคต", "Bajrang Gun (หมัดยักษ์ระดับทวีป)"],
-      "Naruto Uzumaki (Baryon Mode)": ["Baryon Mode (ผสานจักระเก้าหาง)", "Life-Force Drain (ลดอายุขัยเมื่อสัมผัส)", "Rasengan & Bijudama", "ปฏิกิริยาและความเร็วระดับสูงสุด"]
+      "Rimuru Tempest (EOS / Ultimate Slime)": ["Turn Null", "Manas: Ciel", "Azathoth", "Conceptual Manipulation Type 1"],
+      "Rimuru Tempest (Awakened Demon Lord)": ["Raphael: Lord of Wisdom", "Beelzebuth: Lord of Gluttony", "Uriel: Lord of Vows"],
+      "Kiyotaka Ayanokouji": ["ศิลปะการต่อสู้ White Room รุ่นที่ 4", "ความเร็วออกตัว Subsonic", "Perfect Memory & จิตวิทยา"],
+      "Satoru Gojou": ["มุเก็น (Infinity)", "ดวงตาริคุกัน (Six Eyes)", "Unlimited Void", "Hollow Purple"],
+      "Gokuu Son (MUI)": ["Mastered Ultra Instinct", "Kamehameha", "Instant Transmission", "Hakai"],
+      "Ryoumen Sukuna (Heian Form)": ["Cleave & Dismantle", "World-Cutting Slash", "Malevolent Shrine", "Divine Flame: Fuga"]
     };
 
     function getSignatureAbilities(c) {
       if (CUSTOM_ABILITIES[c.name]) return CUSTOM_ABILITIES[c.name];
-      const list = [];
-      // Parse tags separated by / or &
-      const parts = (c.tag || '').split(/[\/&]/).map(s => s.trim()).filter(Boolean);
-      parts.forEach(p => { if (list.length < 2) list.push(p); });
-
-      // Add top physical highlight
-      const phys = [
-        { k: 'พลังโจมตีทำลายล้างสูง (ATK เด่น)', v: c.atk },
-        { k: 'ความทนทานและยืนระยะสูง (DUR เด่น)', v: c.dur },
-        { k: 'ความเร็วและปฏิกิริยาเฉียบขาด (SPD เด่น)', v: c.spd },
-        { k: 'พละกำลังและแรงปะทะมหาศาล (STR เด่น)', v: c.str }
-      ].sort((a, b) => b.v - a.v);
-      list.push(phys[0].k);
-
-      // Add INT or CON highlight
-      if (c.ons < 0) {
-        list.push('อำนาจระดับผู้สร้าง (Creator-Adjacent)');
-      } else if (hasHaxOverride(c.ons, c.con)) {
-        list.push(`Hax Override: พลังคอนเซ็ปต์ระดับ ${c.con}⚡`);
-      } else if (GRADE_LIST.indexOf(c.int) >= GRADE_LIST.indexOf('S')) {
-        list.push(`สติปัญญาและกลยุทธ์ระดับอัจฉริยะ (${c.int})`);
-      } else if (GRADE_LIST.indexOf(c.con) >= GRADE_LIST.indexOf('A')) {
-        list.push(`ความสามารถพิเศษเชิงกฎเกณฑ์/Hax (${c.con})`);
-      } else {
-        list.push(`เชี่ยวชาญการต่อสู้สาย ${c.series}`);
-      }
+      const list = (c.tag || '').split(/[\/&]/).map(s => s.trim()).filter(Boolean).slice(0, 2);
+      list.push(`ทักษะต่อสู้ TEC ${c.tec}/100`);
+      if (c.con !== 'F') list.push(`พลังพิเศษ CON ระดับ ${c.con}`);
       return list.slice(0, 4);
-    }
-
-    const ABILITY_EXPLANATIONS = {
-      "Turn Null (พลังงานต้นกำเนิดสร้าง/ลบจักรวาล)": "พลังงานดั้งเดิมจากความว่างเปล่า ใช้สร้างหรือทำลายจักรวาลและกฎเกณฑ์ทั้งหมดขึ้นมาใหม่ได้นับหมื่นครั้ง",
-      "Manas: Ciel (ปัญญาเกือบสัพพัญญู)": "แก่นปัญญาอัจฉริยะที่วิเคราะห์ ปรับแต่งสกิล และคำนวณความเป็นไปได้ระดับจักรวาลได้ในเสี้ยววินาที",
-      "Azathoth (กลืนกินกาลอวกาศ)": "อัลติเมทสกิลสายกลืนกินที่สามารถดูดกลืนวิญญาณ พลังงาน และพื้นที่กาลอวกาศได้อย่างสมบูรณ์",
-      "Conceptual Manipulation Type 1": "สามารถสร้าง แก้ไข หรือลบแนวคิดและกฎเกณฑ์พื้นฐานของโลกได้โดยไม่ขึ้นกับวัตถุ",
-      "Raphael: Lord of Wisdom (เร่งความคิด & วิเคราะห์)": "เร่งความเร็วความคิดได้นับล้านเท่า ช่วยวิเคราะห์จุดอ่อนศัตรูและควบคุมการต่อสู้อัตโนมัติ",
-      "Beelzebuth: Lord of Gluttony (กลืนกินทุกสรรพสิ่ง)": "กลืนกินการโจมตี พลังงาน และเป้าหมายที่อยู่ในระยะพร้อมดูดซับคุณสมบัติมาใช้งาน",
-      "Uriel: Lord of Vows (บาเรียหลายชั้น & คุมมิติ)": "สร้างบาเรียหลายชั้นที่ตัดขาดมิติเพื่อป้องกันการโจมตีแทบทุกชนิดและควบคุมพื้นที่รอบตัว",
-      "Regeneration ระดับเซลล์/วิญญาณ": "ฟื้นฟูร่างกายจากบาดแผลรุนแรงได้ทันทีแม้ถูกทำลายจนเกือบไม่เหลือชิ้นดี",
-      "ศิลปะการต่อสู้ White Room รุ่นที่ 4": "ทักษะการต่อสู้มือเปล่าที่ถูกฝึกฝนจากหลักสูตรสุดโหดจนแม่นยำและไร้การเคลื่อนไหวสูญเปล่า",
-      "ความเร็วออกตัวระยะประชิด (Subsonic)": "พุ่งเข้าประชิดและโจมตีในระยะใกล้ด้วยความเร็วที่สายตามนุษย์ทั่วไปตอบสนองไม่ทัน",
-      "Perfect Memory & การอ่านจิตวิทยา": "จดจำข้อมูลได้แม่นยำตั้งแต่เด็ก พร้อมอ่านสีหน้าและคาดเดาแผนการของคู่ต่อสู้ได้ขาด",
-      "วางแผนชักใยและควบคุมสถานการณ์": "ออกแบบกลยุทธ์หลายชั้นเพื่อบีบให้คู่ต่อสู้เดินตามเกมที่วางไว้โดยไม่รู้ตัว",
-      "มุเก็น (Infinity — ระยะห่างอนันต์)": "แบ่งระยะห่างระหว่างตัวเองกับศัตรูออกเป็นอนันต์ ทำให้การโจมตีปกติไม่สามารถสัมผัสตัวได้",
-      "ดวงตาริคุกัน (Six Eyes)": "มองเห็นและคำนวณพลังงานไสยเวทระดับอะตอม ทำให้ใช้พลังได้แทบไม่สูญเสียพลังงาน",
-      "กางอาณาเขต: พรมแดนไร้เขต (Unlimited Void)": "อัดข้อมูลอันไร้ขีดจำกัดเข้าสู่สมองของศัตรูจนไม่สามารถขยับหรือคิดโต้ตอบได้",
-      "Hollow Purple (มวลสารจินตภาพ)": "ผสานแรงดึงดูดและแรงผลักจนเกิดมวลสารจินตภาพที่พุ่งลบทุกสิ่งที่ขวางหน้า",
-      "Mastered Ultra Instinct (ตอบสนองอัตโนมัติ)": "ร่างกายหลบหลีกและสวนกลับได้เองโดยไม่ต้องผ่านการคิด ทำให้เร็วและแม่นยำขั้นสูงสุด",
-      "Kamehameha ระดับพหุจักรวาล": "คลื่นพลังคิที่รวบรวมพลังงานมหาศาลยิงออกไปในแนวเส้นตรงเพื่อทำลายเป้าหมาย",
-      "Instant Transmission (เคลื่อนย้ายพริบตา)": "จับสัมผัสคิแล้วเคลื่อนย้ายข้ามระยะทางไกลหรือข้ามมิติได้ทันทีในพริบตา",
-      "Hakai (พลังทำลายล้าง)": "พลังแห่งเทพทำลายล้างที่สามารถสลายสสารและพลังงานของเป้าหมายให้หายไป",
-      "Cleave & Dismantle (ฟันเฉือนไร้สภาพ)": "ปล่อยคมดาบไสยเวทที่มองไม่เห็น โดยปรับระดับความคมตามความทนทานของเป้าหมายอัตโนมัติ",
-      "World-Cutting Slash (คมดาบผ่าโลก)": "การฟันที่ขยายเป้าหมายไปถึงมิติอวกาศโดยตรง ทำให้ผ่าทะลุการป้องกันอย่างมุเก็นได้",
-      "Malevolent Shrine (อาณาเขตไร้ขอบเขต)": "กางอาณาเขตแบบไร้บาเรียที่ระดมฟันเฉือนทุกสิ่งในรัศมีอย่างต่อเนื่องไม่หยุดยั้ง",
-      "Divine Flame: Fuga (เพลิงเทวะ)": "ปลดปล่อยลูกศรเพลิงความร้อนสูงที่ก่อให้เกิดแรงระเบิดเผาผลาญเป็นวงกว้าง",
-      "Serious Punch (หมัดเอาจริง)": "หมัดตรงธรรมดาที่อัดพละกำลังกายภาพระดับมหาศาลจนฉีกชั้นบรรยากาศหรือดวงดาวได้",
-      "Exponential Growth (เติบโตไร้ขีดจำกัด)": "เมื่อเจอคู่ต่อสู้ที่สูสี พลังจะพุ่งทะยานเพิ่มขึ้นแบบทวีคูณอย่างรวดเร็วในทุกวินาที",
-      "ความทนทานและพละกำลังเหนือฟิสิกส์": "ร่างกายทนทานต่อแรงระเบิด อวกาศ และแรงปะทะมหาศาลได้โดยแทบไร้รอยขีดข่วน",
-      "Zero Punch / ต้านทานพลังจิตและมิติ": "สามารถจับประตูมิติด้วยมือเปล่าและต้านทานพลังจิตหรือแรงโน้มถ่วงรุนแรงได้",
-      "Arise (ปลุกกองทัพทหารเงาอันไร้ขีดจำกัด)": "สกัดเงาของศัตรูที่ล้มลงมาเป็นทหารเงาที่จงรักภักดีและฟื้นคืนชีพได้เรื่อย ๆ ตราบที่มีมานา",
-      "Domain of the Monarch (เสริมพลังเงา)": "แผ่เขตแดนเงาเพื่อเพิ่มค่าสถานะและพลังต่อสู้ให้กองทัพทหารเงาทั้งหมดอย่างมหาศาล",
-      "Shadow Exchange (สลับตำแหน่งข้ามมิติ)": "สลับตำแหน่งตัวเองกับทหารเงาที่วางไว้ได้ทันทีไม่ว่าจะอยู่ห่างกันไกลแค่ไหน",
-      "Ruler's Authority (ควบคุมแรงโน้มถ่วง)": "ใช้พลังจิตบังคับ ดึง ผลัก หรือกดทับศัตรูและวัตถุรอบตัวจากระยะไกล",
-      "Gear 5: Awakened Nika (Toon Force)": "เปลี่ยนร่างกายและสภาพแวดล้อมให้ยืดหยุ่นเหมือนการ์ตูน พร้อมต่อสู้ได้อย่างอิสระเหนือจินตนาการ",
-      "ฮาคิราชันย์ขั้นสูง (Conqueror Coating)": "เคลือบฮาคิราชันย์ลงบนการโจมตีเพื่อเพิ่มพลังปะทะให้รุนแรงขึ้นอย่างก้าวกระโดดโดยไม่ต้องสัมผัสตรง",
-      "ฮาคิสังเกตมองเห็นอนาคต": "มองเห็นเหตุการณ์ล่วงหน้าได้ชั่วขณะ ช่วยหลบหลีกและอ่านทางคู่ต่อสู้ได้แม่นยำ",
-      "Bajrang Gun (หมัดยักษ์ระดับทวีป)": "ขยายหมัดให้ใหญ่เท่าเกาะพร้อมเคลือบฮาคิขั้นสูงสุดเพื่อทุบทำลายเป้าหมาย",
-      "Baryon Mode (ผสานจักระเก้าหาง)": "หลอมรวมจักระจนเกิดพลังงานรูปแบบใหม่ที่ยกระดับความเร็วและแรงปะทะสู่จุดสูงสุด",
-      "Life-Force Drain (ลดอายุขัยเมื่อสัมผัส)": "ทุกครั้งที่โจมตีโดนเป้าหมาย จะลดทอนอายุขัยและพลังงานชีวิตของศัตรูลงโดยตรง",
-      "Rasengan & Bijudama": "กระสุนวงจักรและบอลสัตว์หางที่อัดแน่นจักระหมุนวนเพื่อสร้างแรงระเบิดรุนแรง",
-      "ปฏิกิริยาและความเร็วระดับสูงสุด": "ตอบสนองและเคลื่อนไหวโต้กลับการโจมตีความเร็วสูงได้อย่างเฉียบขาด"
-    };
-
-    function getAbilityExplanation(abName, c) {
-      if (ABILITY_EXPLANATIONS[abName]) return ABILITY_EXPLANATIONS[abName];
-      if (abName.includes('ATK เด่น')) return `โดดเด่นด้านพลังโจมตี (${c.atk}/100 ในสเกล) สามารถสร้างความเสียหายและเจาะการป้องกันได้ดีเยี่ยม`;
-      if (abName.includes('DUR เด่น')) return `โดดเด่นด้านความทนทาน (${c.dur}/100 ในสเกล) รับแรงปะทะรุนแรงและยืนระยะในการต่อสู้ได้ยาวนาน`;
-      if (abName.includes('SPD เด่น')) return `โดดเด่นด้านความเร็วและปฏิกิริยา (${c.spd}/100 ในสเกล) ชิงจังหวะเปิดเกมและหลบหลีกได้เหนือกว่า`;
-      if (abName.includes('STR เด่น')) return `โดดเด่นด้านพละกำลังกายภาพ (${c.str}/100 ในสเกล) มีแรงยก แรงบีบ และแรงปะทะระยะประชิดมหาศาล`;
-      if (abName.includes('Creator-Adjacent')) return `ครอบครองอำนาจระดับผู้สร้างหรือเหนือกรอบมิติ ทำให้ไม่สามารถประเมินด้วยตัวเลขปกติได้`;
-      if (abName.includes('Hax Override')) return `มีพลังเชิงคอนเซ็ปต์/กฎเกณฑ์ระดับ ${c.con}⚡ ที่สามารถข้ามข้อจำกัดด้านพลังกายภาพและพลิกเกมได้`;
-      if (abName.includes('อัจฉริยะ')) return `มีสติปัญญาระดับ ${c.int} วิเคราะห์จุดอ่อนและวางแผนเอาชนะคู่ต่อสู้ได้อย่างเฉียบขาด`;
-      if (abName.includes('เชิงกฎเกณฑ์/Hax')) return `ครอบครองความสามารถพิเศษระดับ ${c.con} ที่แทรกแซงกฎเกณฑ์หรือสร้างความได้เปรียบเชิงกลยุทธ์`;
-      return `ความสามารถประจำสายพลัง "${abName}" จากเรื่อง ${c.series} ที่เป็นจุดแข็งสำคัญในการต่อสู้ของ ${c.name}`;
     }
 
     function toggleAbilityTip(el, e) {
       if (e) e.stopPropagation();
       const wasOpen = el.classList.contains('open');
       document.querySelectorAll('.ability-chip.open').forEach(x => x.classList.remove('open'));
-      if (!wasOpen) {
-        el.classList.add('open');
-        AnimeSFX.play('scouterBeep');
-      }
+      if (!wasOpen) { el.classList.add('open'); AnimeSFX.play('scouterBeep'); }
     }
 
     document.addEventListener('click', () => {
@@ -3368,7 +2071,6 @@
     function renderResultCard(elId, c, sideLabel, isWinner) {
       const tier = getScaleTier(c.ons);
       const scoreText = c.ons < 0 ? 'ไม่สามารถประเมินได้' : `${c.ons.toLocaleString()} / 1,000,000`;
-      const powerDesc = getGeneralPowerDescription(c);
       const abilities = getSignatureAbilities(c);
       const axisStats = getCharacterAxisStats(c);
 
@@ -3385,7 +2087,6 @@
               <div class="result-name">${c.name}</div>
               <div class="result-series">${c.series} • ${c.media}</div>
             </div>
-
             <div class="ons-score-box" style="margin-bottom:0;">
               <div class="ons-score-row">
                 <div class="ons-score-num" style="color:${tier.color}">${scoreText}</div>
@@ -3398,25 +2099,24 @@
 
         <div class="power-desc-box" style="border-left-color:${tier.color}">
           <div class="power-desc-title">ข้อมูลพลังทั่วไปและความสามารถ</div>
-          <div>${powerDesc}</div>
+          <div>${getGeneralPowerDescription(c)}</div>
         </div>
 
         <div class="abilities-box">
           <div class="abilities-title">⚡ ความสามารถเด่นของตัวละคร (ชี้เมาส์หรือแตะเพื่อดูคำอธิบาย)</div>
           <div class="abilities-list">
-            ${abilities.map(ab => {
-              const tip = getAbilityExplanation(ab, c).replace(/"/g, '&quot;');
-              return `<span class="ability-chip" tabindex="0" onclick="toggleAbilityTip(this, event)" onmouseenter="AnimeSFX.play('scouterBeep')">${ab}<span class="ability-tooltip">${tip}</span></span>`;
-            }).join('')}
+            ${abilities.map(ab => `<span class="ability-chip" tabindex="0" onclick="toggleAbilityTip(this, event)" onmouseenter="AnimeSFX.play('scouterBeep')">${ab}<span class="ability-tooltip">ความสามารถสำคัญของ ${c.name} จากเรื่อง ${c.series} (${ab})</span></span>`).join('')}
           </div>
         </div>
 
-        <div class="radar-wrap">
-          ${createHexagonRadarSVG(c)}
+        <!-- ONS 2.1: 6-Axis Radar Chart (ATK/DUR/SPD/STR/TEC/INT) + Separate CON Seal with Gimmick -->
+        <div class="radar-con-layout">
+          <div class="radar-wrap">${createHexagonRadarSVG(c)}</div>
+          ${createConSealHTML(c)}
         </div>
 
         <div class="radar-axis-legend">
-          <span style="font-size:11px;color:#94a3b8;">🎨 สีในแต่ละแกนของกราฟแสดง <strong style="color:#fde68a">ตัวคูณสเกล (Scale Multiplier)</strong> เฉพาะด้านนั้น ๆ (เทียบสีตามตารางด้านล่าง)</span>
+          <span style="font-size:11px;color:#94a3b8;">🎨 กราฟ 6 เหลี่ยมแสดง <strong style="color:#fde68a">ATK, DUR, SPD, STR, TEC และ INT (ตัวเลข)</strong> • แยกเกรด <strong style="color:#7dd3fc">CON</strong> ไว้ที่ตราผนึกด้านข้าง</span>
         </div>
 
         <div class="stats-table">
@@ -3426,9 +2126,7 @@
                 <span style="color:#e2e8f0">${s.label}</span>
                 <span style="color:${s.tier.color}">${s.disp} <small style="opacity:0.85">(${s.tier.mult})</small></span>
               </div>
-              <div class="stat-bar-bg">
-                <div class="stat-bar-fill" style="width:${s.val}%;background:${s.tier.color}"></div>
-              </div>
+              <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${s.val}%;background:${s.tier.color}"></div></div>
             </div>
           `).join('')}
         </div>
@@ -3439,8 +2137,6 @@
 
     function startBattle() {
       if (!selectedP1 || !selectedP2) return;
-
-      // Populate 2-second battle motion graphic overlay
       const leftEl = document.getElementById('clashLeft');
       const rightEl = document.getElementById('clashRight');
       leftEl.setAttribute('data-char-portrait', selectedP1.id);
@@ -3450,38 +2146,28 @@
 
       const overlay = document.getElementById('clashOverlay');
       overlay.classList.add('active');
-
-      // Classic Anime Battle SFX sequence (Power-Up -> Flash Step -> Clash Impact)
       AnimeSFX.play('powerUp');
       setTimeout(() => AnimeSFX.play('flashStep'), 320);
       setTimeout(() => AnimeSFX.play('clashImpact'), 620);
-
-      setTimeout(() => {
-        overlay.classList.remove('active');
-        showResults();
-      }, 2000);
+      setTimeout(() => { overlay.classList.remove('active'); showResults(); }, 2000);
     }
 
     function applyResultsOutcome(playAudio = false) {
-      const r1 = getWorldRule(selectedP1);
-      const r2 = getWorldRule(selectedP2);
-      let activeRule = null;
-      if (activeWorldRuleMode === 'P1' && r1) activeRule = r1;
-      else if (activeWorldRuleMode === 'P2' && r2) activeRule = r2;
+      const r1 = getWorldRule(selectedP1), r2 = getWorldRule(selectedP2);
+      let activeRule = activeWorldRuleMode === 'P1' ? r1 : (activeWorldRuleMode === 'P2' ? r2 : null);
 
       const outcome = activeRule
         ? evaluateUnderWorldRule(selectedP1, selectedP2, activeRule)
         : evaluateWinner(selectedP1, selectedP2);
 
+      document.getElementById('winnerKicker').textContent = activeRule ? `🌐 ผลการประลองภายใต้${activeRule.shortName}` : 'ผลการประลอง ONS 2.1 (โลกปกติ)';
       document.getElementById('winnerTitle').textContent = outcome.title;
       document.getElementById('winnerReason').textContent = outcome.reason;
       renderWorldRuleBar(selectedP1, selectedP2);
 
       const guessOutcomeEl = document.getElementById('guessOutcome');
       if (activeWorldRuleMode === 'NEUTRAL' && guessMode && userGuess !== null) {
-        const pickedLabel = userGuess === 0
-          ? 'มีโอกาสเสมอ / สูสี'
-          : `${userGuess === 1 ? selectedP1.name : selectedP2.name} ชนะ`;
+        const pickedLabel = userGuess === 0 ? 'มีโอกาสเสมอ / สูสี' : `${userGuess === 1 ? selectedP1.name : selectedP2.name} ชนะ`;
         if (outcome.winner === userGuess) {
           guessOutcomeEl.innerHTML = `<span class="guess-result-badge correct">🎉 คุณทายถูก! (คุณทายว่า ${pickedLabel})</span>`;
           if (playAudio) AnimeSFX.play('guessCorrect');
@@ -3498,8 +2184,11 @@
       renderResultCard('resCardP2', selectedP2, 'P2', outcome.winner === 2);
       renderMatchupSummary(selectedP1, selectedP2);
 
-      const winnerChar = outcome.winner === 1 ? selectedP1 : (outcome.winner === 2 ? selectedP2 : selectedP1);
-      applyWinnerBackground(winnerChar);
+      // Requirement 4: Apply World Theme when a special world is selected, otherwise normal winner background
+      if (!applyWorldThemeBackground(activeRule)) {
+        const winnerChar = outcome.winner === 1 ? selectedP1 : (outcome.winner === 2 ? selectedP2 : selectedP1);
+        applyWinnerBackground(winnerChar);
+      }
     }
 
     function showResults() {
@@ -3512,24 +2201,24 @@
 
     function backToSelection() {
       applyWinnerBackground(null);
-      document.getElementById('resultsView').classList.remove('active');
+      document.getElementById('resultsView').className = 'results-view';
       document.getElementById('selectionView').style.display = 'block';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Initial Render
+    // Initial Render + Prebuilt images.json Loader
     fetch('./images.json')
-  .then(r => r.ok ? r.json() : null)
-  .then(map => {
-    if (!map) return;
-    CHARACTERS.forEach(c => {
-      const url = map[c.id] || map[c.name];
-      if (url && url !== 'NONE') IMAGE_CACHE[c.id] = url;
-    });
-    saveImageCache();
-    renderRoster();
-  })
-  .catch(() => {});
+      .then(r => r.ok ? r.json() : null)
+      .then(map => {
+        if (!map) return;
+        CHARACTERS.forEach(c => {
+          const url = map[c.id] || map[c.name];
+          if (url && url !== 'NONE') IMAGE_CACHE[c.id] = url;
+        });
+        saveImageCache();
+        renderRoster();
+      })
+      .catch(() => {});
     renderRoster();
   </script>
 </body>
