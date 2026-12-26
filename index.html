@@ -489,6 +489,15 @@
     /* ลดการซูมรูปหน้าแรก: ปรับเลข 440px / 62% ได้ (น้อยลง = ซูมน้อยลง) */
     .tk-portrait-bg .portrait-layer { width: min(100%, 440px); justify-self: center; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
     @media (max-width: 900px) { .tk-portrait-bg .portrait-layer { width: 62%; } }
+    #dropMode1v1, #dropModeDraft { display: none; }
+    #modePicker { position: fixed; inset: 0; z-index: 92; background: rgba(4,7,18,0.92); display: none; overflow: auto; padding: 18px; }
+    #modePicker.active { display: flex; }
+    .mp-box { margin: auto; width: 100%; max-width: 860px; text-align: center; }
+    .mp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 16px 0; }
+    .mp-card { background: #0f172a; border: 1px solid #334155; border-radius: 16px; padding: 18px; }
+    .mp-card h3 { color: #fde047; margin-bottom: 6px; }
+    .mp-card p { font-size: 13px; color: #cbd5e1; margin-bottom: 12px; }
+    #modePicker button { font-family: inherit; font-weight: 800; padding: 9px 16px; margin: 4px; border-radius: 999px; border: 1px solid #38bdf8; background: #1e293b; color: #e2e8f0; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -515,8 +524,8 @@
     <div class="topbar-right">
       <nav class="mode-nav">
         <button id="btnNavHome" class="nav-hist-btn" onclick="resetAppHome()" title="รีเซ็ตและกลับหน้าหลัก">🏠 หน้าหลัก</button>
-        <button id="btnNavBack" class="nav-hist-btn" onclick="navStep(-1)" disabled>◀ ย้อนกลับ</button>
-        <button id="btnNavFwd" class="nav-hist-btn" onclick="navStep(1)" disabled>ไปข้างหน้า ▶</button>
+        <button id="btnNavBack" class="nav-hist-btn" onclick="navStep(-1)" disabled>◀</button>
+        <button id="btnNavFwd" class="nav-hist-btn" onclick="navStep(1)" disabled>▶</button>
         <div class="mode-dropdown" id="dropMode1v1">
           <button id="btnMode1v1" class="mode-nav-btn active" onclick="toggleModeDropdown('dropMode1v1', event)">⚔️ ประลองปกติ 1v1 ▾</button>
           <div class="mode-dropdown-menu">
@@ -531,6 +540,7 @@
             <button class="mode-drop-item online-item" onclick="closeModeDropdowns(); openOnlineHub('draft')">🌐 ออนไลน์ (PvP)</button>
           </div>
         </div>
+        <button class="mode-nav-btn" onclick="openModePicker()">🎮 เลือกโหมด</button>
         <button id="btnModeRules" class="mode-nav-btn" onclick="switchAppMode('rules')">📖 เกณฑ์การวัดพลัง</button>
       </nav>
       <button id="btnSoundToggle" class="btn-sound" onclick="toggleSound()">🔊 เสียงอนิเมะ: เปิด</button>
@@ -2103,7 +2113,24 @@ function playCharacterVoice(charName) {
   </script>
   <div class="emoji-toast-wrap" id="emojiToastWrap"></div>
   <div class="online-winner-modal" id="onlineWinnerModal" onclick="closeOnlineWinnerPopup()"></div>
-  <script src="./online.js"></script>
+  <div id="modePicker" onclick="if(event.target===this) closeModePicker()">
+  <div class="mp-box">
+    <h2>🎮 เลือกโหมด</h2>
+    <div class="mp-cards">
+      <div class="mp-card"><h3>⚔️ ประลอง 1v1</h3><p>เลือก 2 ตัวมาสู้กัน</p><button onclick="pickMode(() => switchAppMode('1v1'))">ออฟไลน์</button><button onclick="pickMode(() => openOnlineHub('1v1'))">🌐 ออนไลน์</button></div>
+      <div class="mp-card"><h3>🃏 ดราฟต์ 5v5</h3><p>จัดทีมแล้วแข่งทีละคู่</p><button onclick="pickMode(() => switchAppMode('draft'))">🤖 เล่นกับบอท</button><button onclick="pickMode(() => openOnlineHub('draft'))">🌐 ออนไลน์</button></div>
+      <div class="mp-card"><h3>🏛️ ประมูล</h3><p>20 รอบ คนละ 100 ทอง</p><button onclick="pickMode(() => Auction.start(false))">🤖 เล่นกับบอท</button><button onclick="pickMode(() => openOnlineHub('auction'))">🌐 ออนไลน์</button></div>
+    </div>
+    <button onclick="closeModePicker()">✕ ปิด</button>
+  </div>
+</div>
+<script>
+  function openModePicker() { document.getElementById('modePicker').classList.add('active'); }
+  function closeModePicker() { document.getElementById('modePicker').classList.remove('active'); }
+  function pickMode(go) { closeModePicker(); go(); }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModePicker(); });
+</script>
+<script src="./online.js"></script>
 <script src="./auction.js"></script>
 </body>
 </html>

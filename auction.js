@@ -27,10 +27,6 @@
   @media(max-width:700px){#auc .row{grid-template-columns:1fr 1fr}#auc .row>div:nth-child(2){grid-column:1/-1;grid-row:1}#auc .pic{height:240px}}
   </style>`);
   document.body.insertAdjacentHTML('beforeend', '<div id="auc"></div>');
-  const btn = document.createElement('button');
-  btn.className = 'btn-sound'; btn.textContent = '🏛️ โหมดประมูล'; btn.onclick = () => menu();
-  $('btnSoundToggle').before(btn);
-
   function screen(html) { $('auc').style.display = 'block'; $('auc').innerHTML = `<div class="box">${html}</div>`; }
   function stop() { clearInterval(timer); clearTimeout(revealTimer); S = H = null; shown = ''; }
   function menu(note = '') {
@@ -38,9 +34,9 @@
     const linked = OnlineState.conn && OnlineState.conn.open;
     screen(`<h2>🏛️ ประมูลยอดขุนพล 20 รอบ</h2><p>${note || 'คนละ 100 ทอง ค่าพลังซ่อนไว้จนจบเกม'}</p>
       <button onclick="Auction.start(false)">🤖 เล่นกับบอท</button>
-      <button onclick="Auction.start(true)" ${linked && OnlineState.role === 'HOST' ? '' : 'disabled'}>🌐 เริ่มกับเพื่อน</button>
+      <button onclick="${linked && OnlineState.role === 'HOST' ? 'Auction.start(true)' : "Auction.close();openOnlineHub('auction')"}">🌐 เล่นกับเพื่อน</button>
       <button onclick="Auction.close()">✕ ปิด</button>
-      <p style="font-size:12px">เล่นออนไลน์: สร้าง/เข้าห้องจากเมนูออนไลน์เดิมให้เชื่อมต่อก่อน แล้วเจ้าของห้องกดปุ่มโหมดประมูล</p>`);
+      `);
   }
 
   /* ---------- ฝั่งเจ้าของเกม (Host หรือเล่นกับบอท) ---------- */

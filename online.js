@@ -96,6 +96,7 @@ function openOnlineHub(mode) {
   document.getElementById('btnModeRules').classList.remove('active');
 
   if (!OnlineState.conn) OnlineState.stage = 'SETUP';
+  else if (OnlineState.role === 'HOST') sendOnlinePacket({ type: 'SYNC_SETTINGS', mode, settings: OnlineState.settings });
   document.getElementById('onlineView').classList.add('active');
   renderOnlineView();
 }
@@ -363,7 +364,9 @@ function handleOnlinePacket(data) {
 
 function launchOnlineMatch() {
   if (OnlineState.role !== 'HOST' || !OnlineState.oppProfile) return;
-  if (OnlineState.mode === '1v1') {
+  if (OnlineState.mode === 'auction') {
+    Auction.start(true);
+  } else if (OnlineState.mode === '1v1') {
     if (typeof window.startOnline1v1Game === 'function') window.startOnline1v1Game();
     else alert('รอติดตั้งโค้ดรอบที่ 2 (1v1 ออนไลน์) ก่อนเริ่มแข่งครับ!');
   } else {
@@ -424,7 +427,7 @@ function renderOnlineView() {
     }
   }
 
-  const modeTitle = OnlineState.mode === '1v1'
+  const modeTitle = OnlineState.mode === 'auction' ? '🌐 ประมูลยอดขุนพล ออนไลน์' : OnlineState.mode === '1v1'
     ? '🌐 ประลองปกติ 1v1 ออนไลน์ (Balanced PvP)'
     : '🌐 ดราฟต์ทีม 5v5 ออนไลน์ (GSE PvP)';
 
@@ -438,7 +441,7 @@ function renderOnlineView() {
             <div style="font-size:21px;font-weight:900;color:#7dd3fc;">${modeTitle}</div>
             <div style="font-size:13px;color:var(--muted);">ตั้งชื่อเล่นและเลือกรูปโปรไฟล์จาก 8 เรื่องดัง (ใช้เป็นชุดอีโมจิ 5 ปุ่มในเกมด้วย)</div>
           </div>
-          <button class="btn-secondary" onclick="switchAppMode('${OnlineState.mode}')">◀ กลับโหมดออฟไลน์</button>
+          <button class="btn-secondary" onclick="${OnlineState.mode === 'auction' ? 'openModePicker()' : `switchAppMode('${OnlineState.mode}')`}">◀ ${OnlineState.mode === 'auction' ? 'เลือกโหมด' : 'กลับโหมดออฟไลน์'}</button>
         </div>
 
         <div class="on-grid-2">
@@ -491,7 +494,9 @@ function renderOnlineView() {
   const isHost = OnlineState.role === 'HOST';
   const s = OnlineState.settings;
 
-  const settingsHTML = OnlineState.mode === 'draft'
+  const settingsHTML = OnlineState.mode === 'auction'
+    ? '<p style="margin-top:12px">คนละ 100 ทอง • 20 รอบ • ค่าพลังซ่อนจนจบเกม</p>'
+    : OnlineState.mode === 'draft'
     ? `
       <div style="margin-top:12px;">
         <label style="font-size:12.5px;font-weight:800;color:#fde68a;display:block;margin-bottom:6px;">รูปแบบการดราฟต์ทีม 5v5</label>
