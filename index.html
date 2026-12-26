@@ -407,325 +407,6 @@
       filter: drop-shadow(0 6px 22px rgba(245, 158, 11, 0.55)); word-break: break-word;
     }
     @media (max-width: 800px) { .on-grid-2 { grid-template-columns: 1fr; } }
-    /* ===== TEKKEN-STYLE FULL VS STAGE & ROSTER POP-UP MODAL ===== */
-    .tk-stage-wrap {
-      position: relative;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      min-height: 520px;
-      margin-bottom: 16px;
-      align-items: stretch;
-    }
-
-    .tk-panel {
-      position: relative;
-      min-height: 520px;
-      background: linear-gradient(160deg, rgba(15, 23, 42, 0.92), rgba(7, 11, 24, 0.96));
-      cursor: pointer;
-      overflow: hidden;
-      transition: transform 0.2s ease, box-shadow 0.25s ease;
-      border: 2.5px solid var(--panel-accent);
-      box-shadow: 0 0 28px var(--panel-glow), inset 0 0 40px rgba(0, 0, 0, 0.65);
-    }
-
-    /* สีกรอบตามสไตล์ Tekken 7 (ซ้ายแดง / ขวาฟ้า)
-       หากต้องการสลับกลับเป็น ซ้ายฟ้า / ขวาแดง ให้สลับค่าสี 2 บรรทัดนี้ได้เลย */
-    .tk-panel.p1 {
-      --panel-accent: #ef4444;
-      --panel-glow: rgba(239, 68, 68, 0.42);
-      clip-path: polygon(0 0, 96% 0, 100% 6%, 100% 100%, 4% 100%, 0 94%);
-      border-radius: 6px;
-    }
-
-    .tk-panel.p2 {
-      --panel-accent: #38bdf8;
-      --panel-glow: rgba(56, 189, 248, 0.42);
-      clip-path: polygon(4% 0, 100% 0, 100% 94%, 96% 100%, 0 100%, 0 6%);
-      border-radius: 6px;
-    }
-
-    .tk-panel:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 0 42px var(--panel-glow), inset 0 0 30px rgba(255, 255, 255, 0.08);
-    }
-
-    /* ชั้นภาพตัวละครเต็มแผง + เงาไล่ระดับกันภาพแตกและช่วยให้ตัวอักษรอ่านชัด */
-    .tk-portrait-bg {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      background: radial-gradient(circle at 50% 35%, rgba(30, 41, 59, 0.65), rgba(7, 11, 24, 0.96));
-    }
-
-    .tk-portrait-bg .portrait-layer,
-    .tk-portrait-bg svg,
-    .tk-portrait-bg img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: top center;
-      display: block;
-    }
-
-    .tk-panel::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(6, 10, 22, 0.55) 0%, transparent 28%, transparent 56%, rgba(5, 8, 20, 0.92) 100%);
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    /* ป้ายมุมบน (PLAYER 1 / PLAYER 2 + ประเภทสื่อ) */
-    .tk-top-plate {
-      position: absolute;
-      top: 16px;
-      z-index: 4;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      background: rgba(9, 14, 28, 0.86);
-      border: 1.5px solid var(--panel-accent);
-      border-radius: 6px;
-      box-shadow: 0 0 16px var(--panel-glow);
-      backdrop-filter: blur(6px);
-    }
-    .tk-panel.p1 .tk-top-plate { left: 16px; }
-    .tk-panel.p2 .tk-top-plate { right: 16px; flex-direction: row-reverse; }
-
-    .tk-player-tag {
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 1.5px;
-      color: var(--panel-accent);
-    }
-
-    .tk-media-tag {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      color: #fde68a;
-    }
-
-    /* แถบชื่อตัวละคร + ชื่อเรื่องสไตล์ Rage Art / Rage Drive */
-    .tk-info-bars {
-      position: absolute;
-      bottom: 26px;
-      z-index: 4;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      width: 78%;
-      max-width: 390px;
-    }
-    .tk-panel.p1 .tk-info-bars { left: 0; align-items: flex-start; }
-    .tk-panel.p2 .tk-info-bars { right: 0; align-items: flex-end; }
-
-    .tk-bar-primary, .tk-bar-secondary {
-      background: linear-gradient(90deg, rgba(9, 14, 28, 0.94), rgba(15, 23, 42, 0.72));
-      border-top: 1.5px solid var(--panel-accent);
-      border-bottom: 1.5px solid var(--panel-accent);
-      padding: 8px 18px;
-      width: 100%;
-      backdrop-filter: blur(8px);
-    }
-    .tk-panel.p1 .tk-bar-primary, .tk-panel.p1 .tk-bar-secondary {
-      border-right: 4px solid var(--panel-accent);
-      text-align: left;
-    }
-    .tk-panel.p2 .tk-bar-primary, .tk-panel.p2 .tk-bar-secondary {
-      background: linear-gradient(270deg, rgba(9, 14, 28, 0.94), rgba(15, 23, 42, 0.72));
-      border-left: 4px solid var(--panel-accent);
-      text-align: right;
-    }
-
-    .tk-bar-primary {
-      font-size: 21px;
-      font-weight: 900;
-      color: #ffffff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .tk-bar-secondary {
-      width: 84%;
-      font-size: 13px;
-      font-weight: 700;
-      color: #cbd5e1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .tk-empty-prompt {
-      position: relative;
-      z-index: 3;
-      text-align: center;
-      padding: 20px;
-    }
-    .tk-empty-plus {
-      width: 68px;
-      height: 68px;
-      margin: 0 auto 12px;
-      border-radius: 50%;
-      border: 2px dashed var(--panel-accent);
-      display: grid;
-      place-items: center;
-      font-size: 32px;
-      font-weight: 900;
-      color: var(--panel-accent);
-      background: rgba(15, 23, 42, 0.65);
-    }
-    .tk-empty-label {
-      font-size: 15px;
-      font-weight: 800;
-      color: #e2e8f0;
-    }
-
-    /* โลโก้ VS ขนาดใหญ่ตรงกลางทับรอยต่อ */
-    .tk-vs-center {
-      position: absolute;
-      left: 50%;
-      top: 44%;
-      transform: translate(-50%, -50%);
-      z-index: 6;
-      pointer-events: none;
-      text-align: center;
-    }
-    .tk-vs-text {
-      font-size: clamp(64px, 8vw, 108px);
-      font-weight: 900;
-      font-style: italic;
-      line-height: 1;
-      letter-spacing: -3px;
-      background: linear-gradient(180deg, #ffffff 0%, #7dd3fc 42%, #0284c7 75%, #0f172a 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.85)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.9));
-    }
-
-    /* แผงปุ่มควบคุมกลางล่าง (ตำแหน่งกรอบด่านใน Tekken 7) */
-    .tk-center-dock {
-      position: absolute;
-      left: 50%;
-      bottom: 16px;
-      transform: translateX(-50%);
-      z-index: 7;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      background: rgba(9, 14, 28, 0.9);
-      border: 1.5px solid rgba(253, 224, 71, 0.65);
-      border-radius: 14px;
-      padding: 12px 18px;
-      backdrop-filter: blur(10px);
-      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.75);
-      min-width: 220px;
-    }
-
-    /* แถบข้อความแนะนำด้านล่างสุดเหมือนในภาพตัวอย่าง */
-    .tk-bottom-ticker {
-      background: linear-gradient(90deg, rgba(14, 165, 233, 0.22), rgba(15, 23, 42, 0.92), rgba(239, 68, 68, 0.22));
-      border-top: 1px solid rgba(56, 189, 248, 0.45);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.45);
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #bae6fd;
-      text-align: center;
-      margin-bottom: 14px;
-    }
-
-    /* หน้าต่าง Pop-up เลือกตัวละคร (Roster Modal) */
-    .roster-modal-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 90;
-      background: rgba(4, 7, 18, 0.88);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-    .roster-modal-overlay.active {
-      display: flex;
-      animation: fadeInUp 0.2s ease-out;
-    }
-    .roster-modal-box {
-      width: 100%;
-      max-width: 1080px;
-      max-height: 90vh;
-      display: flex;
-      flex-direction: column;
-      background: #0f172a;
-      border: 2px solid #fde047;
-      border-radius: 18px;
-      padding: 18px;
-      box-shadow: 0 0 45px rgba(0, 0, 0, 0.85);
-    }
-    .roster-modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
-    }
-    .roster-modal-title {
-      font-size: 18px;
-      font-weight: 900;
-      color: #fde047;
-    }
-    .roster-modal-close {
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 800;
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(251, 113, 133, 0.55);
-      background: rgba(220, 38, 38, 0.2);
-      color: #fda4af;
-      cursor: pointer;
-    }
-    .roster-modal-box .roster-grid {
-      max-height: 62vh;
-    }
-
-    /* ปรับสำหรับมือถือแนวตั้ง */
-    @media (max-width: 900px) {
-      .tk-stage-wrap {
-        grid-template-columns: 1fr;
-        gap: 14px;
-        min-height: auto;
-      }
-      .tk-panel {
-        min-height: 310px;
-        clip-path: none !important;
-        border-radius: 14px;
-      }
-      .tk-vs-center {
-        position: static;
-        transform: none;
-        margin: -6px 0;
-      }
-      .tk-vs-text { font-size: 54px; }
-      .tk-center-dock {
-        position: static;
-        transform: none;
-        margin-top: 4px;
-        width: 100%;
-      }
-    }
   </style>
 </head>
 <body>
@@ -778,61 +459,24 @@
   <main class="container">
     <!-- 1v1 SELECTION VIEW -->
     <section id="selectionView">
-      <div class="tk-stage-wrap">
-        <!-- PLAYER 1 (ฝั่งซ้าย) -->
-        <div class="tk-panel p1" id="slotP1" onclick="openRosterModal(1)">
-          <div class="tk-top-plate">
-            <span class="tk-player-tag">PLAYER 1</span>
-            <span class="tk-media-tag" id="p1MediaTag">รอเลือก</span>
-          </div>
-          <div class="tk-portrait-bg" id="p1Portrait">
-            <div class="tk-empty-prompt">
-              <div class="tk-empty-plus">+</div>
-              <div class="tk-empty-label">คลิกเพื่อเลือกนักสู้ฝั่งซ้าย (P1)</div>
-            </div>
-          </div>
-          <div class="tk-info-bars" id="p1Info">
-            <div class="tk-bar-primary">เลือกตัวละครฝั่งซ้าย</div>
-            <div class="tk-bar-secondary">คลิกที่กรอบนี้เพื่อเปิดรายชื่อตัวละคร</div>
-          </div>
+      <div class="vs-stage">
+        <div class="fighter-slot p1 active-pick" id="slotP1" onclick="setActiveSlot(1)">
+          <span class="slot-label">PLAYER 1 (ฝั่งซ้าย)</span>
+          <div class="portrait-box" id="p1Portrait"><span style="color:var(--muted)">P1</span></div>
+          <div class="fighter-info" id="p1Info"><div class="fighter-name">เลือกตัวละครฝั่งซ้าย</div><div class="fighter-series">คลิกเลือกจากฐานข้อมูลด้านล่าง</div></div>
         </div>
-
-        <!-- โลโก้ VS ตรงกลาง -->
-        <div class="tk-vs-center">
-          <div class="tk-vs-text">VS</div>
-        </div>
-
-        <!-- PLAYER 2 (ฝั่งขวา) -->
-        <div class="tk-panel p2" id="slotP2" onclick="openRosterModal(2)">
-          <div class="tk-top-plate">
-            <span class="tk-player-tag">PLAYER 2</span>
-            <span class="tk-media-tag" id="p2MediaTag">รอเลือก</span>
-          </div>
-          <div class="tk-portrait-bg" id="p2Portrait">
-            <div class="tk-empty-prompt">
-              <div class="tk-empty-plus">+</div>
-              <div class="tk-empty-label">คลิกเพื่อเลือกนักสู้ฝั่งขวา (P2)</div>
-            </div>
-          </div>
-          <div class="tk-info-bars" id="p2Info">
-            <div class="tk-bar-primary">เลือกตัวละครฝั่งขวา</div>
-            <div class="tk-bar-secondary">คลิกที่กรอบนี้เพื่อเปิดรายชื่อตัวละคร</div>
-          </div>
-        </div>
-
-        <!-- ปุ่มควบคุมกลางล่าง -->
-        <div class="tk-center-dock">
+        <div class="vs-center">
+          <div class="vs-emblem">VS</div>
           <button id="btnStartBattle" class="btn-battle hidden" onclick="startBattle()">⚔️ เริ่มประลอง</button>
           <button id="btnRandomGuess" class="btn-random" onclick="randomGuessMatchup()">🎲 สุ่มคู่ทายผล</button>
         </div>
+        <div class="fighter-slot p2" id="slotP2" onclick="setActiveSlot(2)">
+          <span class="slot-label">PLAYER 2 (ฝั่งขวา)</span>
+          <div class="portrait-box" id="p2Portrait"><span style="color:var(--muted)">P2</span></div>
+          <div class="fighter-info" id="p2Info"><div class="fighter-name">เลือกตัวละครฝั่งขวา</div><div class="fighter-series">คลิกเลือกจากฐานข้อมูลด้านล่าง</div></div>
+        </div>
       </div>
 
-      <!-- แถบข้อความแนะนำด้านล่างสุด -->
-      <div class="tk-bottom-ticker">
-        💡 คลิกที่กรอบฝั่งซ้าย (PLAYER 1) หรือฝั่งขวา (PLAYER 2) เพื่อเปิดหน้าต่างเลือกตัวละครจากฐานข้อมูล • ระดับพลังจะถูกซ่อนไว้จนกว่าจะเริ่มประลอง
-      </div>
-
-      <!-- แผงทายผล (โผล่เมื่อกดปุ่ม 🎲 สุ่มคู่ทายผล) -->
       <div class="guess-panel" id="guessPanel">
         <div class="guess-title">🤔 สุ่มคู่ตัวละครที่ตัวคูณสเกลใกล้เคียงกันแล้ว — คุณทายว่าฝ่ายไหนจะชนะ?</div>
         <div class="guess-options">
@@ -842,28 +486,18 @@
         </div>
       </div>
 
-      <!-- หน้าต่าง POP-UP เลือกตัวละคร (เปิดเมื่อคลิก P1 หรือ P2) -->
-      <div class="roster-modal-overlay" id="rosterModal" onclick="if(event.target===this) closeRosterModal()">
-        <div class="roster-modal-box">
-          <div class="roster-modal-head">
-            <div class="roster-modal-title" id="rosterModalTitle">เลือกตัวละครฝั่งซ้าย (PLAYER 1)</div>
-            <button class="roster-modal-close" onclick="closeRosterModal()">✕ ปิดหน้าต่าง</button>
+      <div class="roster-panel">
+        <div class="roster-controls">
+          <div class="search-wrap"><span class="search-icon">🔍</span><input type="text" id="searchInput" class="search-input" placeholder="ค้นหาชื่อตัวละคร หรือชื่อเรื่อง..."></div>
+          <div class="filter-pills" id="mediaFilters">
+            <button class="filter-btn active" data-media="ALL">ทั้งหมด</button>
+            <button class="filter-btn" data-media="Anime">Anime</button>
+            <button class="filter-btn" data-media="Manga">Manga</button>
+            <button class="filter-btn" data-media="Light Novel">Light Novel</button>
+            <button class="filter-btn" data-media="Manhwa">Manhwa</button>
           </div>
-          <div class="roster-controls">
-            <div class="search-wrap">
-              <span class="search-icon">🔍</span>
-              <input type="text" id="searchInput" class="search-input" placeholder="ค้นหาชื่อตัวละคร หรือชื่อเรื่อง...">
-            </div>
-            <div class="filter-pills" id="mediaFilters">
-              <button class="filter-btn active" data-media="ALL">ทั้งหมด</button>
-              <button class="filter-btn" data-media="Anime">Anime</button>
-              <button class="filter-btn" data-media="Manga">Manga</button>
-              <button class="filter-btn" data-media="Light Novel">Light Novel</button>
-              <button class="filter-btn" data-media="Manhwa">Manhwa</button>
-            </div>
-          </div>
-          <div class="roster-grid" id="rosterGrid"></div>
         </div>
+        <div class="roster-grid" id="rosterGrid"></div>
       </div>
     </section>
 
@@ -1834,63 +1468,23 @@
       updateFloatingDock(); renderRoster();
     }
     function pickGuess(side) { AnimeSFX.play('selectChar'); userGuess = side; ['btnGuessP1','btnGuessDraw','btnGuessP2'].forEach((id,i)=>document.getElementById(id).classList.toggle('picked', (i===0&&side===1)||(i===1&&side===0)||(i===2&&side===2))); document.getElementById('btnStartBattle').classList.remove('hidden'); updateFloatingDock(); }
-        const d = document.getElementById('floatingBattleDock');
+    function updateFloatingDock() {
+      const d = document.getElementById('floatingBattleDock');
       const ready = selectedP1 && selectedP2 && (!guessMode || userGuess !== null) && document.getElementById('selectionView').style.display !== 'none';
       if (ready) { document.getElementById('floatingDockNames').textContent = `${selectedP1.name} VS ${selectedP2.name}`; d.classList.add('visible'); }
       else d.classList.remove('visible');
     }
-    function openRosterModal(slot) {
-      AnimeSFX.play('scouterBeep');
-      setActiveSlot(slot);
-      const titleEl = document.getElementById('rosterModalTitle');
-      if (titleEl) {
-        titleEl.textContent = slot === 1
-          ? '🔴 เลือกนักสู้ฝั่งซ้าย (PLAYER 1)'
-          : '🔵 เลือกนักสู้ฝั่งขวา (PLAYER 2)';
-      }
-      document.getElementById('rosterModal').classList.add('active');
-      renderRoster();
-      setTimeout(() => {
-        const inp = document.getElementById('searchInput');
-        if (inp) inp.focus();
-      }, 60);
-    }
-
-    function closeRosterModal() {
-      const m = document.getElementById('rosterModal');
-      if (m) m.classList.remove('active');
-    }
-
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeRosterModal();
-    });
-
     function selectCharacter(id) {
-      const c = CHARACTERS.find(x => x.id === id);
-      if (!c) return;
-      AnimeSFX.play('selectChar');
-      resetGuessMode();
-      if (activeSlot === 1) {
-        selectedP1 = c;
-        renderSlot(1, c);
-      } else {
-        selectedP2 = c;
-        renderSlot(2, c);
-      }
+      const c = CHARACTERS.find(x => x.id === id); if (!c) return;
+      AnimeSFX.play('selectChar'); resetGuessMode();
+      if (activeSlot === 1) { selectedP1 = c; renderSlot(1, c); if (!selectedP2) setActiveSlot(2); }
+      else { selectedP2 = c; renderSlot(2, c); if (!selectedP1) setActiveSlot(1); }
       document.getElementById('btnStartBattle').classList.toggle('hidden', !(selectedP1 && selectedP2));
-      closeRosterModal();
-      renderRoster();
+      updateFloatingDock(); renderRoster();
     }
-
     function renderSlot(slot, c) {
       document.getElementById(`p${slot}Portrait`).innerHTML = renderPortraitHTML(c);
-      const mTag = document.getElementById(`p${slot}MediaTag`);
-      if (mTag) mTag.textContent = c.media;
-      document.getElementById(`p${slot}Info`).innerHTML = `
-        <div class="tk-bar-primary">${c.name}</div>
-        <div class="tk-bar-secondary">${c.series} • คลิกเพื่อเปลี่ยนตัว</div>
-      `;
-    }
+      document.getElementById(`p${slot}Info`).innerHTML = `<div class="fighter-name">${c.name}</div><div class="fighter-series">${c.series}</div><span class="pill">${c.media}</span>`;
     }
     function renderRoster() {
       const q = searchQuery.trim().toLowerCase();
@@ -2112,13 +1706,10 @@
       AnimeSFX.play('selectChar'); clearTimeout(draftBattleTimer); closeDraftPickModal(); closeWinnerPopup();
       selectedP1=null; selectedP2=null; activeSlot=1; resetGuessMode(); searchQuery=''; currentMedia='ALL';
       document.getElementById('searchInput').value='';
-      closeRosterModal();
-      document.getElementById('p1Portrait').innerHTML = '<div class="tk-empty-prompt"><div class="tk-empty-plus">+</div><div class="tk-empty-label">คลิกเพื่อเลือกนักสู้ฝั่งซ้าย (P1)</div></div>';
-      document.getElementById('p1MediaTag').textContent = 'รอเลือก';
-      document.getElementById('p1Info').innerHTML = '<div class="tk-bar-primary">เลือกตัวละครฝั่งซ้าย</div><div class="tk-bar-secondary">คลิกที่กรอบนี้เพื่อเปิดรายชื่อตัวละคร</div>';
-      document.getElementById('p2Portrait').innerHTML = '<div class="tk-empty-prompt"><div class="tk-empty-plus">+</div><div class="tk-empty-label">คลิกเพื่อเลือกนักสู้ฝั่งขวา (P2)</div></div>';
-      document.getElementById('p2MediaTag').textContent = 'รอเลือก';
-      document.getElementById('p2Info').innerHTML = '<div class="tk-bar-primary">เลือกตัวละครฝั่งขวา</div><div class="tk-bar-secondary">คลิกที่กรอบนี้เพื่อเปิดรายชื่อตัวละคร</div>';
+      document.getElementById('p1Portrait').innerHTML='<span style="color:var(--muted)">P1</span>';
+      document.getElementById('p1Info').innerHTML='<div class="fighter-name">เลือกตัวละครฝั่งซ้าย</div><div class="fighter-series">คลิกเลือกจากฐานข้อมูลด้านล่าง</div>';
+      document.getElementById('p2Portrait').innerHTML='<span style="color:var(--muted)">P2</span>';
+      document.getElementById('p2Info').innerHTML='<div class="fighter-name">เลือกตัวละครฝั่งขวา</div><div class="fighter-series">คลิกเลือกจากฐานข้อมูลด้านล่าง</div>';
       document.getElementById('btnStartBattle').classList.add('hidden');
       draftPhase='IDLE'; draftPlayerTeam=[]; draftBotTeam=[]; draftMatchResults=[];
       navHistory=['1v1']; navIndex=0; applyNavView('1v1'); renderRoster();
