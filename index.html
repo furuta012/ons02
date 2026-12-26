@@ -1599,7 +1599,7 @@ function playCharacterVoice(charName) {
       currentVoiceAudio.currentTime = 0;
     }
 
-    currentVoiceAudio = new Audio(voiceUrl);
+    currentVoiceAudio = new Audio(voiceUrl + '?v=2');
     currentVoiceAudio.volume = 0.85; // ปรับระดับเสียง (0.0 - 1.0)
     currentVoiceAudio.play().catch(e => {
       console.log('เสียงเล่นไม่ได้:', e);
@@ -1932,7 +1932,7 @@ function playCharacterVoice(charName) {
     function rerollDraftPool() { if (draftRerollsLeft<=0) return; draftRerollsLeft--; AnimeSFX.play('randomRoll'); const used = new Set([...draftPlayerTeam.map(x=>x.id),...draftBotTeam.map(x=>x.id),...draftPool.map(x=>x.id)]); const n = shuffleArr(getDraftTierCandidates(draftQuotas[draftRound], used)).slice(0,5); if (n.length) draftPool=n; openDraftPickModal(); }
     function pickDraftCharacter(id) {
       const p = draftPool.find(x=>x.id===id); if (!p) return;
-      AnimeSFX.play('selectChar'); closeDraftPickModal(); draftPlayerTeam.push({...p});
+      if (!playCharacterVoice(p.name)) AnimeSFX.play('selectChar'); closeDraftPickModal(); draftPlayerTeam.push({...p});
       const used = new Set([...draftPlayerTeam.map(x=>x.id),...draftBotTeam.map(x=>x.id)]);
       const bc = shuffleArr(getDraftTierCandidates(draftQuotas[draftRound], used));
       if (bc.length) draftBotTeam.push({...bc[0]});
@@ -2026,7 +2026,7 @@ function playCharacterVoice(charName) {
 
     function pickSuddenDeath(id) {
       const pChar = suddenDeathPool.find(x=>x.id===id); if (!pChar) return;
-      closeDraftPickModal();
+      playCharacterVoice(pChar.name); closeDraftPickModal();
       const used = new Set([...draftPlayerTeam.map(x=>x.id),...draftBotTeam.map(x=>x.id), pChar.id]);
       const bChar = shuffleArr(getDraftTierCandidates(getScaleTier(pChar.ons).mult, used))[0] || CHARACTERS[0];
       runDraftClash(pChar, bChar, '⚡ SUDDEN DEATH', () => {

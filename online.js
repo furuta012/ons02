@@ -760,7 +760,7 @@ function check1v1BanReady() {
 
 function submitOnline1v1Pick(charId) {
   if (Online1v1.phase !== 'PICK' || Online1v1.myPickId) return;
-  AnimeSFX.play('selectChar');
+  if (!playCharacterVoice(CHARACTERS.find(c => c.id === charId)?.name)) AnimeSFX.play('selectChar');
   Online1v1.myPickId = charId;
   sendOnlinePacket({ type: 'P1V1_PICK', charId });
   if (OnlineState.role === 'HOST') checkHostResolve1v1Round();
@@ -1208,7 +1208,7 @@ function pickOnlineDraftChar(charId) {
   if (OnlineDraft.phase !== 'DRAFTING' || OnlineDraft.myPickedThisRound) return;
   const ch = CHARACTERS.find(c => c.id === charId);
   if (!ch) return;
-  AnimeSFX.play('selectChar');
+  if (!playCharacterVoice(ch.name)) AnimeSFX.play('selectChar');
   OnlineDraft.myTeam.push({ ...ch });
   OnlineDraft.myPickedThisRound = true;
   sendOnlinePacket({ type: 'DRAFT_PICK', round: OnlineDraft.round, charId });
@@ -1432,7 +1432,7 @@ function hostStartOnlineSuddenDeath() {
 
 function pickOnlineSuddenDeath(charId) {
   if (OnlineDraft.phase !== 'SUDDEN_DEATH' || OnlineDraft.mySdPickId) return;
-  AnimeSFX.play('selectChar');
+  if (!playCharacterVoice(CHARACTERS.find(c => c.id === charId)?.name)) AnimeSFX.play('selectChar');
   OnlineDraft.mySdPickId = charId;
   sendOnlinePacket({ type: 'DRAFT_SD_PICK', charId });
   if (OnlineState.role === 'HOST') hostCheckSdReady();
