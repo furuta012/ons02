@@ -1,0 +1,179 @@
+/* โหมดประมูล 20 รอบ (ใช้ร่วมกับ index.html และ online.js) */
+(() => {
+  // [จำนวนในเกม, ONS สูงสุด, ราคาเปิด, เคาะขั้นต่ำ]
+  const TIERS = [[4,500,1,1],[4,10000,3,1],[4,35000,6,1],[5,350000,11,2],[2,650000,18,2],[1,Infinity,25,3]];
+  const CAP = 40, ROUNDS = 20, BONUS = 500;
+  const STARS = /Gokuu|Saitama|Rimuru|Gojou|Luffy/;
+  let S = null, me = 0, online = false, timer = null, H = null, shown = '', revealTimer = null;
+
+  const $ = id => document.getElementById(id);
+  const char = id => CHARACTERS.find(c => c.id === id);
+  const tierOf = c => TIERS.findIndex(t => c.ons <= t[1]);
+  const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const send = p => online && sendOnlinePacket(p);
+
+  document.head.insertAdjacentHTML('beforeend', `<style>
+  #auc{position:fixed;inset:0;z-index:95;background:#070b18;color:#e2e8f0;overflow:auto;padding:16px;display:none;text-align:center}
+  #auc .box{max-width:900px;margin:auto}
+  #auc button{font:800 14px inherit;font-family:inherit;padding:10px 18px;margin:4px;border-radius:999px;border:1px solid #fde047;background:#1e293b;color:#fde68a;cursor:pointer}
+  #auc button:disabled{opacity:.35;cursor:default}
+  #auc .row{display:grid;grid-template-columns:1fr 240px 1fr;gap:12px;align-items:start}
+  #auc .side{border:1px solid #ef4444;border-radius:12px;padding:10px;font-size:13px}
+  #auc .side+div+.side{border-color:#38bdf8}
+  #auc .pic{height:320px;border-radius:12px;overflow:hidden;position:relative}
+  #auc .pic>*{width:100%;height:100%;object-fit:cover}
+  #auc .big{font-size:24px;font-weight:900;color:#fde047;margin:6px}
+  #auc .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:700px){#auc .row{grid-template-columns:1fr 1fr}#auc .row>div:nth-child(2){grid-column:1/-1;grid-row:1}#auc .pic{height:240px}}
+  </style>`);
+  document.body.insertAdjacentHTML('beforeend', '<div id="auc"></div>');
+  const btn = document.createElement('button');
+  btn.className = 'btn-sound'; btn.textContent = '🏛️ โหมดประมูล'; btn.onclick = () => menu();
+  $('btnSoundToggle').before(btn);
+
+  function screen(html) { $('auc').style.display = 'block'; $('auc').innerHTML = `<div class="box">${html}</div>`; }
+  function stop() { clearInterval(timer); clearTimeout(revealTimer); S = H = null; shown = ''; }
+  function menu(note = '') {
+    stop();
+    const linked = OnlineState.conn && OnlineState.conn.open;
+    screen(`<h2>🏛️ ประมูลยอดขุนพล 20 รอบ</h2><p>${note || 'คนละ 100 ทอง ค่าพลังซ่อนไว้จนจบเกม'}</p>
+      <button onclick="Auction.start(false)">🤖 เล่นกับบอท</button>
+      <button onclick="Auction.start(true)" ${linked && OnlineState.role === 'HOST' ? '' : 'disabled'}>🌐 เริ่มกับเพื่อน</button>
+      <button onclick="Auction.close()">✕ ปิด</button>
+      <p style="font-size:12px">เล่นออนไลน์: สร้าง/เข้าห้องจากเมนูออนไลน์เดิมให้เชื่อมต่อก่อน แล้วเจ้าของห้องกดปุ่มโหมดประมูล</p>`);
+  }
+
+  /* ---------- ฝั่งเจ้าของเกม (Host หรือเล่นกับบอท) ---------- */
+  function start(isOnline) {
+    stop(); online = isOnline; me = 0;
+    const decks = TIERS.map((_, i) => mix(CHARACTERS.filter(c => c.ons >= 0 && tierOf(c) === i).map(c => c.id)));
+    H = { decks, slots: mix(TIERS.flatMap((t, i) => Array(t[0]).fill(i))) };
+    S = { round: 0, gold: [100, 100], team: [[], []] };
+    next(); timer = setInterval(tick, 1000);
+  }
+  function next() {
+    if (S.round >= ROUNDS) { S.done = true; clearInterval(timer); return push(); }
+    S.round++; H.retry = 0; draw();
+  }
+  function draw() {
+    Object.assign(S, { id: H.decks[H.slots[S.round - 1]].pop(), price: 0, leader: null, passed: [false, false], wait: 3, left: 10, msg: S.msg || '' });
+    const c = char(S.id), t = TIERS[tierOf(c)];
+    // บอทตั้งเพดานจากราคาเปิดและชื่อเสียงเท่านั้น ไม่อ่าน ONS
+    const allowance = 25 * Math.ceil(S.round / 5) - (100 - S.gold[1]);
+    H.botMax = Math.min(CAP, S.gold[1], allowance, Math.round(t[2] * (1.1 + Math.random() * 0.8) * (STARS.test(c.name) ? 1.4 : 1)));
+    push();
+  }
+  const nextBid = extra => { const t = TIERS[tierOf(char(S.id))]; return S.leader === null ? t[2] + (extra || 0) : S.price + (extra || t[3]); };
+  function bid(p, amt) {
+    if (S.done || S.wait > 0 || S.passed[p] || S.leader === p) return;
+    if (amt < nextBid() || amt > Math.min(CAP, S.gold[p])) return;
+    S.price = amt; S.leader = p; S.msg = '';
+    if (S.left <= 3) S.left += 3;
+    if (S.passed[1 - p]) return sell();
+    push();
+  }
+  function pass(p) {
+    if (S.done || S.wait > 0 || S.leader === p) return;
+    S.passed[p] = true;
+    if (S.leader !== null) return sell();
+    if (S.passed[1 - p]) return sell();
+    push();
+  }
+  function sell() {
+    const p = S.leader;
+    if (p === null) {
+      // ไม่มีคนเอา: เปลี่ยนตัวในระดับเดิม ได้ไม่เกิน 2 ครั้งต่อรอบ กันวนไม่จบ
+      S.msg = 'ไม่มีผู้ประมูล ตัวละครหลุด';
+      const tier = H.slots[S.round - 1];
+      if (H.retry++ < 2 && H.decks[tier].length > H.slots.slice(S.round).filter(x => x === tier).length) return draw();
+      return next();
+    }
+    S.gold[p] -= S.price; S.team[p].push(S.id);
+    S.msg = `🔨 ${char(S.id).name} ขายให้ {${p}} ราคา ${S.price} ทอง`;
+    next();
+  }
+  function tick() {
+    if (online && !(OnlineState.conn && OnlineState.conn.open)) return menu('การเชื่อมต่อหลุด');
+    if (S.wait > 0) { S.wait--; return push(); }
+    if (!online && !S.passed[1] && S.leader !== 1) {
+      const n = nextBid(), bluff = TIERS[tierOf(char(S.id))][2] === 1 && S.price >= 5;
+      if (bluff || n > H.botMax) { pass(1); }
+      else if (Math.random() < 0.4 || S.left <= 2) bid(1, n);
+    }
+    if (S.done || S.wait > 0) return;
+    if (--S.left <= 0) return sell();
+    push();
+  }
+  function push() { send({ type: 'AUC_STATE', S }); render(); }
+
+  /* ---------- หน้าจอ ---------- */
+  const who = p => p === me ? 'คุณ' : online ? 'คู่แข่ง' : 'บอท';
+  function render() {
+    if (S.done) return reveal();
+    const c = char(S.id), t = TIERS[tierOf(c)], o = 1 - me;
+    if (!$('aucPic')) {
+      screen(`<button onclick="Auction.quit()">✕ ออก</button><div class="big" id="aucHead"></div><div id="aucMsg"></div>
+        <div class="row"><div class="side" id="aucA"></div><div><div class="pic" id="aucPic"></div><div id="aucName"></div></div><div class="side" id="aucB"></div></div>
+        <div class="big" id="aucPrice"></div><div id="aucBtns"></div>${online ? renderEmojiBarHTML() : ''}`);
+      shown = '';
+    }
+    if (shown !== S.id) {
+      shown = S.id; $('aucPic').innerHTML = renderPortraitHTML(c);
+      $('aucName').innerHTML = `<b>${c.name}</b><br><small>${c.series} • ${c.media}</small><br>??? / 1,000,000`;
+      playCharacterVoice(c.name); AnimeSFX.play('scouterBeep');
+    }
+    $('aucHead').textContent = `รอบ ${S.round}/${ROUNDS} • ${S.wait > 0 ? 'เตรียมตัว' : '⏳ ' + S.left}`;
+    $('aucMsg').textContent = S.msg.replace(/\{(\d)\}/, (_, p) => who(+p));
+    const side = p => `<b>${who(p)}</b><div class="big">💰 ${S.gold[p]}</div>${S.passed[p] ? '🛑 ผ่าน<br>' : ''}${S.team[p].map(id => char(id).name).join('<br>')}`;
+    $('aucA').innerHTML = side(me); $('aucB').innerHTML = side(o);
+    $('aucPrice').textContent = S.leader === null ? `ราคาเปิด ${t[2]} ทอง` : `${S.price} ทอง • ${who(S.leader)} นำอยู่`;
+    const off = S.wait > 0 || S.passed[me] || S.leader === me;
+    const b = (label, amt) => `<button ${off || amt > Math.min(CAP, S.gold[me]) ? 'disabled' : ''} onclick="Auction.bid(${amt})">${label} (${amt})</button>`;
+    const html = b('ขั้นต่ำ', nextBid()) + b('+3', nextBid(3)) + b('+5', nextBid(5)) + `<button ${off ? 'disabled' : ''} onclick="Auction.pass()">🛑 ผ่าน</button>`;
+    if ($('aucBtns').dataset.h !== html) { $('aucBtns').innerHTML = html; $('aucBtns').dataset.h = html; }
+  }
+
+  function reveal() {
+    const o = 1 - me, sum = [0, 0];
+    screen(`<h2>🎬 Grand Reveal</h2><div class="cards">${[me, o].map(p => `<div><b>${who(p)}</b><div class="big" id="sum${p}">0</div><div id="list${p}"></div></div>`).join('')}</div><div id="aucEnd"></div>`);
+    const queue = [];
+    for (let i = 0; i < ROUNDS; i++) [me, o].forEach(p => S.team[p][i] !== undefined && queue.push([p, char(S.team[p][i])]));
+    const add = (p, n, text, color) => { sum[p] += n; $('sum' + p).textContent = sum[p].toLocaleString(); $('list' + p).insertAdjacentHTML('beforeend', `<div style="color:${color};animation:fadeInUp .3s">${text} +${n.toLocaleString()}</div>`); };
+    const step = () => {
+      const item = queue.shift();
+      if (item) {
+        const [p, c] = item; add(p, c.ons, c.name, getScaleTier(c.ons).color); AnimeSFX.play('scouterBeep');
+        revealTimer = setTimeout(step, 600); return;
+      }
+      [me, o].forEach(p => add(p, S.gold[p] * BONUS, `💰 ทองเหลือ ${S.gold[p]}`, '#fde047'));
+      const draw = sum[me] === sum[o], w = sum[me] >= sum[o] ? me : o;
+      const best = S.team[w].map(char).sort((a, b) => b.ons - a.ons)[0];
+      $('aucEnd').innerHTML = `<div class="big">${draw ? '🤝 เสมอ' : w === me ? '🏆 คุณชนะ!' : '💀 คุณแพ้'} (ต่างกัน ${Math.abs(sum[me] - sum[o]).toLocaleString()})</div>
+        ${best ? `<div class="pic" style="width:176px;height:236px;margin:auto">${renderPortraitHTML(best)}</div>` : ''}
+        <button onclick="Auction.menu()">เล่นอีกครั้ง</button><button onclick="Auction.close()">✕ ปิด</button>`;
+      $('aucEnd').scrollIntoView({ behavior: 'smooth' });
+      if (!draw && soundEnabled) {
+        const fallback = () => AnimeSFX.play(w === me ? 'victory' : 'draftRoundLose');
+        new Audio(`./voices/${w === me ? 'gojo' : 'goku'}.mp3?v=2`).play().catch(fallback);
+      }
+    };
+    step();
+  }
+
+  /* ---------- ออนไลน์: ต่อยอดตัวรับข้อมูลเดิม ---------- */
+  const original = window.handleOnlinePacket;
+  window.handleOnlinePacket = data => {
+    if (data.type === 'AUC_STATE' && OnlineState.role === 'GUEST') {
+      if (!online || !S || (S.done && !data.S.done)) { stop(); online = true; me = 1; $('auc').innerHTML = ''; }
+      const wasDone = S && S.done;
+      S = data.S; if (!wasDone) render();
+    } else if (data.type === 'AUC_ACT' && OnlineState.role === 'HOST') {
+      if (H && online && data.round === S.round && data.id === S.id) data.amt ? bid(1, data.amt) : pass(1);
+    } else if (data.type === 'AUC_QUIT') menu('อีกฝ่ายออกจากโหมดประมูล');
+    else original(data);
+  };
+
+  const act = amt => me === 0 ? (amt ? bid(0, amt) : pass(0)) : send({ type: 'AUC_ACT', amt, round: S.round, id: S.id });
+  const close = () => { stop(); $('auc').style.display = 'none'; $('auc').innerHTML = ''; };
+  window.Auction = { start, menu, close, bid: act, pass: () => act(0), quit: () => { send({ type: 'AUC_QUIT' }); close(); } };
+})();
