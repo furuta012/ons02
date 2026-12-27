@@ -1,3 +1,4 @@
+```html
 <!doctype html>
 <html lang="th">
 <head>
@@ -5,15 +6,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ONS 2.1 Arena — สนามประลองเปรียบเทียบพลังตัวละคร</title>
   <link rel="icon" type="image/png" href="./logo.png?v=2">
-<link rel="apple-touch-icon" href="./logo.png?v=2">
+  <link rel="apple-touch-icon" href="./logo.png?v=2">
+
+  <!-- 1. Google Fonts: Kanit (เนื้อหาอ่านง่าย) + Chakra Petch (หัวข้อสไตล์เกมต่อสู้อนาคต) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Kanit:wght@300;400;600;700;800&display=swap">
+
+  <!-- 2. สคริปต์ PeerJS สำหรับ WebRTC P2P ออนไลน์ -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
-<link rel="stylesheet" href="./style.css?v=5">
+
+  <!-- 3. สไตล์ชีตหลัก -->
+  <link rel="stylesheet" href="./style.css?v=6">
 </head>
 <body>
 
+  <!-- พื้นหลังและบรรยากาศสนามประลอง -->
   <div class="arena-bg" aria-hidden="true">
     <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-      <defs><linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#070d1f"/><stop offset="40%" stop-color="#14234a"/><stop offset="75%" stop-color="#8b4222"/><stop offset="100%" stop-color="#f6c978"/></linearGradient></defs>
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#070d1f"/>
+          <stop offset="40%" stop-color="#14234a"/>
+          <stop offset="75%" stop-color="#8b4222"/>
+          <stop offset="100%" stop-color="#f6c978"/>
+        </linearGradient>
+      </defs>
       <rect width="1440" height="900" fill="url(#skyGrad)"/>
       <rect x="684" y="486" width="72" height="32" rx="6" fill="#7f1d1d" stroke="#fde047" stroke-width="1.5"/>
       <text x="720" y="508" text-anchor="middle" fill="#fde047" font-size="18" font-weight="900" font-family="serif">天下</text>
@@ -22,9 +40,12 @@
   </div>
   <div class="arena-vignette" aria-hidden="true"></div>
 
+  <!-- แถบนำทางด้านบน -->
   <header class="topbar">
     <div class="brand">
-      <div class="brand-emblem" style="padding:0;overflow:hidden;background:#090e1c;">   <img src="./logo.png" alt="ONS 2.1 Arena Logo" style="width:100%;height:100%;object-fit:cover;display:block;"> </div>
+      <div class="brand-emblem" style="padding:0;overflow:hidden;background:#090e1c;">
+        <img src="./logo.png" alt="ONS 2.1 Arena Logo" style="width:100%;height:100%;object-fit:cover;display:block;">
+      </div>
       <div>
         <h1>ONS 2.1 — สนามประลองยุทธภพ</h1>
         <div class="brand-sub">Canon Battle History • 1v1 Arena • 5v5 Draft Mode (GSE)</div>
@@ -33,8 +54,8 @@
     <div class="topbar-right">
       <nav class="mode-nav">
         <button id="btnNavHome" class="nav-hist-btn" onclick="resetAppHome()" title="รีเซ็ตและกลับหน้าหลัก">🏠 หน้าหลัก</button>
-        <button id="btnNavBack" class="nav-hist-btn" onclick="navStep(-1)" disabled>◀</button>
-        <button id="btnNavFwd" class="nav-hist-btn" onclick="navStep(1)" disabled>▶</button>
+        <button id="btnNavBack" class="nav-hist-btn" onclick="navStep(-1)" disabled title="ย้อนกลับ">◀</button>
+        <button id="btnNavFwd" class="nav-hist-btn" onclick="navStep(1)" disabled title="ไปข้างหน้า">▶</button>
         <div class="mode-dropdown" id="dropMode1v1">
           <button id="btnMode1v1" class="mode-nav-btn active" onclick="toggleModeDropdown('dropMode1v1', event)">⚔️ ประลองปกติ 1v1 ▾</button>
           <div class="mode-dropdown-menu">
@@ -63,13 +84,17 @@
       <div class="tk-stage-wrap">
         <div class="tk-panel p1" id="slotP1" role="button" tabindex="0" onclick="openRosterModal(1)">
           <div class="tk-top-plate"><span class="tk-player-tag">PLAYER 1</span><span class="tk-media-tag" id="p1MediaTag">รอเลือก</span></div>
-          <div class="tk-portrait-bg" id="p1Portrait"><div class="tk-empty-prompt"><div class="tk-empty-plus">+</div><div class="tk-empty-label">คลิกเพื่อเลือกนักสู้ฝั่งซ้าย (P1)</div></div></div>
+          <div class="tk-portrait-bg" id="p1Portrait">
+            <div class="tk-empty-prompt"><div class="tk-empty-plus">+</div><div class="tk-empty-label">คลิกเพื่อเลือกนักสู้ฝั่งซ้าย (P1)</div></div>
+          </div>
           <div class="tk-info-bars" id="p1Info"><div class="tk-bar-primary">เลือกตัวละครฝั่งซ้าย</div><div class="tk-bar-secondary">คลิกที่กรอบนี้เพื่อเปิดรายชื่อตัวละคร</div></div>
         </div>
         <div class="tk-vs-center"><div class="tk-vs-text">VS</div></div>
         <div class="tk-panel p2" id="slotP2" role="button" tabindex="0" onclick="openRosterModal(2)">
           <div class="tk-top-plate"><span class="tk-player-tag">PLAYER 2</span><span class="tk-media-tag" id="p2MediaTag">รอเลือก</span></div>
-          <div class="tk-portrait-bg" id="p2Portrait"><div class="tk-empty-prompt"><div class="tk-empty-plus">+</div><div class="tk-empty-label">คลิกเพื่อเลือกนักสู้ฝั่งขวา (P2)</div></div></div>
+          <div class="tk-portrait-bg" id="p2Portrait">
+            <div class="tk-empty-prompt"><div class="tk-empty-plus">+</div><div class="tk-empty-label">คลิกเพื่อเลือกนักสู้ฝั่งขวา (P2)</div></div>
+          </div>
           <div class="tk-info-bars" id="p2Info"><div class="tk-bar-primary">เลือกตัวละครฝั่งขวา</div><div class="tk-bar-secondary">คลิกที่กรอบนี้เพื่อเปิดรายชื่อตัวละคร</div></div>
         </div>
         <div class="tk-center-dock">
@@ -77,7 +102,6 @@
           <button id="btnRandomGuess" class="btn-random" onclick="randomGuessMatchup()">🎲 สุ่มคู่ทายผล</button>
         </div>
       </div>
-
 
       <div class="guess-panel" id="guessPanel">
         <div class="guess-title">🤔 สุ่มคู่ตัวละครที่ตัวคูณสเกลใกล้เคียงกันแล้ว — คุณทายว่าฝ่ายไหนจะชนะ?</div>
@@ -95,15 +119,15 @@
             <button class="roster-modal-close" onclick="closeRosterModal()">✕ ปิดหน้าต่าง</button>
           </div>
           <div class="roster-controls">
-          <div class="search-wrap"><span class="search-icon">🔍</span><input type="text" id="searchInput" class="search-input" placeholder="ค้นหาชื่อตัวละคร หรือชื่อเรื่อง..."></div>
-          <div class="filter-pills" id="mediaFilters">
-            <button class="filter-btn active" data-media="ALL">ทั้งหมด</button>
-            <button class="filter-btn" data-media="Anime">Anime</button>
-            <button class="filter-btn" data-media="Manga">Manga</button>
-            <button class="filter-btn" data-media="Light Novel">Light Novel</button>
-            <button class="filter-btn" data-media="Manhwa">Manhwa</button>
+            <div class="search-wrap"><span class="search-icon">🔍</span><input type="text" id="searchInput" class="search-input" placeholder="ค้นหาชื่อตัวละคร หรือชื่อเรื่อง..."></div>
+            <div class="filter-pills" id="mediaFilters">
+              <button class="filter-btn active" data-media="ALL">ทั้งหมด</button>
+              <button class="filter-btn" data-media="Anime">Anime</button>
+              <button class="filter-btn" data-media="Manga">Manga</button>
+              <button class="filter-btn" data-media="Light Novel">Light Novel</button>
+              <button class="filter-btn" data-media="Manhwa">Manhwa</button>
+            </div>
           </div>
-        </div>
           <div class="roster-grid" id="rosterGrid"></div>
         </div>
       </div>
@@ -143,7 +167,7 @@
       </div>
     </section>
 
-    <!-- SEPARATE 5v5 DRAFT MODE (GSE) VIEW -->
+    <!-- 5v5 DRAFT MODE (GSE) VIEW -->
     <section id="draftView" class="draft-view"></section>
 
     <!-- DETAILED MEASUREMENT RULES TAB VIEW -->
@@ -180,6 +204,7 @@
         <p>เริ่มเกมด้วยการเลือก <strong>Augment 1 จาก 3 ใบ</strong> (อิงสัญลักษณ์อนิเมะ 5 เรื่อง) → ดราฟต์ตัวละคร 5 รอบในสเกลที่เท่าเทียมกันทั้งสองฝั่ง (มีปุ่ม Reroll) → ลากสลับลำดับ 1–5 ด้วยเมาส์/นิ้วและตั้ง <strong>⭐ กัปตัน (+2 แต้ม)</strong> → ปะทะ 5 คู่พร้อมสนามพิเศษและรอบ <strong>⚡ Sudden Death</strong> หากแต้มเท่ากัน</p>
       </div>
     </section>
+
     <!-- ONLINE PVP HUB VIEW (1v1 & 5v5 DRAFT) -->
     <section id="onlineView" class="online-view"></section>
   </main>
@@ -189,6 +214,7 @@
     <button class="btn-battle" style="padding:8px 18px;font-size:14px;" onclick="startBattle()">⚔️ เริ่มประลอง</button>
   </div>
 
+  <!-- โมดอลและโอเวอร์เลย์การทำงานต่าง ๆ -->
   <div class="draft-pick-modal" id="draftPickModal"></div>
   <div class="winner-popup-modal" id="winnerPopupModal" onclick="closeWinnerPopup()"></div>
   <div class="draft-round-popup" id="draftRoundPopup"></div>
@@ -204,29 +230,50 @@
     </div>
   </div>
 
-<script src="./data.js?v=6"></script>
-<script src="./app.js?v=5"></script>
   <div class="emoji-toast-wrap" id="emojiToastWrap"></div>
   <div class="online-winner-modal" id="onlineWinnerModal" onclick="closeOnlineWinnerPopup()"></div>
+
+  <!-- แผงเลือกโหมดเกม -->
   <div id="modePicker" onclick="if(event.target===this) closeModePicker()">
-  <div class="mp-box">
-    <h2>🎮 เลือกโหมด</h2>
-    <div class="mp-cards">
-      <div class="mp-card"><h3>⚔️ ประลอง 1v1</h3><p>เลือก 2 ตัวมาสู้กัน</p><button onclick="pickMode(() => switchAppMode('1v1'))">ออฟไลน์</button><button onclick="pickMode(() => openOnlineHub('1v1'))">🌐 ออนไลน์</button></div>
-      <div class="mp-card"><h3>🃏 ดราฟต์ 5v5</h3><p>จัดทีมแล้วแข่งทีละคู่</p><button onclick="pickMode(() => switchAppMode('draft'))">🤖 เล่นกับบอท</button><button onclick="pickMode(() => openOnlineHub('draft'))">🌐 ออนไลน์</button></div>
-      <div class="mp-card"><h3>🏛️ ประมูล</h3><p>10–20 รอบ คนละ 100 ทอง</p><button onclick="pickMode(() => Auction.menu())">🤖 เล่นกับบอท</button><button onclick="pickMode(() => openOnlineHub('auction'))">🌐 ออนไลน์</button></div>
+    <div class="mp-box">
+      <h2>🎮 เลือกโหมด</h2>
+      <div class="mp-cards">
+        <div class="mp-card">
+          <h3>⚔️ ประลอง 1v1</h3>
+          <p>เลือก 2 ตัวมาสู้กัน</p>
+          <button onclick="pickMode(() => switchAppMode('1v1'))">ออฟไลน์</button>
+          <button onclick="pickMode(() => openOnlineHub('1v1'))">🌐 ออนไลน์</button>
+        </div>
+        <div class="mp-card">
+          <h3>🃏 ดราฟต์ 5v5</h3>
+          <p>จัดทีมแล้วแข่งทีละคู่</p>
+          <button onclick="pickMode(() => switchAppMode('draft'))">🤖 เล่นกับบอท</button>
+          <button onclick="pickMode(() => openOnlineHub('draft'))">🌐 ออนไลน์</button>
+        </div>
+        <div class="mp-card">
+          <h3>🏛️ ประมูล</h3>
+          <p>10–20 รอบ คนละ 100 ทอง</p>
+          <button onclick="pickMode(() => Auction.menu())">🤖 เล่นกับบอท</button>
+          <button onclick="pickMode(() => openOnlineHub('auction'))">🌐 ออนไลน์</button>
+        </div>
+      </div>
+      <button onclick="closeModePicker()">✕ ปิด</button>
     </div>
-    <button onclick="closeModePicker()">✕ ปิด</button>
   </div>
-</div>
-<script>
-  function openModePicker() { document.getElementById('modePicker').classList.add('active'); }
-  function closeModePicker() { document.getElementById('modePicker').classList.remove('active'); }
-  function pickMode(go) { closeModePicker(); go(); }
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModePicker(); });
-</script>
-<script src="./online.js?v=5"></script>
-<script src="./auction.js?v=5"></script>
-<script src="./fx.js?v=5"></script>
+
+  <script>
+    function openModePicker() { document.getElementById('modePicker').classList.add('active'); }
+    function closeModePicker() { document.getElementById('modePicker').classList.remove('active'); }
+    function pickMode(go) { closeModePicker(); go(); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModePicker(); });
+  </script>
+
+  <!-- สคริปต์ระบบ เรียงลำดับตามการพึ่งพาข้อมูล -->
+  <script src="./data.js?v=6"></script>
+  <script src="./app.js?v=6"></script>
+  <script src="./online.js?v=6"></script>
+  <script src="./auction.js?v=6"></script>
+  <script src="./fx.js?v=6"></script>
 </body>
 </html>
+```
