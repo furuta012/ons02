@@ -56,7 +56,7 @@
   @media(max-width:800px){.gs-shop-grid,.gs-shop-grid.cols-3{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
   #fxVis{display:none;margin-bottom:10px;text-align:right}#fxVis:has(+ #draftView.active){display:block}
   /* ลุ้นระทึก */
-  #clashRight{animation:fxShow 3.5s both}
+  #clashRight{animation:fxShow 1.6s both}
   #clashLeft{animation:fxShake .25s 8 alternate}
   #auc #aucHead.hot{color:#f87171;animation:fxBeat .5s infinite alternate}
   #auc #aucMsg.sold{font-size:28px;font-weight:700;color:#fde047;animation:fxV .5s both}
@@ -122,7 +122,7 @@
     const side = (c, k) => `<div class="${k}"><div class="p">${renderPortraitHTML(c)}</div><b>${c.name}</b></div>`;
     fx.innerHTML = side(selectedP1, 'l') + '<b class="v">VS</b>' + side(selectedP2, 'r') + '<button>ข้าม ⏭</button>';
     fx.style.display = 'grid';
-    const done = () => { clearTimeout(timer); timer = null; fx.style.display = 'none'; battle(); };
+    const done = () => { clearTimeout(timer); timer = null; fx.style.display = 'none'; AnimeSFX.play('clashImpact'); battle(true); };
     fx.querySelector('button').onclick = done;
     timer = setTimeout(done, 3200);
   };
@@ -133,13 +133,15 @@
 
   // ดราฟต์: หลังหยิบตัว ให้บอทใช้เวลาคิด 1.2 วิ
   const pick = window.pickDraftCharacter;
-  let thinking = false;
+  let thinking = false, pickTimer = null;
+  // ยกเลิกฉากที่ค้างอยู่เมื่อเปลี่ยนหน้า
+  window.cancelFx = () => { clearTimeout(timer); clearTimeout(pickTimer); timer = null; thinking = false; fx.style.display = 'none'; };
   window.pickDraftCharacter = id => {
     const p = draftPool.find(x => x.id === id);
     if (thinking || !p) return;
     thinking = true;
     fx.innerHTML = `<div></div><div><b>${p.name}</b><b style="color:#38bdf8">บอทกำลังคิด…</b></div>`;
     fx.style.display = 'grid';
-    setTimeout(() => { thinking = false; fx.style.display = 'none'; pick(id); }, 1200);
+    pickTimer = setTimeout(() => { thinking = false; fx.style.display = 'none'; pick(id); }, 1200);
   };
 })();
