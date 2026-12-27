@@ -68,7 +68,7 @@ const OnlineState = {
     pvp1v1PickMode: 'BLIND',     // 'BLIND' | 'BAN_PICK' | 'EQUAL_POOL'
     pvp1v1World: 'RANDOM',       // 'NEUTRAL' | 'RANDOM'
     pvp1v1Canon: true,           // true | false
-draftCanon: true,
+    draftCanon: true,
     pvp1v1Format: 3              // 1 | 3 (Bo3) | 5 (Bo5)
   }
 };
@@ -223,8 +223,9 @@ function hostOnlineRoom() {
     alert('กรุณาตั้งชื่อเล่นก่อนสร้างห้องครับ!');
     return;
   }
+  // ตรวจสอบกรณีโหลด PeerJS ไม่สำเร็จ (D10)
   if (typeof Peer === 'undefined') {
-    alert('กำลังโหลดระบบ PeerJS กรุณารอสักครู่แล้วกดอีกครั้งครับ');
+    alert('เชื่อมต่อโหมดออนไลน์ไม่ได้เนื่องจากระบบ PeerJS ไม่ถูกโหลด ลองรีเฟรชหรือเปลี่ยนเครือข่ายครับ');
     return;
   }
   cleanupOnlinePeer();
@@ -268,8 +269,9 @@ function joinOnlineRoom() {
     alert('กรุณากรอกรหัสห้อง 6 หลักที่ได้รับจากเพื่อนครับ');
     return;
   }
+  // ตรวจสอบกรณีโหลด PeerJS ไม่สำเร็จ (D10)
   if (typeof Peer === 'undefined') {
-    alert('กำลังโหลดระบบ PeerJS กรุณารอสักครู่แล้วกดอีกครั้งครับ');
+    alert('เชื่อมต่อโหมดออนไลน์ไม่ได้เนื่องจากระบบ PeerJS ไม่ถูกโหลด ลองรีเฟรชหรือเปลี่ยนเครือข่ายครับ');
     return;
   }
   cleanupOnlinePeer();
@@ -377,7 +379,15 @@ function handleOnlinePacket(data) {
   const ALLOWED_ONLINE_MODES = ['1v1', 'draft', 'auction'];
 
   if (data.type === 'HELLO') {
-    OnlineState.oppProfile = data.profile;
+    let incomingProfile = data.profile;
+    // ตรวจสอบกรณีชื่อซ้ำกันระหว่าง Host และ Guest (D9)
+    if (incomingProfile && OnlineState.myProfile && incomingProfile.name === OnlineState.myProfile.name) {
+      if (OnlineState.role === 'HOST') {
+        incomingProfile = { ...incomingProfile, name: incomingProfile.name + ' (2)' };
+      }
+    }
+    OnlineState.oppProfile = incomingProfile;
+
     if (OnlineState.role === 'GUEST') {
       if (ALLOWED_ONLINE_MODES.includes(data.mode)) OnlineState.mode = data.mode;
       if (data.settings && typeof data.settings === 'object') {
@@ -405,8 +415,7 @@ function handleOnlinePacket(data) {
     if (em) showEmojiToast(String(data.senderName || '').slice(0, 20), em, Number(data.charId) || 1);
     return;
   }
-// Forward gameplay packets to Part 2 (1v1 Online) & Part 3 (5v5 Draft Online)
-  // คำสั่งเหล่านี้มีแต่ Host ส่งได้ ถ้า Host ได้รับแปลว่าถูกปลอม
+  // Forward gameplay packets to Part 2 (1v1 Online) & Part 3 (5v5 Draft Online)
   const HOST_ONLY = ['DRAFT_INIT', 'DRAFT_ROUND_DEAL', 'DRAFT_REROLL_RES', 'DRAFT_START_ORDERING', 'DRAFT_PLAY_BATTLE', 'DRAFT_SD_DEAL', 'DRAFT_SD_PLAY', 'P1V1_ROUND_START', 'P1V1_RESOLVE'];
   if (OnlineState.role === 'HOST' && (HOST_ONLY.includes(data.type) || !isValidGuestMove(data))) return;
   if (data.type.startsWith('P1V1_') && typeof window.handleOnline1v1Packet === 'function') {
@@ -470,11 +479,11 @@ function showOnlineWinnerPopup({ winnerProfile, modeLabel, scoreText, reason = '
 
 // ===== 6. RENDER ONLINE SETUP & LOBBY UI =====
 function renderOnlineView() {
-const inp = document.getElementById('on1v1Search');
-const caret = inp && document.activeElement === inp ? inp.selectionStart : null;
-drawOnlineView();
-const next = document.getElementById('on1v1Search');
-if (caret !== null && next) { next.focus(); next.setSelectionRange(caret, caret); }
+  const inp = document.getElementById('on1v1Search');
+  const caret = inp && document.activeElement === inp ? inp.selectionStart : null;
+  drawOnlineView();
+  const next = document.getElementById('on1v1Search');
+  if (caret !== null && next) { next.focus(); next.setSelectionRange(caret, caret); }
 }
 
 function drawOnlineView() {
@@ -492,9 +501,10 @@ function drawOnlineView() {
     }
   }
 
-  const modeTitle = OnlineState.mode === 'auction' ? '🌐 ประมูลยอดขุนพล ออนไลน์' : OnlineState.mode === '1v1'
-    ? '🌐 ประลองปกติ 1v1 ออนไลน์ (Balanced PvP)'
-    : '🌐 ดราฟต์ทีม 5v5 ออนไลน์ (GSE PvP)';
+  // ย่อหัวข้อให้กระชับตามรีวิว D9
+  const modeTitle = OnlineState.mode === 'auction' ? 'ห้องประมูลออนไลน์' : OnlineState.mode === '1v1'
+    ? 'ห้องประลอง 1v1 ออนไลน์'
+    : 'ห้องดราฟต์ 5v5 ออนไลน์';
 
   if (OnlineState.stage === 'SETUP') {
     const seriesChars = getSeriesCharacters(OnlineState.myProfile.seriesKey || 'dragon ball').slice(0, 18);
@@ -568,15 +578,15 @@ function drawOnlineView() {
         <select class="on-select" ${!isHost ? 'disabled' : ''} onchange="updateOnlineSetting('draftVisibility', this.value)">
           <option value="NORMAL" ${s.draftVisibility === 'NORMAL' ? 'selected' : ''}>👁️ เห็นตัวคู่แข่งระหว่างดราฟ (ดราฟครบแล้วซ่อน)</option>
           <option value="BLIND" ${s.draftVisibility === 'BLIND' ? 'selected' : ''}>🕶️ ซ่อนตัวคู่แข่งตลอดการดราฟ</option>
-</select>
-</div>
-<div style="margin-top:10px;">
-<label style="font-size:12px;font-weight:800;color:#fde68a;">ประวัติต้นฉบับ</label>
-<select class="on-select" ${!isHost ? 'disabled' : ''} onchange="updateOnlineSetting('draftCanon', this.value === 'true')">
-<option value="true" ${s.draftCanon ? 'selected' : ''}>📜 Canon: เปิด</option>
-<option value="false" ${!s.draftCanon ? 'selected' : ''}>⚖️ Canon: ปิด</option>
-</select>
-</div>
+        </select>
+      </div>
+      <div style="margin-top:10px;">
+        <label style="font-size:12px;font-weight:800;color:#fde68a;">ประวัติต้นฉบับ</label>
+        <select class="on-select" ${!isHost ? 'disabled' : ''} onchange="updateOnlineSetting('draftCanon', this.value === 'true')">
+          <option value="true" ${s.draftCanon ? 'selected' : ''}>📜 Canon: เปิด</option>
+          <option value="false" ${!s.draftCanon ? 'selected' : ''}>⚖️ Canon: ปิด</option>
+        </select>
+      </div>
     `
     : `
       <div class="on-grid-2" style="margin-top:12px;">
@@ -639,7 +649,7 @@ function drawOnlineView() {
           <div class="portrait-box" style="width:74px;height:96px;margin-top:0;">${renderPortraitHTML(myChar)}</div>
           <div>
             <div style="font-size:11px;font-weight:800;color:var(--p1);">${isHost ? '👑 HOST (คุณ)' : '🎮 GUEST (คุณ)'}</div>
-            <div style="font-size:19px;font-weight:900;color:#fff;">${escapeOnlineHTML(OnlineState.myProfile.name)}</div>
+            <div style="font-size:19px;font-weight:900;color:#fff;">${escapeOnlineHTML(OnlineState.myProfile.name)} <span style="font-size:12px;color:#fde047;">(คุณ)</span></div>
             <div style="font-size:12px;color:#6ee7b7;">● พร้อมแล้ว</div>
           </div>
         </div>
@@ -648,12 +658,12 @@ function drawOnlineView() {
           <div>
             <div style="font-size:11px;font-weight:800;color:var(--p2);">${isHost ? '🎮 GUEST (คู่แข่ง)' : '👑 HOST (คู่แข่ง)'}</div>
             <div style="font-size:19px;font-weight:900;color:#fff;">${OnlineState.oppProfile ? escapeOnlineHTML(OnlineState.oppProfile.name) : 'กำลังรอเพื่อนเข้าห้อง...'}</div>
-            <div style="font-size:12px;color:${oppChar ? '#6ee7b7' : '#94a3b8'};">${oppChar ? '● เชื่อมต่อแล้ว' : '○ รอการเชื่อมต่อ'}</div>
+            <div style="font-size:12px;color:${oppChar ? '#6ee7b7' : '#94a3b8'};">${oppChar ? '● พร้อมแล้ว (เชื่อมต่อแล้ว)' : '○ รอการเชื่อมต่อ'}</div>
           </div>
         </div>
       </div>
 
-      <div style="text-align:left;padding:14px;border-radius:14px;background:rgba(9,14,28,0.72);border:1px solid var(--border);margin-bottom:16px;">
+      <div class="on-settings" style="text-align:left;padding:14px;border-radius:14px;background:rgba(9,14,28,0.72);border:1px solid var(--border);margin-bottom:16px;">
         <div style="font-size:13px;font-weight:800;color:#7dd3fc;">⚙️ ตั้งค่ากติกาห้อง ${isHost ? '(คุณเป็น Host ปรับได้)' : '(รอ Host ตั้งค่าและกดเริ่ม)'}</div>
         ${settingsHTML}
       </div>
@@ -953,32 +963,32 @@ window.handleOnline1v1Packet = function(data) {
 
 // Render 1v1 Online Gameplay UI
 function online1v1CardsHTML(roster, isBan, bannedSet, usedSet) {
-return roster.slice(0, 72).map(c => {
-                const blocked = (!isBan && (bannedSet.has(c.id) || usedSet.has(c.id)));
-                return `
-                  <div class="char-card" style="${blocked ? 'opacity:0.35;pointer-events:none;' : ''}" onclick="${isBan ? `submitOnline1v1Ban(${c.id})` : `submitOnline1v1Pick(${c.id})`}">
-                    <div class="mini-avatar">${renderPortraitHTML(c)}</div>
-                    <div class="char-card-text">
-                      <div class="char-card-name">${c.name}</div>
-                      <div class="char-card-series">${c.series}${blocked ? ' • ใช้ไม่ได้' : ''}</div>
-                    </div>
-                  </div>
-                `;
-              }).join('');
+  return roster.slice(0, 72).map(c => {
+    const blocked = (!isBan && (bannedSet.has(c.id) || usedSet.has(c.id)));
+    return `
+      <div class="char-card" style="${blocked ? 'opacity:0.35;pointer-events:none;' : ''}" onclick="${isBan ? `submitOnline1v1Ban(${c.id})` : `submitOnline1v1Pick(${c.id})`}">
+        <div class="mini-avatar">${renderPortraitHTML(c)}</div>
+        <div class="char-card-text">
+          <div class="char-card-name">${c.name}</div>
+          <div class="char-card-series">${c.series}${blocked ? ' • ใช้ไม่ได้' : ''}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 // กรองเฉพาะรายการ ไม่สร้างช่องค้นหาใหม่ โฟกัสจึงไม่หลุด
 window.filterOnline1v1Roster = function(val) {
-Online1v1.searchQuery = val;
-const grid = document.getElementById('on1v1RosterGrid');
-if (!grid) return;
-const q = val.trim().toLowerCase();
-let roster = Online1v1.poolIds.length
-  ? Online1v1.poolIds.map(id => CHARACTERS.find(c => c.id === id)).filter(Boolean)
-  : get1v1TierRoster(Online1v1.currentTier);
-if (q) roster = roster.filter(c => c.name.toLowerCase().includes(q) || c.series.toLowerCase().includes(q));
-const banned = new Set([Online1v1.myBanId, Online1v1.oppBanId].filter(Boolean));
-grid.innerHTML = online1v1CardsHTML(roster, Online1v1.phase === 'BAN', banned, new Set(Online1v1.myUsedIds));
+  Online1v1.searchQuery = val;
+  const grid = document.getElementById('on1v1RosterGrid');
+  if (!grid) return;
+  const q = val.trim().toLowerCase();
+  let roster = Online1v1.poolIds.length
+    ? Online1v1.poolIds.map(id => CHARACTERS.find(c => c.id === id)).filter(Boolean)
+    : get1v1TierRoster(Online1v1.currentTier);
+  if (q) roster = roster.filter(c => c.name.toLowerCase().includes(q) || c.series.toLowerCase().includes(q));
+  const banned = new Set([Online1v1.myBanId, Online1v1.oppBanId].filter(Boolean));
+  grid.innerHTML = online1v1CardsHTML(roster, Online1v1.phase === 'BAN', banned, new Set(Online1v1.myUsedIds));
 };
 
 window.renderOnline1v1UI = function(root) {
@@ -1331,7 +1341,7 @@ function hostCheckDraftRoundDone() {
     const guestRevealed = OnlineDraft.oppAugId === 'wings' ? shuffleArr([0, 1, 2, 3, 4]).slice(0, 2) : [];
     const sendOppIds = []; // หลังดราฟครบ ไม่ส่งรายชื่อทีมให้อีกฝ่ายแสดง
 
-      sendOnlinePacket({
+    sendOnlinePacket({
       type: 'DRAFT_START_ORDERING',
       oppTeamIds: sendOppIds,
       revealedSlots: guestRevealed
@@ -1846,10 +1856,9 @@ window.renderOnlineDraftUI = function(root) {
       const spObj = OnlineDraft.specialSlots[i] ? getSpecialArenaById(OnlineDraft.specialSlots[i]) : null;
       const spB = spObj ? `<div class="special-slot-badge">🌐 ${spObj.name}</div>` : '';
       const hideOrder = OnlineDraft.phase === 'DRAFTING' || OnlineDraft.phase === 'ORDERING';
-        // Augment: แสดงตามลำดับจริงที่คู่แข่งล็อกแล้วเท่านั้น
-        const peek = OnlineDraft.phase === 'ORDERING' && OnlineDraft.revealedOppSlots.includes(i);
-        const c = peek && OnlineDraft.oppOrderLocked ? (CHARACTERS.find(x => x.id === OnlineDraft.oppLockedOrderIds[i]) || OnlineDraft.oppTeam[i]) : OnlineDraft.oppTeam[i];
-        const canSee = (OnlineDraft.phase === 'BATTLING' || OnlineDraft.phase === 'FINISHED')
+      const peek = OnlineDraft.phase === 'ORDERING' && OnlineDraft.revealedOppSlots.includes(i);
+      const c = peek && OnlineDraft.oppOrderLocked ? (CHARACTERS.find(x => x.id === OnlineDraft.oppLockedOrderIds[i]) || OnlineDraft.oppTeam[i]) : OnlineDraft.oppTeam[i];
+      const canSee = (OnlineDraft.phase === 'BATTLING' || OnlineDraft.phase === 'FINISHED')
         || (isNormal && OnlineDraft.phase === 'DRAFTING' && c)
         || (peek && c);
 
