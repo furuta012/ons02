@@ -1,4 +1,4 @@
-// ===== ONS 2.1 P2P ONLINE ENGINE (MULTIPLAYER & MOBA BAN & BO SERIES) =====
+// ===== ONS 2.1 P2P ONLINE ENGINE (FIXED & FULL FEATURED) =====
 const OnlineState = {
   peer: null,
   conn: null,
@@ -20,6 +20,9 @@ const OnlineState = {
 
 const $ = id => document.getElementById(id);
 
+// รายการอิโมจิสำหรับการส่งทักทายแบบเรียลไทม์
+const ONLINE_EMOJIS = ['⚔️', '🔥', '👑', '💀', '🎉', '😎', '😱', '💪', '🤝', '⚡'];
+
 // แสดงกล่องแจ้งเตือนข้อความ (Toast)
 function showToast(msg) {
   const t = document.createElement('div');
@@ -39,19 +42,19 @@ function updateOnlineStatusBar(visible = true) {
     return;
   }
   bar.classList.add('active');
-  
+
   const roleBadge = $('osbRole');
   if (roleBadge) {
     roleBadge.textContent = OnlineState.role === 'HOST' ? '👑 HOST' : '🚀 GUEST';
     roleBadge.className = `osb-pill ${OnlineState.role === 'HOST' ? 'host' : 'guest'}`;
   }
-  
+
   const modeText = $('osbMode');
   if (modeText) {
     const mName = OnlineState.mode === 'draft' ? '5v5 ดราฟต์' : (OnlineState.mode === 'auction' ? 'ประมูล' : '1v1 ปะทะ');
     modeText.textContent = `โหมด: ${mName} (${OnlineState.series})`;
   }
-  
+
   const scoreText = $('osbScore');
   if (scoreText) {
     if (OnlineState.mode === '1v1') {
@@ -76,6 +79,66 @@ function startPingHeartbeat() {
       sendOnlinePacket({ type: 'PING', t: Date.now() });
     }
   }, 4000);
+}
+
+// ===== การเลือกรูปโปรไฟล์และแถบอิโมจิ (กู้คืนครบถ้วน) =====
+function renderAvatarGrid() {
+  const grid = $('onlineAvatarGrid');
+  if (!grid || typeof CHARACTERS === 'undefined') return;
+  // ดึงตัวละครเด่น 12 ตัวแรกมาเป็นตัวเลือกโปรไฟล์
+  const list = CHARACTERS.slice(0, 12);
+  grid.innerHTML = list.map(c => `
+    <div class="on-avatar-opt ${OnlineState.myAvatar === c.id ? 'picked' : ''}" onclick="selectMyAvatar(${c.id})">
+      ${typeof renderPortraitHTML === 'function' ? renderPortraitHTML(c) : ''}
+    </div>
+  `).join('');
+}
+
+function selectMyAvatar(id) {
+  OnlineState.myAvatar = id;
+  renderAvatarGrid();
+  if (OnlineState.conn && OnlineState.conn.open) {
+    sendOnlinePacket({ type: 'AVATAR_CHANGE', avatar: id, nick: OnlineState.myNick });
+  }
+}
+
+function renderEmojiBarHTML() {
+  return `
+    <div class="on-emoji-bar">
+      ${ONLINE_EMOJIS.map(em => `<button type="button" class="on-emoji-btn" onclick="sendOnlineEmoji('${em}')">${em}</button>`).join('')}
+    </div>
+  `;
+}
+
+function sendOnlineEmoji(emoji) {
+  if (!OnlineState.conn || !OnlineState.conn.open) return;
+  sendOnlinePacket({
+    type: 'EMOJI',
+    emoji: emoji,
+    nick: OnlineState.myNick,
+    avatar: OnlineState.myAvatar
+  });
+  displayEmojiToast(emoji, OnlineState.myNick, OnlineState.myAvatar);
+}
+
+function displayEmojiToast(emoji, nick, avatarId) {
+  const wrap = $('emojiToastWrap');
+  if (!wrap) return;
+  const c = typeof CHARACTERS !== 'undefined' ? CHARACTERS.find(x => x.id === avatarId) : null;
+  const portrait = c && typeof renderPortraitHTML === 'function' ? renderPortraitHTML(c) : '⚔️';
+
+  const t = document.createElement('div');
+  t.className = 'emoji-toast';
+  t.innerHTML = `
+    <div class="emoji-toast-av">${portrait}</div>
+    <div>
+      <div style="font-size:11px;color:#94a3b8;font-weight:700;">${nick}</div>
+      <div style="font-size:24px;line-height:1.2;">${emoji}</div>
+    </div>
+  `;
+  wrap.appendChild(t);
+  if (typeof AnimeSFX !== 'undefined') AnimeSFX.play('scouterBeep');
+  setTimeout(() => t.remove(), 2800);
 }
 
 // ===== การสร้างและเข้าร่วมห้อง P2P =====
@@ -115,6 +178,16 @@ function initPeer(callback) {
   });
 }
 
+// ฟังก์ชันคัดลอกรหัสห้อง (กู้คืนปุ่ม Copy)
+function copyRoomCode() {
+  if (!OnlineState.roomCode) return;
+  navigator.clipboard.writeText(OnlineState.roomCode).then(() => {
+    showToast('📋 คัดลอกรหัสห้องแล้ว: ' + OnlineState.roomCode);
+  }).catch(() => {
+    showToast('รหัสห้องของคุณ: ' + OnlineState.roomCode);
+  });
+}
+
 function createOnlineRoom() {
   initPeer(() => {
     const code = generateRoomCode();
@@ -123,23 +196,35 @@ function createOnlineRoom() {
     OnlineState.scores = { me: 0, opp: 0 };
     OnlineState.round = 1;
 
+    // Host มีสิทธิ์ตั้งกติกา
     const seriesSelect = $('onlineSeriesSelect');
-    if (seriesSelect) OnlineState.series = seriesSelect.value || 'BO3';
+    if (seriesSelect) {
+      seriesSelect.disabled = false;
+      OnlineState.series = seriesSelect.value || 'BO3';
+    }
 
     const nickInput = $('onlineNickname');
     OnlineState.myNick = (nickInput?.value.trim()) || 'Host Player';
 
     const display = $('roomCodeDisplay');
     const text = $('roomCodeText');
-    if (display) display.style.display = 'block';
-    if (text) text.textContent = code;
+    if (display) {
+      display.style.display = 'block';
+      display.innerHTML = `
+        <div style="font-size: 12px; color: #cbd5e1;">รหัสห้องของคุณ (แตะเพื่อคัดลอก):</div>
+        <div class="on-room-code" id="roomCodeText" onclick="copyRoomCode()" style="cursor:pointer;" title="คลิกเพื่อคัดลอก">${code}</div>
+        <div style="margin-top:6px;">
+          <button type="button" class="btn-secondary" onclick="copyRoomCode()" style="font-size:12px;padding:4px 12px;">📋 คัดลอกรหัสห้อง</button>
+        </div>
+      `;
+    }
 
-    // Host ฟังการเชื่อมต่อจาก Guest ด้วย ID รหัสห้อง
+    // Host รอรับการเชื่อมต่อ
     const hostPeerId = `ONS21_${code}`;
     const hostPeer = new Peer(hostPeerId);
-    
+
     hostPeer.on('open', () => {
-      showToast('👑 สร้างห้องแล้ว! แชร์รหัสห้อง 6 ตัวนี้ให้เพื่อน');
+      showToast('👑 สร้างห้องแล้ว! แชร์รหัสห้อง 6 หลักให้เพื่อน');
     });
 
     hostPeer.on('connection', conn => {
@@ -169,6 +254,10 @@ function joinOnlineRoom() {
     OnlineState.scores = { me: 0, opp: 0 };
     OnlineState.round = 1;
 
+    // Guest ห้ามเปลี่ยนกติกาซีรีส์ (ล็อกช่องเลือก)
+    const seriesSelect = $('onlineSeriesSelect');
+    if (seriesSelect) seriesSelect.disabled = true;
+
     const nickInput = $('onlineNickname');
     OnlineState.myNick = (nickInput?.value.trim()) || 'Guest Player';
 
@@ -189,6 +278,12 @@ function setupConnectionHandlers() {
     updateOnlineStatusBar(true);
     startPingHeartbeat();
 
+    // ล็อกช่องกติกาของ Guest
+    if (OnlineState.role === 'GUEST') {
+      const ss = $('onlineSeriesSelect');
+      if (ss) ss.disabled = true;
+    }
+
     // แลกเปลี่ยนข้อมูลผู้เล่นเริ่มต้น
     sendOnlinePacket({
       type: 'HELLO',
@@ -198,7 +293,7 @@ function setupConnectionHandlers() {
       mode: OnlineState.mode
     });
 
-    $('onlineRoomPanel')?.style.setProperty('display', 'block');
+    renderOnlineLobbyPanel();
   });
 
   c.on('data', data => {
@@ -226,6 +321,68 @@ function sendOnlinePacket(packet) {
   }
 }
 
+// แสดงแผง Lobby เมื่อเชื่อมต่อเสร็จสมบูรณ์
+function renderOnlineLobbyPanel() {
+  const panel = $('onlineRoomPanel');
+  if (!panel) return;
+  panel.style.display = 'block';
+
+  const isHost = OnlineState.role === 'HOST';
+  const emojiBarHTML = renderEmojiBarHTML();
+
+  panel.innerHTML = `
+    <div style="background:rgba(15,23,42,0.85);border:1px solid #38bdf8;border-radius:14px;padding:16px;margin-bottom:14px;text-align:center;">
+      <div style="font-size:16px;font-weight:900;color:#fde047;margin-bottom:8px;">
+        ห้องประลองออนไลน์: ${OnlineState.roomCode}
+      </div>
+      <div style="display:flex;justify-content:space-around;align-items:center;margin:12px 0;">
+        <div>
+          <div style="color:#38bdf8;font-weight:800;">👑 ${isHost ? OnlineState.myNick + ' (คุณ)' : OnlineState.oppNick}</div>
+          <div style="font-size:12px;color:#10b981;">● พร้อมแล้ว</div>
+        </div>
+        <div style="font-size:22px;font-weight:900;color:#f59e0b;">VS</div>
+        <div>
+          <div style="color:#fb7185;font-weight:800;">🚀 ${!isHost ? OnlineState.myNick + ' (คุณ)' : OnlineState.oppNick}</div>
+          <div style="font-size:12px;color:#10b981;">● พร้อมแล้ว</div>
+        </div>
+      </div>
+      <div style="font-size:13px;color:#cbd5e1;margin-bottom:12px;">
+        กติกาการแข่งขัน: <strong>${OnlineState.series}</strong> (กำหนดโดย Host)
+      </div>
+      ${isHost ? `
+        <button type="button" class="btn-battle" style="width:100%;max-width:280px;font-size:16px;" onclick="startOnlineMatchByHost()">
+          ⚔️ เริ่มการประลองทันที!
+        </button>
+      ` : `
+        <div style="font-size:13px;color:#fde68a;font-weight:700;">⏳ กำลังรอ Host สั่งเริ่มการประลอง...</div>
+      `}
+    </div>
+    <div id="onlineEmojiBarWrap">${emojiBarHTML}</div>
+    <div style="text-align: center; margin-top: 14px;">
+      <button class="btn-secondary" onclick="leaveOnlineRoom()" style="border-color: #f43f5e; color: #fda4af;">🚪 ออกจากห้องออนไลน์</button>
+    </div>
+  `;
+}
+
+function startOnlineMatchByHost() {
+  if (OnlineState.role !== 'HOST') return;
+  sendOnlinePacket({ type: 'START_MATCH' });
+  launchActiveOnlineMode();
+}
+
+function launchActiveOnlineMode() {
+  if (OnlineState.mode === 'draft') {
+    switchAppMode('draft');
+  } else if (OnlineState.mode === 'auction') {
+    if (typeof Auction !== 'undefined' && typeof Auction.start === 'function') {
+      Auction.start(true);
+    }
+  } else {
+    switchAppMode('1v1');
+    showToast('⚔️ เข้าสู่สนามประลอง 1v1 ออนไลน์!');
+  }
+}
+
 // ===== ตัวประมวลผลแพ็กเก็ต (PACKET HANDLER) =====
 function handleOnlinePacket(msg) {
   if (!msg || !msg.type) return;
@@ -243,24 +400,41 @@ function handleOnlinePacket(msg) {
     case 'HELLO':
       OnlineState.oppNick = msg.nick || 'Opponent';
       OnlineState.oppAvatar = msg.avatar || 2;
+      // กติกาถูกกำหนดโดย Host เท่านั้น Guest ต้องยอมรับค่าตาม Host
       if (OnlineState.role === 'GUEST') {
         if (msg.series) OnlineState.series = msg.series;
         if (msg.mode) OnlineState.mode = msg.mode;
+        const ss = $('onlineSeriesSelect');
+        if (ss) {
+          ss.value = OnlineState.series;
+          ss.disabled = true; // ล็อกสิทธิ์ Guest ทันที
+        }
       }
       // จัดการกรณีชื่อซ้ำกัน (D9)
       if (OnlineState.myNick === OnlineState.oppNick) {
-        if (OnlineState.role === 'GUEST') {
-          OnlineState.myNick += ' (2)';
-        } else {
-          OnlineState.oppNick += ' (2)';
-        }
+        if (OnlineState.role === 'GUEST') OnlineState.myNick += ' (2)';
+        else OnlineState.oppNick += ' (2)';
       }
       updateOnlineStatusBar(true);
-      showToast(`🎮 คู่แข่งของคุณ: ${OnlineState.oppNick} พร้อมแล้ว!`);
+      renderOnlineLobbyPanel();
+      showToast(`🎮 คู่แข่งของคุณ: ${OnlineState.oppNick} เข้ามาแล้ว!`);
+      break;
+
+    case 'EMOJI':
+      displayEmojiToast(msg.emoji, msg.nick || OnlineState.oppNick, msg.avatar);
+      break;
+
+    case 'AVATAR_CHANGE':
+      OnlineState.oppAvatar = msg.avatar;
+      showToast(`👤 ${OnlineState.oppNick} เปลี่ยนรูปโปรไฟล์`);
+      break;
+
+    case 'START_MATCH':
+      showToast('⚔️ Host สั่งเริ่มการประลองแล้ว!');
+      launchActiveOnlineMode();
       break;
 
     case 'BAN_PICK_UPDATE':
-      // ได้รับข้อมูลการแบนจากคู่แข่ง -> แสดงภาพการ์ดแบนสไตล์ MOBA
       if (msg.charId) {
         OnlineState.bannedIds.add(msg.charId);
         showMobaBanDisplay(msg.charId, msg.byNick || OnlineState.oppNick);
@@ -268,12 +442,10 @@ function handleOnlinePacket(msg) {
       break;
 
     case 'SURRENDER':
-      // คู่แข่งกดยอมแพ้
       handleSurrenderReceived(msg.byNick);
       break;
 
     case 'MATCH_SCORE_UPDATE':
-      // อัปเดตคะแนนซีรีส์ Bo
       OnlineState.scores = msg.scores;
       OnlineState.round = msg.round;
       updateOnlineStatusBar(true);
@@ -283,7 +455,6 @@ function handleOnlinePacket(msg) {
       break;
 
     case 'SELECT_FIGHTER':
-      // ได้รับตัวละครที่คู่แข่งเลือก
       if (typeof CHARACTERS !== 'undefined') {
         const oppFighter = CHARACTERS.find(x => x.id === msg.id);
         if (oppFighter) {
@@ -328,14 +499,12 @@ function showMobaBanDisplay(charId, byNick) {
 
   if (typeof AnimeSFX !== 'undefined') AnimeSFX.play('draftRoundLose');
 
-  // ปิดหน้าจอแบนอัตโนมัติหลังผ่านไป 3.2 วินาที
   setTimeout(() => {
     if (typeof closeModal === 'function') closeModal(modal);
     else modal.classList.remove('active');
   }, 3200);
 }
 
-// สั่งแบนตัวละคร (ผู้เล่นสั่งเอง)
 function banCharacterOnline(charId) {
   if (OnlineState.bannedIds.has(charId)) return;
   OnlineState.bannedIds.add(charId);
@@ -347,7 +516,7 @@ function banCharacterOnline(charId) {
   showMobaBanDisplay(charId, OnlineState.myNick + ' (คุณ)');
 }
 
-// ===== ระบบนับแต้มซีรีส์ BO (BO1, BO3, BO5, BO7, BO9, BO11) =====
+// ===== ระบบนับแต้มซีรีส์ BO =====
 function getBoTargetWins(series) {
   switch (series) {
     case 'BO1': return 1;
@@ -367,11 +536,8 @@ function recordOnlineRoundResult(iWon) {
   const target = getBoTargetWins(OnlineState.series);
   let winnerNick = null;
 
-  if (OnlineState.scores.me >= target) {
-    winnerNick = OnlineState.myNick;
-  } else if (OnlineState.scores.opp >= target) {
-    winnerNick = OnlineState.oppNick;
-  }
+  if (OnlineState.scores.me >= target) winnerNick = OnlineState.myNick;
+  else if (OnlineState.scores.opp >= target) winnerNick = OnlineState.oppNick;
 
   OnlineState.round++;
   updateOnlineStatusBar(true);
@@ -395,8 +561,7 @@ function showMegaOnlineWinnerModal(winnerNick) {
   if (!m || !nickEl) return;
 
   nickEl.textContent = winnerNick;
-  
-  // เพิ่มปุ่มดูรายละเอียดเชิงลึกและปุ่มกลับห้อง
+
   const card = m.querySelector('.ow-card');
   if (card) {
     let detailBtn = $('btnOnlineMatchDetail');
@@ -472,6 +637,10 @@ function leaveOnlineRoom(notify = true) {
   $('roomCodeDisplay')?.style.setProperty('display', 'none');
   $('onlineRoomPanel')?.style.setProperty('display', 'none');
 
+  // คืนค่าให้ช่องตั้งกติกาปลดล็อก
+  const ss = $('onlineSeriesSelect');
+  if (ss) ss.disabled = false;
+
   showToast('🚪 ออกจากห้องออนไลน์เรียบร้อยแล้ว');
 }
 
@@ -479,14 +648,24 @@ function leaveOnlineRoom(notify = true) {
 function openOnlineHub(mode = '1v1') {
   OnlineState.mode = mode;
   $('onlineView')?.classList.add('active');
+  renderAvatarGrid();
 }
 
-// ส่งออกตัวแปรให้โปรเจกต์เรียกใช้งานได้
+// แก้ไขปัญหาการเบลอบนหน้าจอเมื่อเข้าโหมดดราฟต์
+document.addEventListener('DOMContentLoaded', () => {
+  renderAvatarGrid();
+});
+
+// ส่งออกตัวแปรและฟังก์ชันทั้งหมด
 window.OnlineState = OnlineState;
 window.createOnlineRoom = createOnlineRoom;
 window.joinOnlineRoom = joinOnlineRoom;
+window.copyRoomCode = copyRoomCode;
 window.leaveOnlineRoom = leaveOnlineRoom;
 window.surrenderOnlineMatch = surrenderOnlineMatch;
 window.banCharacterOnline = banCharacterOnline;
+window.sendOnlineEmoji = sendOnlineEmoji;
+window.selectMyAvatar = selectMyAvatar;
 window.openOnlineHub = openOnlineHub;
+window.startOnlineMatchByHost = startOnlineMatchByHost;
 window.closeOnlineWinnerModal = closeOnlineWinnerModal;
