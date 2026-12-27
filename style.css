@@ -668,4 +668,291 @@ input::placeholder {
   line-height: 1.35 !important;
   margin-bottom: 2px !important;
 }
+/* =========================================================
+   NEW FEATURES EXTENSION: STATUS BAR, DRAFT TIMER, BAN SCREEN, AUGMENT TOOLTIP
+   ========================================================= */
+
+/* 1. แถบสถานะออนไลน์ตลอดเวลา (Persistent Online Status Bar) */
+.online-status-bar {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  background: linear-gradient(90deg, rgba(9, 14, 28, 0.98), rgba(15, 23, 42, 0.95));
+  border-bottom: 2px solid rgba(56, 189, 248, 0.5);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  animation: fadeInUp 0.25s ease-out;
+}
+.osb-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.osb-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 10px #10b981;
+  display: inline-block;
+  animation: dotPulse 1.8s infinite;
+}
+@keyframes dotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+.osb-role {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.2);
+  border: 1px solid #38bdf8;
+  color: #7dd3fc;
+  font-size: 11px;
+}
+.osb-series {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid #fde047;
+  color: #fde68a;
+  font-size: 11px;
+}
+.osb-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.osb-btn {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.osb-btn.surrender {
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid #f59e0b;
+  color: #fde68a;
+}
+.osb-btn.surrender:hover {
+  background: rgba(245, 158, 11, 0.4);
+  transform: scale(1.04);
+}
+.osb-btn.leave {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid #ef4444;
+  color: #fca5a5;
+}
+.osb-btn.leave:hover {
+  background: rgba(239, 68, 68, 0.4);
+  transform: scale(1.04);
+}
+
+/* 2. นาฬิกาจับเวลา 15 วินาทีในโหมดดราฟต์ */
+.draft-timer-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.draft-timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 900;
+  color: #fde047;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1.5px solid #fde047;
+  border-radius: 999px;
+  padding: 4px 14px;
+}
+.draft-timer-pill.urgent {
+  color: #ef4444;
+  border-color: #ef4444;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.6);
+  animation: urgentShake 0.4s ease-in-out infinite;
+}
+@keyframes urgentShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+.draft-timer-track {
+  width: 100%;
+  max-width: 320px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+.draft-timer-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #fde047);
+  border-radius: 999px;
+  transition: width 0.95s linear, background 0.3s ease;
+}
+.draft-timer-bar.urgent {
+  background: linear-gradient(90deg, #f59e0b, #ef4444);
+}
+
+/* 3. คำอธิบาย Augment แบบแตะ/ชี้ดูได้ตลอดการเล่น (Interactive Tooltip) */
+.active-aug-pill {
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+}
+.active-aug-pill .aug-tooltip {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 10px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 290px;
+  background: rgba(9, 14, 28, 0.98);
+  border: 1.5px solid #fde047;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
+  color: #f8fafc;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  padding: 10px 14px;
+  border-radius: 12px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 90;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.active-aug-pill:hover .aug-tooltip,
+.active-aug-pill.open .aug-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+
+/* 4. MOBA-Style Ban Screen Modal */
+.online-ban-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(3, 7, 18, 0.92);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  animation: fadeInUp 0.25s ease-out;
+}
+.obm-box {
+  width: 100%;
+  max-width: 680px;
+  background: linear-gradient(180deg, #181224 0%, #0b0814 100%);
+  border: 2.5px solid #ef4444;
+  border-radius: 20px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 0 50px rgba(239, 68, 68, 0.5);
+}
+.obm-title {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 3.2vw, 28px);
+  font-weight: 900;
+  color: #fca5a5;
+  margin-bottom: 18px;
+  text-shadow: 0 0 18px rgba(239, 68, 68, 0.8);
+}
+.obm-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.obm-card {
+  position: relative;
+  height: 190px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid #ef4444;
+  background: #0f172a;
+}
+.obm-card img, .obm-card svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(85%) contrast(120%);
+}
+.obm-card::before {
+  content: "BANNED";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-20deg);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+  color: #fff;
+  background: rgba(220, 38, 38, 0.9);
+  padding: 4px 14px;
+  border-radius: 6px;
+  box-shadow: 0 0 16px rgba(0, 0, 0, 0.8);
+  z-index: 3;
+  letter-spacing: 2px;
+}
+.obm-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(185, 28, 28, 0.35);
+  border: 2px solid #f87171;
+  pointer-events: none;
+}
+.obm-char-info {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 8px 6px;
+  background: rgba(9, 14, 28, 0.92);
+  font-size: 12px;
+  font-weight: 800;
+  color: #f8fafc;
+  z-index: 4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.obm-timer {
+  font-size: 14px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+/* 5. ปุ่มดูสรุปผลละเอียดในโมดอลผู้ชนะออนไลน์ */
+.btn-detail-link {
+  margin-top: 10px;
+  background: transparent;
+  border: 1px solid #38bdf8;
+  color: #7dd3fc;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 8px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.btn-detail-link:hover {
+  background: rgba(56, 189, 248, 0.2);
+  color: #fff;
+}
 ```
