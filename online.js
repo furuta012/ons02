@@ -80,8 +80,11 @@ function getSeriesCharacters(seriesKey) {
 
 function escapeOnlineHTML(str) {
   return String(str || '')
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function openOnlineHub(mode) {
@@ -292,11 +295,14 @@ function joinOnlineRoom() {
 }
 
 // ข้อมูลจากอีกฝ่ายเชื่อถือไม่ได้: แทนอักขระที่ใช้แทรก HTML ได้ ก่อนนำไปใช้
-function cleanOnlinePacket(v) {
-if (typeof v === 'string') return v.replace(/[<>"'`]/g, ch => ({ '<': '‹', '>': '›', '"': '”', "'": '’', '`': '’' })[ch]);
-if (Array.isArray(v)) return v.map(cleanOnlinePacket);
-if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, cleanOnlinePacket(x)]));
-return v;
+function cleanOnlinePacket(v, depth = 0) {
+  if (depth > 6) return null;
+  if (typeof v === 'string') return v.replace(/[<>"'`]/g, ch => ({ '<': '‹', '>': '›', '"': '”', "'": '’', '`': '’' })[ch]);
+  if (Array.isArray(v)) return v.slice(0, 50).map(x => cleanOnlinePacket(x, depth + 1));
+  if (v && typeof v === 'object') {
+    return Object.fromEntries(Object.entries(v).slice(0, 30).map(([k, x]) => [k, cleanOnlinePacket(x, depth + 1)]));
+  }
+  return v;
 }
 
 function setupPeerConnectionEvents(conn) {
@@ -338,12 +344,17 @@ function updateOnlineSetting(key, val) {
 }
 
 function handleOnlinePacket(data) {
-  if (!data || !data.type) return;
+  if (!data || typeof data.type !== 'string') return;
+  const ALLOWED_ONLINE_MODES = ['1v1', 'draft', 'auction'];
+
   if (data.type === 'HELLO') {
     OnlineState.oppProfile = data.profile;
     if (OnlineState.role === 'GUEST') {
-      if (data.mode) OnlineState.mode = data.mode;
-      if (data.settings) OnlineState.settings = { ...OnlineState.settings, ...data.settings };
+      if (ALLOWED_ONLINE_MODES.includes(data.mode)) OnlineState.mode = data.mode;
+      if (data.settings && typeof data.settings === 'object') {
+        OnlineState.settings = { ...OnlineState.settings, ...data.settings };
+        if (data.settings.auctionRounds && window.Auction) Auction.setRounds(Number(data.settings.auctionRounds) || 20);
+      }
     } else {
       sendOnlinePacket({ type: 'SYNC_SETTINGS', mode: OnlineState.mode, settings: OnlineState.settings });
     }
@@ -351,16 +362,20 @@ function handleOnlinePacket(data) {
     return;
   }
   if (data.type === 'SYNC_SETTINGS') {
-    if (data.mode) OnlineState.mode = data.mode;
-    if (data.settings) OnlineState.settings = { ...OnlineState.settings, ...data.settings };
+    if (OnlineState.role !== 'GUEST') return; // กัน Guest ส่งคำสั่งแก้ห้อง Host
+    if (ALLOWED_ONLINE_MODES.includes(data.mode)) OnlineState.mode = data.mode;
+    if (data.settings && typeof data.settings === 'object') {
+      OnlineState.settings = { ...OnlineState.settings, ...data.settings };
+      if (data.settings.auctionRounds && window.Auction) Auction.setRounds(Number(data.settings.auctionRounds) || 20);
+    }
     renderOnlineView();
     return;
   }
   if (data.type === 'EMOJI') {
-const em = ONLINE_EMOJI_PRESETS.find(e => e.id === data.emoji?.id); // ใช้อีโมจิจากรายการของเราเท่านั้น
-if (em) showEmojiToast(String(data.senderName || '').slice(0, 20), em, data.charId);
-return;
-}
+    const em = ONLINE_EMOJI_PRESETS.find(e => e.id === data.emoji?.id);
+    if (em) showEmojiToast(String(data.senderName || '').slice(0, 20), em, Number(data.charId) || 1);
+    return;
+  }
 // Forward gameplay packets to Part 2 (1v1 Online) & Part 3 (5v5 Draft Online)
   if (data.type.startsWith('P1V1_') && typeof window.handleOnline1v1Packet === 'function') {
     window.handleOnline1v1Packet(data);
