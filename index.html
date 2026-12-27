@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,600;0,700;0,900;1,700&family=Kanit:ital,wght@0,300;0,400;0,600;0,700;0,800&display=swap" rel="stylesheet">
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
@@ -47,8 +47,8 @@
           <div class="mode-dropdown-menu" id="modeDropMenu">
             <button class="mode-drop-item" id="dropMode1v1" onclick="selectMode('1v1')">⚔️ 1v1 ปะทะ</button>
             <button class="mode-drop-item" id="dropModeDraft" onclick="selectMode('draft')">🛡️ 5v5 Draft (GSE)</button>
-            <button class="mode-drop-item" onclick="selectMode('auction')">🔨 โหมดประมูล (บอท / ออนไลน์)</button>
-            <button class="mode-drop-item online-item" onclick="selectMode('online')">🌐 ออนไลน์ 1v1 / 5v5</button>
+            <button class="mode-drop-item" id="dropModeAuction" onclick="selectMode('auction')">🔨 โหมดประมูล (บอท / ออนไลน์)</button>
+            <button class="mode-drop-item online-item" id="dropModeOnline" onclick="selectMode('online')">🌐 ออนไลน์ 1v1 / 5v5</button>
           </div>
         </div>
         <button class="mode-nav-btn" id="btnGuide" onclick="toggleRulesGuide()">📜 กติกา</button>
@@ -60,65 +60,72 @@
 
   <main class="container">
 
-    <!-- 1v1 Stage -->
-    <div id="view1v1">
-      <div class="tk-stage-wrap">
-        <div class="tk-panel p1" id="slotP1" onclick="openRosterModal('P1')">
-          <div class="tk-top-plate">
-            <span class="tk-player-tag">PLAYER 1</span>
-            <span class="tk-media-tag" id="p1MediaTag">เลือกตัวละคร</span>
-          </div>
-          <div class="tk-portrait-bg" id="p1PortraitBg">
-            <div class="tk-empty-prompt">
-              <div class="tk-empty-plus">+</div>
-              <div class="tk-empty-label">เลือกตัวละครฝั่งซ้าย</div>
+    <!-- 1v1 Stage & Selection View Wrapper -->
+    <div id="selectionView">
+      <div id="view1v1">
+        <div class="tk-stage-wrap">
+          <!-- P1 Panel -->
+          <div class="tk-panel p1" id="slotP1" onclick="openRosterModal('P1')">
+            <div class="tk-top-plate">
+              <span class="tk-player-tag">PLAYER 1</span>
+              <span class="tk-media-tag" id="p1MediaTag">เลือกตัวละคร</span>
+            </div>
+            <div class="tk-portrait-bg" id="p1PortraitBg">
+              <div id="p1Portrait"></div>
+              <div class="tk-empty-prompt">
+                <div class="tk-empty-plus">+</div>
+                <div class="tk-empty-label">เลือกตัวละครฝั่งซ้าย</div>
+              </div>
+            </div>
+            <div class="tk-info-bars" id="p1Info">
+              <div class="tk-bar-primary" id="p1BarName">รอเลือกตัวละคร...</div>
+              <div class="tk-bar-secondary" id="p1BarSeries">—</div>
             </div>
           </div>
-          <div class="tk-info-bars">
-            <div class="tk-bar-primary" id="p1BarName">รอเลือกตัวละคร...</div>
-            <div class="tk-bar-secondary" id="p1BarSeries">—</div>
+
+          <div class="tk-vs-center">
+            <div class="tk-vs-text">VS</div>
           </div>
-        </div>
 
-        <div class="tk-vs-center">
-          <div class="tk-vs-text">VS</div>
-        </div>
-
-        <div class="tk-center-dock">
-          <button class="btn-battle hidden" id="btnBattle" onclick="startBattle()">⚔️ เริ่มประลอง</button>
-          <button class="btn-random" onclick="randomizeMatchup()">🎲 สุ่มประกบคู่</button>
-        </div>
-
-        <div class="tk-panel p2" id="slotP2" onclick="openRosterModal('P2')">
-          <div class="tk-top-plate">
-            <span class="tk-player-tag">PLAYER 2</span>
-            <span class="tk-media-tag" id="p2MediaTag">เลือกตัวละคร</span>
+          <div class="tk-center-dock">
+            <button class="btn-battle hidden" id="btnBattle" onclick="startBattle()">⚔️ เริ่มประลอง</button>
+            <button class="btn-battle hidden" id="btnStartBattle" onclick="startBattle()" style="display:none;">⚔️ เริ่มประลอง</button>
+            <button class="btn-random" id="btnRandomize" onclick="randomizeMatchup()">🎲 สุ่มประกบคู่</button>
           </div>
-          <div class="tk-portrait-bg" id="p2PortraitBg">
-            <div class="tk-empty-prompt">
-              <div class="tk-empty-plus">+</div>
-              <div class="tk-empty-label">เลือกตัวละครฝั่งขวา</div>
+
+          <!-- P2 Panel -->
+          <div class="tk-panel p2" id="slotP2" onclick="openRosterModal('P2')">
+            <div class="tk-top-plate">
+              <span class="tk-player-tag">PLAYER 2</span>
+              <span class="tk-media-tag" id="p2MediaTag">เลือกตัวละคร</span>
+            </div>
+            <div class="tk-portrait-bg" id="p2PortraitBg">
+              <div id="p2Portrait"></div>
+              <div class="tk-empty-prompt">
+                <div class="tk-empty-plus">+</div>
+                <div class="tk-empty-label">เลือกตัวละครฝั่งขวา</div>
+              </div>
+            </div>
+            <div class="tk-info-bars" id="p2Info">
+              <div class="tk-bar-primary" id="p2BarName">รอเลือกตัวละคร...</div>
+              <div class="tk-bar-secondary" id="p2BarSeries">—</div>
             </div>
           </div>
-          <div class="tk-info-bars">
-            <div class="tk-bar-primary" id="p2BarName">รอเลือกตัวละคร...</div>
-            <div class="tk-bar-secondary" id="p2BarSeries">—</div>
+        </div>
+
+        <div class="tk-bottom-ticker" id="tkTicker">
+          เลือกตัวละครทั้งสองฝั่ง แล้วแตะปุ่ม "เริ่มประลอง" เพื่อคำนวณผลการต่อสู้ตามกฎสเกล ONS 2.1
+        </div>
+
+        <div class="guess-panel" id="guessPanel">
+          <div class="guess-title">🎯 ทายผลล่วงหน้า: คุณคิดว่าใครจะชนะ?</div>
+          <div class="guess-options">
+            <button class="guess-btn p1" id="guessP1" onclick="makeGuess('p1')">ฝั่งซ้าย ชนะ</button>
+            <button class="guess-btn draw" id="guessDraw" onclick="makeGuess('draw')">เสมอ / สูสี</button>
+            <button class="guess-btn p2" id="guessP2" onclick="makeGuess('p2')">ฝั่งขวา ชนะ</button>
           </div>
+          <div id="guessResultDisplay"></div>
         </div>
-      </div>
-
-      <div class="tk-bottom-ticker" id="tkTicker">
-        เลือกตัวละครทั้งสองฝั่ง แล้วแตะปุ่ม "เริ่มประลอง" เพื่อคำนวณผลการต่อสู้ตามกฎสเกล ONS 2.1
-      </div>
-
-      <div class="guess-panel" id="guessPanel">
-        <div class="guess-title">🎯 ทายผลล่วงหน้า: คุณคิดว่าใครจะชนะ?</div>
-        <div class="guess-options">
-          <button class="guess-btn p1" id="guessP1" onclick="makeGuess('p1')">ฝั่งซ้าย ชนะ</button>
-          <button class="guess-btn draw" id="guessDraw" onclick="makeGuess('draw')">เสมอ / สูสี</button>
-          <button class="guess-btn p2" id="guessP2" onclick="makeGuess('p2')">ฝั่งขวา ชนะ</button>
-        </div>
-        <div id="guessResultDisplay"></div>
       </div>
     </div>
 
@@ -132,9 +139,13 @@
         <div class="roster-controls">
           <div class="search-wrap">
             <span class="search-icon">🔍</span>
+            <!-- รองรับทั้ง rosterSearchInput และ searchInput สำหรับทุกเวอร์ชันของ app.js -->
             <input type="text" id="rosterSearchInput" class="search-input" placeholder="ค้นหาชื่อตัวละคร หรือชื่อเรื่อง..." oninput="filterRosterGrid()">
+            <input type="hidden" id="searchInput">
           </div>
+          <!-- รองรับทั้ง seriesFilterPills และ mediaFilters -->
           <div class="filter-pills" id="seriesFilterPills"></div>
+          <div id="mediaFilters" style="display:none;"></div>
         </div>
         <div class="roster-grid" id="rosterGrid"></div>
       </div>
@@ -145,6 +156,9 @@
       <div class="speed-lines"></div>
       <div class="clash-fighter left" id="clashFighterLeft"></div>
       <div class="clash-fighter right" id="clashFighterRight"></div>
+      <!-- Legacy Clash IDs -->
+      <div id="clashLeft" style="display:none;"></div>
+      <div id="clashRight" style="display:none;"></div>
       <div class="clash-impact">
         <div class="clash-ring"></div>
         <div class="clash-text">CLASH!</div>
@@ -326,7 +340,7 @@
     </div>
 
     <!-- Mode Picker Modal -->
-    <div id="modePicker">
+    <div id="modePicker" style="display:none;">
       <div class="mp-box">
         <h2 style="color: #fde047; font-size: 24px; font-weight: 900; margin-bottom: 8px;">🎮 เลือกโหมดการเล่น</h2>
         <div class="mp-cards">
@@ -362,11 +376,54 @@
 
   </main>
 
-  <!-- Scripts -->
-  <script src="data.js?v=6"></script>
-  <script src="app.js?v=6"></script>
-  <script src="online.js?v=6"></script>
-  <script src="auction.js?v=6"></script>
-  <script src="fx.js?v=6"></script>
+  <!-- Global Compatibility Bridge (Safe Call Fallbacks) -->
+  <script>
+    // ซิงค์ช่องค้นหาถ้า script เรียกหา searchInput
+    window.addEventListener('DOMContentLoaded', () => {
+      const rSearch = document.getElementById('rosterSearchInput');
+      const sSearch = document.getElementById('searchInput');
+      if (rSearch && sSearch) {
+        sSearch.addEventListener('input', (e) => {
+          rSearch.value = e.target.value;
+          if (typeof filterRosterGrid === 'function') filterRosterGrid();
+        });
+      }
+    });
+
+    // Bridge functions ป้องกัน ReferenceError หากชื่อฟังก์ชันข้ามเวอร์ชัน
+    if (typeof window.selectMode !== 'function') {
+      window.selectMode = function(mode) {
+        if (typeof switchMainView === 'function') switchMainView(mode);
+        const drop = document.getElementById('modeDropMenu');
+        if (drop) drop.classList.remove('open');
+      };
+    }
+    if (typeof window.toggleModeMenu !== 'function') {
+      window.toggleModeMenu = function() {
+        const drop = document.getElementById('modeDropMenu');
+        if (drop) drop.classList.toggle('open');
+      };
+    }
+    if (typeof window.toggleRulesGuide !== 'function') {
+      window.toggleRulesGuide = function() {
+        const r = document.getElementById('rulesView');
+        if (r) r.style.display = (r.style.display === 'none' || !r.style.display) ? 'block' : 'none';
+      };
+    }
+    if (typeof window.filterRosterGrid !== 'function') {
+      window.filterRosterGrid = function() {
+        if (typeof renderRosterGrid === 'function') renderRosterGrid();
+      };
+    }
+    if (typeof window.navHistBack !== 'function') window.navHistBack = function() { history.back(); };
+    if (typeof window.navHistFwd !== 'function') window.navHistFwd = function() { history.forward(); };
+  </script>
+
+  <!-- Scripts: Cache-Buster v7 -->
+  <script src="data.js?v=7"></script>
+  <script src="app.js?v=7"></script>
+  <script src="online.js?v=7"></script>
+  <script src="auction.js?v=7"></script>
+  <script src="fx.js?v=7"></script>
 </body>
 </html>
