@@ -1,4 +1,3 @@
-```javascript
 /* โหมดประมูล 20 รอบ (ใช้ร่วมกับ index.html, style.css และ online.js) */
 (() => {
   // เพดาน ONS ของแต่ละระดับ และโควตาตามจำนวนรอบ
@@ -256,4 +255,3 @@
   const close = () => { stop(); $('auc').style.display = 'none'; $('auc').innerHTML = ''; };
   window.Auction = { lost: () => { if (online && S && !S.done) menu('การเชื่อมต่อหลุด'); }, rounds: () => ROUNDS, setRounds: n => { ROUNDS = n; }, start, menu, close, bid: act, pass: () => act(0), quit: () => { send({ type: 'AUC_QUIT' }); close(); } };
 })();
-```
