@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <title>ONS 2.1 — สนามประลองยุทธภพ</title>
 
@@ -41,22 +41,21 @@
 
     <div class="topbar-right">
       <div class="mode-nav">
-        <button id="btnNavBack" class="nav-hist-btn" onclick="navStep(-1)" title="ย้อนกลับ" disabled>◀</button>
-        <button id="btnNavFwd" class="nav-hist-btn" onclick="navStep(1)" title="ไปข้างหน้า" disabled>▶</button>
+        <button id="btnNavBack" class="nav-hist-btn" onclick="navStep(-1)" title="ย้อนกลับ" aria-label="ย้อนกลับ" disabled>◀</button>
+        <button id="btnNavFwd" class="nav-hist-btn" onclick="navStep(1)" title="ไปข้างหน้า" aria-label="ไปข้างหน้า" disabled>▶</button>
         <div class="mode-dropdown" id="modeDropdown">
           <button class="mode-nav-btn active" id="btnActiveMode" onclick="toggleModeMenu()">⚔️ 1v1 ปะทะ ▾</button>
           <div class="mode-dropdown-menu" id="modeDropMenu">
             <button class="mode-drop-item" id="dropMode1v1" onclick="selectMode('1v1')">⚔️ 1v1 ปะทะ</button>
             <button class="mode-drop-item" id="dropModeDraft" onclick="selectMode('draft')">🛡️ 5v5 Draft (GSE)</button>
-            <button class="mode-drop-item" id="dropModeAuction" onclick="selectMode('auction')">🔨 โหมดประมูล (บอท / ออนไลน์)</button>
+            <button class="mode-drop-item" id="dropModeAuction" onclick="selectMode('auction')">🔨 โหมดประมูล</button>
             <button class="mode-drop-item online-item" id="dropModeOnline" onclick="selectOnline('1v1')">🌐 ออนไลน์ 1v1</button>
             <button class="mode-drop-item online-item" id="dropModeOnlineDraft" onclick="selectOnline('draft')">🌐 ออนไลน์ดราฟต์ 5v5</button>
-            <button class="mode-drop-item online-item" id="dropModeOnlineAuction" onclick="selectOnline('auction')">🌐 ออนไลน์ประมูล</button>
           </div>
         </div>
         <button class="mode-nav-btn" id="btnGuide" onclick="toggleRulesGuide()">📜 กติกา</button>
       </div>
-      <button class="btn-sound" id="btnSoundToggle" onclick="toggleSound()">🔊 เสียงอนิเมะ: เปิด</button>
+      <button class="btn-sound" id="btnSoundToggle" onclick="toggleSound()" aria-pressed="true">🔊 เสียงอนิเมะ: เปิด</button>
       <div class="db-badge" id="dbCountBadge">ฐานข้อมูล: 0 ตัวละคร</div>
     </div>
   </header>
@@ -125,7 +124,7 @@
     </div>
 
     <!-- Roster Modal -->
-    <div class="roster-modal-overlay" id="rosterModal" onclick="closeRosterModalOnOverlay(event)">
+    <div class="roster-modal-overlay" id="rosterModal" role="dialog" aria-modal="true" aria-labelledby="rosterModalTitle" onclick="closeRosterModalOnOverlay(event)">
       <div class="roster-modal-box">
         <div class="roster-modal-head">
           <div class="roster-modal-title" id="rosterModalTitle">เลือกตัวละครสำหรับ PLAYER 1</div>
@@ -134,7 +133,7 @@
         <div class="roster-controls">
           <div class="search-wrap">
             <span class="search-icon">🔍</span>
-            <input type="text" id="searchInput" class="search-input" placeholder="ค้นหาชื่อตัวละคร หรือชื่อเรื่อง...">
+            <input type="text" id="searchInput" class="search-input" placeholder="ค้นหาชื่อตัวละคร หรือชื่อเรื่อง..." aria-label="ค้นหาตัวละครหรือชื่อเรื่อง">
           </div>
           <div class="filter-pills" id="mediaFilters">
             <button class="filter-btn active" data-media="ALL">ทั้งหมด</button>
@@ -226,7 +225,7 @@
 
             <div style="background: rgba(9,14,28,0.7); border: 1px solid rgba(148,163,184,0.25); border-radius: 14px; padding: 14px;">
               <div style="font-weight: 800; color: #a855f7; margin-bottom: 8px;">2. สำหรับ Guest (ผู้เข้าร่วมห้อง):</div>
-              <input type="text" id="joinRoomCodeInput" class="on-input" placeholder="กรอกรหัสห้อง 6 ตัวอักษร..." style="margin-bottom: 10px; text-align: center; font-size: 18px;">
+              <input type="text" id="joinRoomCodeInput" class="on-input" placeholder="กรอกรหัสห้อง 6 ตัวอักษร..." style="margin-bottom: 10px; text-align: center; font-size: 18px;" aria-label="รหัสห้อง 6 หลัก" autocapitalize="characters" autocomplete="off">
               <button class="btn-secondary" id="btnJoinRoom" style="width: 100%;" onclick="joinOnlineRoom()">🚀 เข้าร่วมห้อง</button>
             </div>
           </div>
@@ -261,9 +260,9 @@
     </div>
 
     <!-- Mode Picker Modal -->
-    <div id="modePicker">
+    <div id="modePicker" role="dialog" aria-modal="true" aria-labelledby="modePickerTitle">
       <div class="mp-box">
-        <h2 style="color: #fde047; font-size: 24px; font-weight: 900; margin-bottom: 8px;">🎮 เลือกโหมดการเล่น</h2>
+        <h2 id="modePickerTitle" style="color: #fde047; font-size: 24px; font-weight: 900; margin-bottom: 8px;">🎮 เลือกโหมดการเล่น</h2>
         <div class="mp-cards">
           <div class="mp-card">
             <h3>⚔️ 1v1 ปะทะตัวต่อตัว</h3>
