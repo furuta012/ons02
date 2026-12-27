@@ -41,7 +41,7 @@
 
     /* 1v1 SELECTION */
     .vs-stage { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; margin-bottom: 22px; }
-    .fighter-slot { position: relative; background: var(--surface); border: 2px solid var(--border); border-radius: 16px; padding: 16px; display: flex; align-items: center; gap: 16px; cursor: pointer; backdrop-filter: blur(12px); min-height: 156px; overflow: hidden; }
+    .fighter-slot { position: relative; background: var(--surface); border: 2px solid var(--border); border-radius: 16px; padding: 16px; display: flex; align-items: center; gap: 16px; cursor: pointer; min-height: 156px; overflow: hidden; }
     .fighter-slot.p1 { border-left: 5px solid var(--p1); clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%); }
     .fighter-slot.p2 { flex-direction: row-reverse; text-align: right; border-right: 5px solid var(--p2); clip-path: polygon(3% 0, 100% 0, 100% 100%, 0 100%); }
     .fighter-slot.active-pick.p1 { border-color: var(--p1); box-shadow: 0 0 24px var(--p1-glow); }
