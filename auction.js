@@ -1,4 +1,5 @@
-/* โหมดประมูล 20 รอบ (ใช้ร่วมกับ index.html และ online.js) */
+```javascript
+/* โหมดประมูล 20 รอบ (ใช้ร่วมกับ index.html, style.css และ online.js) */
 (() => {
   // เพดาน ONS ของแต่ละระดับ และโควตาตามจำนวนรอบ
   const TIERS = [500, 10000, 35000, 350000, 650000, Infinity];
@@ -14,27 +15,34 @@
   const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const send = p => online && sendOnlinePacket(p);
 
-  document.head.insertAdjacentHTML('beforeend', `<style>
-  #auc{position:fixed;inset:0;z-index:95;background:#070b18;color:#e2e8f0;overflow:auto;padding:16px;display:none;text-align:center}
-  #auc .box{max-width:900px;margin:auto}
-  #auc button{font:800 14px inherit;font-family:inherit;padding:10px 18px;margin:4px;border-radius:999px;border:1px solid #fde047;background:#1e293b;color:#fde68a;cursor:pointer}
-  #auc button:disabled{opacity:.35;cursor:default}
-  #auc .row{display:grid;grid-template-columns:1fr 240px 1fr;gap:12px;align-items:start}
-  #auc .side{border:1px solid #ef4444;border-radius:12px;padding:10px;font-size:13px}
-  #auc .side+div+.side{border-color:#38bdf8}
-  #auc .pic{height:320px;border-radius:12px;overflow:hidden;position:relative}
-  #auc .pic>*{width:100%;height:100%;object-fit:cover}
-  #auc .big{font-size:24px;font-weight:900;color:#fde047;margin:6px}
-  #auc .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  @media(max-width:700px){#auc .row{grid-template-columns:1fr 1fr}#auc .row>div:nth-child(2){grid-column:1/-1;grid-row:1}#auc .pic{height:240px}}
-  </style>`);
-  document.body.insertAdjacentHTML('beforeend', '<div id="auc"></div>');
-  function screen(html) { $('auc').style.display = 'block'; $('auc').innerHTML = `<div class="box">${html}</div>`; }
-  function stop() { clearInterval(timer); clearTimeout(revealTimer); clearTimeout(watchdog); S = H = null; shown = ''; }
+  // E12: ปรับสไตล์เริ่มต้นรองรับการแสดงผล และตรวจสอบ Element
+  let aucEl = $('auc');
+  if (!aucEl) {
+    document.body.insertAdjacentHTML('beforeend', '<div id="auc" role="dialog" aria-modal="true" aria-label="โหมดประมูล"></div>');
+    aucEl = $('auc');
+  } else {
+    aucEl.setAttribute('role', 'dialog');
+    aucEl.setAttribute('aria-modal', 'true');
+    aucEl.setAttribute('aria-label', 'โหมดประมูล');
+  }
+
+  function screen(html) { 
+    aucEl.style.display = 'block'; 
+    aucEl.innerHTML = `<div class="box">${html}</div>`; 
+  }
+
+  function stop() { 
+    clearInterval(timer); 
+    clearTimeout(revealTimer); 
+    clearTimeout(watchdog); 
+    S = H = null; 
+    shown = ''; 
+  }
+
   function menu(note = '') {
     stop();
     const linked = OnlineState.conn && OnlineState.conn.open;
-    screen(`<h2>🏛️ ประมูลยอดขุนพล</h2><p>จำนวนรอบ <select onchange="Auction.setRounds(+this.value)">${[10,15,20].map(n => `<option ${n === ROUNDS ? 'selected' : ''}>${n}</option>`).join('')}</select></p><p>${note || 'คนละ 100 ทอง ค่าพลังซ่อนไว้จนจบเกม'}</p>
+    screen(`<h2>🏛️ ประมูลยอดขุนพล</h2><p>จำนวนรอบ <select onchange="Auction.setRounds(+this.value)">${[10,15,20].map(n => `<option ${n === ROUNDS ? 'selected' : ''}>${n}</option>`).join('')}</select></p><p id="aucMenuNote">${note || 'คนละ 100 ทอง ค่าพลังซ่อนไว้จนจบเกม'}</p>
       <button onclick="Auction.start(false)">🤖 เล่นกับบอท</button>
       <button onclick="${linked && OnlineState.role === 'HOST' ? 'Auction.start(true)' : "Auction.close();openOnlineHub('auction')"}">🌐 เล่นกับเพื่อน</button>
       <button onclick="Auction.close()">✕ ปิด</button>
@@ -49,10 +57,40 @@
     S = { n: ROUNDS, round: 0, gold: [100, 100], team: [[], []] };
     next(); timer = setInterval(tick, 1000);
   }
+
   function next() {
-    if (S.round >= ROUNDS) { S.done = true; clearInterval(timer); return push(); }
+    if (S.round >= ROUNDS) { 
+      // E14 บั๊กเชิงตรรกะ: เติมตัวละครให้ทีมที่ขาด หากมีการขายหลุดจนสมาชิกไม่เท่ากัน
+      balanceTeams();
+      S.done = true; 
+      clearInterval(timer); 
+      return push(); 
+    }
     S.round++; H.retry = 0; draw();
   }
+
+  // E14: ฟังก์ชันปรับสมดุลจำนวนตัวละครเมื่อจบเกม หากมีตัวหลุดประมูล
+  function balanceTeams() {
+    if (!H || !H.decks) return;
+    const diff = S.team[0].length - S.team[1].length;
+    if (diff === 0) return;
+    const deficient = diff > 0 ? 1 : 0;
+    const count = Math.abs(diff);
+    for (let k = 0; k < count; k++) {
+      // ดึงตัวละครสำรองที่เหลือจาก Tier ใดก็ได้ที่ยังมีอยู่
+      let fillId = null;
+      for (let t = 0; t < H.decks.length; t++) {
+        if (H.decks[t] && H.decks[t].length > 0) {
+          fillId = H.decks[t].pop();
+          break;
+        }
+      }
+      if (fillId) {
+        S.team[deficient].push(fillId);
+      }
+    }
+  }
+
   function draw() {
     Object.assign(S, { id: H.decks[H.slots[S.round - 1]].pop(), price: 0, leader: null, passed: [false, false], wait: 4, left: 10, msg: S.msg || '' });
     const c = char(S.id);
@@ -63,7 +101,9 @@
     H.botMax = Math.min(CAP, S.gold[1], allowance, Math.round([1, 3, 6, 11, 17, 24][guess] * (20 / ROUNDS) * (0.9 + Math.random() * 0.8) * (STARS.test(c.name) ? 1.4 : 1)));
     push();
   }
+
   const nextBid = extra => S.leader === null ? 1 + (extra || 0) : S.price + (extra || 1);
+
   function bid(p, amt) {
     if (S.done || S.wait > 0 || S.passed[p] || S.leader === p) return;
     if (amt < nextBid() || amt > Math.min(CAP, S.gold[p])) return;
@@ -72,6 +112,7 @@
     if (S.passed[1 - p]) return sell();
     push();
   }
+
   function pass(p) {
     if (S.done || S.wait > 0 || S.leader === p) return;
     S.passed[p] = true;
@@ -79,6 +120,7 @@
     if (S.passed[1 - p]) return sell();
     push();
   }
+
   function sell() {
     const p = S.leader;
     if (p === null) {
@@ -92,6 +134,7 @@
     S.msg = `🔨 ${char(S.id).name} ขายให้ {${p}} ราคา ${S.price} ทอง`;
     next();
   }
+
   function tick() {
     if (online && !(OnlineState.conn && OnlineState.conn.open)) return menu('การเชื่อมต่อหลุด');
     if (S.wait > 0) { S.wait--; return push(); }
@@ -102,8 +145,14 @@
     }
     if (S.done || S.wait > 0) return;
     if (--S.left <= 0) return sell();
+    
+    // E13: แจ้งเตือนเสียง/ตัวอ่านหน้าจอเฉพาะตอนเหลือ 3 วินาทีผ่าน aucMsg เพื่อไม่ให้อ่านทุกวินาที
+    if (S.left === 3 && S.leader !== null) {
+      S.msg = `นับถอยหลัง 3 วินาทีสุดท้าย! ${who(S.leader)} กำลังจะชนะประมูล`;
+    }
     push();
   }
+
   function push() { send({ type: 'AUC_STATE', S }); render(); }
 
   /* ---------- หน้าจอ ---------- */
@@ -112,9 +161,18 @@
     if (S.done) return reveal();
     const c = char(S.id), o = 1 - me;
     if (!$('aucPic')) {
-      screen(`<button onclick="Auction.quit()">✕ ออก</button><div class="big" id="aucHead"></div><div id="aucMsg"></div>
-        <div class="row"><div class="side" id="aucA"></div><div><div class="pic" id="aucPic"></div><div id="aucName"></div></div><div class="side" id="aucB"></div></div>
-        <div class="big" id="aucPrice"></div><div id="aucBtns"></div>${online ? renderEmojiBarHTML() : ''}`);
+      // E13: กำหนด aria-live="polite" ให้กับ aucMsg และ aucPrice
+      // ไม่ใส่ aria-live ให้ตัวนับเวลา เพื่อไม่ให้โปรแกรมอ่านหน้าจออ่านทุกวินาที
+      screen(`<button onclick="Auction.quit()">✕ ออก</button>
+        <div class="big" id="aucHead"></div>
+        <div id="aucMsg" aria-live="polite"></div>
+        <div class="row">
+          <div class="side" id="aucA"></div>
+          <div><div class="pic" id="aucPic"></div><div id="aucName"></div></div>
+          <div class="side" id="aucB"></div>
+        </div>
+        <div class="big" id="aucPrice" aria-live="polite"></div>
+        <div id="aucBtns"></div>${online ? renderEmojiBarHTML() : ''}`);
       shown = '';
     }
     if (shown !== S.id) {
@@ -170,12 +228,21 @@
   const original = window.handleOnlinePacket;
   window.handleOnlinePacket = data => {
     if (data.type === 'AUC_STATE' && OnlineState.role === 'GUEST') {
+      // E14 บั๊กเชิงตรรกะ: Guest จะไม่รับ state ที่เก่ากว่ารอบปัจจุบัน ป้องกันแพ็กเก็ตมาสลับลำดับ
+      if (S && data.S && data.S.round < S.round) return;
+
       if (!online || !S || (S.done && !data.S.done)) { stop(); online = true; me = 1; $('auc').innerHTML = ''; }
       const wasDone = S && S.done;
       S = data.S; if (!wasDone) render();
-      // Host ส่งสถานะทุกวินาที ถ้าเงียบนานแปลว่าหลุด แม้เบราว์เซอร์ยังไม่แจ้ง
+      
+      // E14: Watchdog 10 วินาที พร้อมแจ้งเตือน "กำลังเชื่อมต่อใหม่..." ตั้งแต่วินาทีที่ 5
       clearTimeout(watchdog);
-      if (!S.done) watchdog = setTimeout(() => menu('การเชื่อมต่อหลุด'), 10000);
+      if (!S.done) {
+        watchdog = setTimeout(() => {
+          if ($('aucMsg')) $('aucMsg').textContent = '⚠️ กำลังเชื่อมต่อใหม่...';
+          watchdog = setTimeout(() => menu('การเชื่อมต่อหลุด'), 5000);
+        }, 5000);
+      }
     } else if (data.type === 'AUC_ACT' && OnlineState.role === 'HOST') {
       if (H && online && data.round === S.round && data.id === S.id) {
         if (data.amt === 0) pass(1);
@@ -189,3 +256,4 @@
   const close = () => { stop(); $('auc').style.display = 'none'; $('auc').innerHTML = ''; };
   window.Auction = { lost: () => { if (online && S && !S.done) menu('การเชื่อมต่อหลุด'); }, rounds: () => ROUNDS, setRounds: n => { ROUNDS = n; }, start, menu, close, bid: act, pass: () => act(0), quit: () => { send({ type: 'AUC_QUIT' }); close(); } };
 })();
+```
