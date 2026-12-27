@@ -12,23 +12,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,600;0,700;0,900;1,700&family=Kanit:ital,wght@0,300;0,400;0,600;0,700;0,800&display=swap" rel="stylesheet">
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
-
-  <!-- แถบสถานะการเชื่อมต่อ P2P ตลอดเวลา (Persistent Online Bar) -->
-  <div id="onlineStatusBar" class="online-status-bar" style="display: none;">
-    <div class="osb-left">
-      <span class="osb-dot" id="osbDot"></span>
-      <span class="osb-text" id="osbText">🟢 เชื่อมต่อแล้ว</span>
-      <span class="osb-role" id="osbRole">👑 HOST</span>
-      <span class="osb-series" id="osbSeries">Bo1</span>
-    </div>
-    <div class="osb-right">
-      <button class="osb-btn surrender" id="btnOsbSurrender" onclick="confirmSurrenderOnline()">🏳️ ขอยอมแพ้</button>
-      <button class="osb-btn leave" onclick="confirmLeaveOnlineRoom()">🚪 ออกจากห้อง</button>
-    </div>
-  </div>
 
   <div class="arena-bg" aria-hidden="true">
     <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
@@ -205,7 +191,7 @@
     <!-- 5v5 Draft View (rendered by app.js renderDraftView) -->
     <div class="draft-view" id="draftView"></div>
 
-    <!-- Draft Pick Modal (with Turn Countdown Timer) -->
+    <!-- Draft Pick Modal (rendered by app.js) -->
     <div class="draft-pick-modal" id="draftPickModal"></div>
 
     <!-- Draft Round Slash Popup (rendered by app.js) -->
@@ -230,20 +216,6 @@
           <div>
             <div style="background: rgba(9,14,28,0.7); border: 1px solid rgba(148,163,184,0.25); border-radius: 14px; padding: 14px; margin-bottom: 14px;">
               <div style="font-weight: 800; color: #38bdf8; margin-bottom: 8px;">1. สำหรับ Host (ผู้สร้างห้อง):</div>
-              
-              <!-- เมนูเลือกกติกาซีรีส์การเล่น Bo1 ถึง Bo11 -->
-              <div class="on-settings" style="margin-bottom: 10px;">
-                <label style="font-size: 12px; font-weight: 700; color: #fde68a; display: block; margin-bottom: 4px;">กติกาจำนวนตา (Series Format):</label>
-                <select id="onlineSeriesSelect" class="on-select">
-                  <option value="1">Bo1 (ตัดสินในตาเดียว)</option>
-                  <option value="3">Bo3 (ชนะ 2 ใน 3 ตา)</option>
-                  <option value="5">Bo5 (ชนะ 3 ใน 5 ตา)</option>
-                  <option value="7">Bo7 (ชนะ 4 ใน 7 ตา)</option>
-                  <option value="9">Bo9 (ชนะ 5 ใน 9 ตา)</option>
-                  <option value="11">Bo11 (ชนะ 6 ใน 11 ตา)</option>
-                </select>
-              </div>
-
               <button class="btn-battle" id="btnCreateRoom" style="width: 100%;" onclick="createOnlineRoom()">👑 สร้างห้องใหม่</button>
               <div id="roomCodeDisplay" style="display: none; text-align: center; margin-top: 10px;">
                 <div style="font-size: 12px; color: #cbd5e1;">รหัสห้องของคุณ:</div>
@@ -261,20 +233,10 @@
 
         <div id="onlineRoomPanel" style="display: none; margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 16px;">
           <div class="on-emoji-bar" id="onlineEmojiBar"></div>
-          <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
-            <button class="btn-secondary" id="btnSurrender" onclick="confirmSurrenderOnline()" style="border-color: #f59e0b; color: #fde68a;">🏳️ ขอยอมแพ้</button>
-            <button class="btn-secondary" onclick="confirmLeaveOnlineRoom()" style="border-color: #f43f5e; color: #fda4af;">🚪 ออกจากห้องออนไลน์</button>
+          <div style="text-align: center;">
+            <button class="btn-secondary" onclick="leaveOnlineRoom()" style="border-color: #f43f5e; color: #fda4af;">🚪 ออกจากห้องออนไลน์</button>
           </div>
         </div>
-      </div>
-    </div>
-
-    <!-- MOBA-Style 1v1 Online Ban Screen Modal -->
-    <div class="online-ban-modal" id="onlineBanModal" role="dialog" aria-modal="true" style="display: none;">
-      <div class="obm-box">
-        <div class="obm-title">🚫 1v1 BAN PHASE — ตัวละครที่ถูกแบน</div>
-        <div class="obm-cards" id="obmCards"></div>
-        <div class="obm-timer" id="obmTimer">กำลังดำเนินการ...</div>
       </div>
     </div>
 
@@ -284,7 +246,7 @@
       <div class="ow-card">
         <div class="ow-avatar-frame" id="owAvatarFrame"></div>
         <div class="ow-nickname" id="owNickname">WINNER</div>
-        <div style="font-size: 18px; color: #fde68a; font-weight: 800; margin-bottom: 18px;" id="owSubtitle">คว้าชัยชนะในศึกออนไลน์ยอดขุนพล!</div>
+        <div style="font-size: 18px; color: #fde68a; font-weight: 800; margin-bottom: 18px;">คว้าชัยชนะในศึกออนไลน์ยอดขุนพล!</div>
         <button class="btn-battle" onclick="closeOnlineWinnerModal()">กลับสู่ห้องประลอง</button>
       </div>
     </div>
@@ -338,10 +300,10 @@
   </main>
 
   <!-- Scripts -->
-  <script src="data.js?v=12"></script>
-  <script src="app.js?v=12"></script>
-  <script src="online.js?v=12"></script>
-  <script src="auction.js?v=12"></script>
+  <script src="data.js?v=11"></script>
+  <script src="app.js?v=11"></script>
+  <script src="online.js?v=11"></script>
+  <script src="auction.js?v=11"></script>
   <script src="fx.js?v=12"></script>
 </body>
 </html>

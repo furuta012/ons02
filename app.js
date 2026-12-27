@@ -11,7 +11,6 @@ function toggleSound() {
   if (!soundEnabled) currentVoiceAudio?.pause();
   try { localStorage.setItem('ons_sound', soundEnabled ? '1' : '0'); } catch (e) {}
 }
-
 const AnimeSFX = {
   play(type) {
     if (!soundEnabled) return;
@@ -40,33 +39,7 @@ const AnimeSFX = {
   }
 };
 
-// ===== MODAL ACCESSIBILITY HELPERS =====
-let lastFocusElement = null;
-function openModal(el) {
-  if (!el) return;
-  lastFocusElement = document.activeElement;
-  el.classList.add('active');
-  el.querySelector('button, input, select, [tabindex="0"]')?.focus();
-}
-function closeModal(el) {
-  if (!el) return;
-  el.classList.remove('active');
-  if (lastFocusElement && typeof lastFocusElement.focus === 'function') {
-    lastFocusElement.focus();
-  }
-}
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape') return;
-  const m = document.querySelector('[role="dialog"].active, .roster-modal-overlay.active, .winner-popup-modal.active');
-  if (m) {
-    if (m.id === 'rosterModal') closeRosterModal();
-    else if (m.id === 'winnerPopupModal') closeWinnerPopup();
-    else if (m.id === 'modePicker') closeModePicker();
-    else closeModal(m);
-  }
-});
-
-// ===== CANON BATTLE HISTORY =====
+// ===== CANON BATTLE HISTORY (APPROACH B) =====
 function findCanonMatchup(p1, p2) {
   const s1 = (p1.series||'').toLowerCase(), s2 = (p2.series||'').toLowerCase();
   const n1 = (p1.name||'').toLowerCase(), n2 = (p2.name||'').toLowerCase();
@@ -220,7 +193,7 @@ function renderPortraitHTML(c, eager = false) {
   return `<div class="portrait-layer">${svg}</div>`;
 }
 
-// ===== SIGNATURE ABILITIES =====
+// ===== PLAIN-LANGUAGE SIGNATURE ABILITIES =====
 function getSignatureAbilities(c) {
   if (CUSTOM_ABILITIES[c.name]) return CUSTOM_ABILITIES[c.name];
   const list = (c.tag || '').split(/[\/&]/).map(s=>s.trim()).filter(Boolean).slice(0,2);
@@ -240,13 +213,57 @@ function getAbilityExplanation(ab, c) {
   return `${c.name} ใช้ความสามารถ "${ab}" เป็นอาวุธหลักในการโจมตี ป้องกัน และชิงจังหวะเอาชนะคู่ต่อสู้`;
 }
 
+// ===== ACCESSIBLE MODAL CONTROLLER (B) =====
+let lastFocusElement = null;
+function openModal(el) {
+  if (!el) return;
+  lastFocusElement = document.activeElement;
+  el.classList.add('active');
+  const focusable = el.querySelector('button:not(:disabled), input, select, [tabindex="0"]');
+  focusable?.focus();
+}
+function closeModal(el) {
+  if (!el) return;
+  el.classList.remove('active');
+  lastFocusElement?.focus();
+}
+
+// Global Escape listener for all active dialogs
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const m = document.querySelector('[role="dialog"].active, .roster-modal-overlay.active, .winner-popup-modal.active');
+  if (m) {
+    if (m.id === 'rosterModal') closeRosterModal();
+    else if (m.id === 'winnerPopupModal') closeWinnerPopup();
+    else if (m.id === 'modePicker') closeModePicker();
+    else closeModal(m);
+  }
+});
+
+// ===== ANIMATION SKIP CONTROLLER (C5) =====
+let skipFx = false;
+document.addEventListener('keydown', e => { if (e.code === 'Space') skipFx = true; });
+document.addEventListener('pointerdown', () => { skipFx = true; });
+
+const waitAnimation = ms => new Promise(resolve => {
+  const t0 = Date.now();
+  function loop() {
+    if (skipFx || Date.now() - t0 >= ms) {
+      skipFx = false;
+      resolve();
+    } else {
+      requestAnimationFrame(loop);
+    }
+  }
+  loop();
+});
+
 // ===== 1v1 STATE, EVALUATION & CHARTS =====
 let activeSlot = 1, selectedP1 = null, selectedP2 = null, currentMedia = 'ALL', searchQuery = '', guessMode = false, userGuess = null;
-const dbBadge = document.getElementById('dbCountBadge');
-if (dbBadge) dbBadge.textContent = `ฐานข้อมูล: ${CHARACTERS.length} ตัวละคร`;
+document.getElementById('dbCountBadge').textContent = `ฐานข้อมูล: ${CHARACTERS.length} ตัวละคร`;
 
-function setActiveSlot(s) { activeSlot = s; document.getElementById('slotP1')?.classList.toggle('active-pick', s===1); document.getElementById('slotP2')?.classList.toggle('active-pick', s===2); }
-function resetGuessMode() { guessMode = false; userGuess = null; document.getElementById('guessPanel')?.classList.remove('active'); ['btnGuessP1','btnGuessDraw','btnGuessP2'].forEach(id=>{const e=document.getElementById(id); if(e) e.classList.remove('picked');}); }
+function setActiveSlot(s) { activeSlot = s; document.getElementById('slotP1').classList.toggle('active-pick', s===1); document.getElementById('slotP2').classList.toggle('active-pick', s===2); }
+function resetGuessMode() { guessMode = false; userGuess = null; document.getElementById('guessPanel').classList.remove('active'); ['btnGuessP1','btnGuessDraw','btnGuessP2'].forEach(id=>{const e=document.getElementById(id); if(e) e.classList.remove('picked');}); }
 function randomGuessMatchup() {
   AnimeSFX.play('randomRoll');
   const list = CHARACTERS.filter(c => c.ons > 0);
@@ -256,34 +273,31 @@ function randomGuessMatchup() {
   const c2 = cand[Math.floor(Math.random()*cand.length)];
   selectedP1 = c1; selectedP2 = c2; renderSlot(1, c1); renderSlot(2, c2);
   guessMode = true; userGuess = null;
-  const gP1 = document.getElementById('btnGuessP1'), gP2 = document.getElementById('btnGuessP2');
-  if (gP1) gP1.textContent = `ทายฝั่งซ้าย (P1): ${c1.name}`;
-  if (gP2) gP2.textContent = `ทายฝั่งขวา (P2): ${c2.name}`;
-  ['btnGuessP1','btnGuessDraw','btnGuessP2'].forEach(id=>document.getElementById(id)?.classList.remove('picked'));
-  document.getElementById('guessPanel')?.classList.add('active');
-  document.getElementById('btnStartBattle')?.classList.add('hidden');
+  document.getElementById('btnGuessP1').textContent = `ทายฝั่งซ้าย (P1): ${c1.name}`;
+  document.getElementById('btnGuessP2').textContent = `ทายฝั่งขวา (P2): ${c2.name}`;
+  ['btnGuessP1','btnGuessDraw','btnGuessP2'].forEach(id=>document.getElementById(id).classList.remove('picked'));
+  document.getElementById('guessPanel').classList.add('active');
+  document.getElementById('btnStartBattle').classList.add('hidden');
   updateFloatingDock(); renderRoster();
 }
-function pickGuess(side) { AnimeSFX.play('selectChar'); userGuess = side; ['btnGuessP1','btnGuessDraw','btnGuessP2'].forEach((id,i)=>document.getElementById(id)?.classList.toggle('picked', (i===0&&side===1)||(i===1&&side===0)||(i===2&&side===2))); document.getElementById('btnStartBattle')?.classList.remove('hidden'); updateFloatingDock(); }
+function pickGuess(side) { AnimeSFX.play('selectChar'); userGuess = side; ['btnGuessP1','btnGuessDraw','btnGuessP2'].forEach((id,i)=>document.getElementById(id).classList.toggle('picked', (i===0&&side===1)||(i===1&&side===0)||(i===2&&side===2))); document.getElementById('btnStartBattle').classList.remove('hidden'); updateFloatingDock(); }
 function updateFloatingDock() {
   const d = document.getElementById('floatingBattleDock');
-  const ready = selectedP1 && selectedP2 && (!guessMode || userGuess !== null) && document.getElementById('selectionView')?.style.display !== 'none';
-  if (ready && d) { document.getElementById('floatingDockNames').textContent = `${selectedP1.name} VS ${selectedP2.name}`; d.classList.add('visible'); }
-  else d?.classList.remove('visible');
+  const ready = selectedP1 && selectedP2 && (!guessMode || userGuess !== null) && document.getElementById('selectionView').style.display !== 'none';
+  if (ready) { document.getElementById('floatingDockNames').textContent = `${selectedP1.name} VS ${selectedP2.name}`; d.classList.add('visible'); }
+  else d.classList.remove('visible');
 }
 function openRosterModal(slot) {
   slot = (slot === 'P1' || slot === 1 || slot === '1') ? 1 : 2;
   AnimeSFX.play('scouterBeep');
   setActiveSlot(slot);
   rosterLimit = 80;
-  const title = document.getElementById('rosterModalTitle');
-  if (title) title.textContent = slot === 1 ? '🔴 เลือกนักสู้ฝั่งซ้าย (PLAYER 1)' : '🔵 เลือกนักสู้ฝั่งขวา (PLAYER 2)';
-  const modal = document.getElementById('rosterModal');
-  if (modal) openModal(modal);
+  document.getElementById('rosterModalTitle').textContent = slot === 1 ? '🔴 เลือกนักสู้ฝั่งซ้าย (PLAYER 1)' : '🔵 เลือกนักสู้ฝั่งขวา (PLAYER 2)';
+  openModal(document.getElementById('rosterModal'));
   renderRoster();
-  setTimeout(() => document.getElementById('searchInput')?.focus(), 60);
+  setTimeout(() => document.getElementById('searchInput').focus(), 60);
 }
-function closeRosterModal() { const m = document.getElementById('rosterModal'); if (m) closeModal(m); }
+function closeRosterModal() { closeModal(document.getElementById('rosterModal')); }
 
 const CHARACTER_VOICES = {
   "Rimuru Tempest (EOS / Ultimate Slime)": "./voices/rimuru.mp3",
@@ -301,39 +315,60 @@ function playCharacterVoice(charName) {
   const voiceUrl = CHARACTER_VOICES[charName];
   if (!voiceUrl) return false;
   try {
-    if (currentVoiceAudio) { currentVoiceAudio.pause(); currentVoiceAudio.currentTime = 0; }
+    if (currentVoiceAudio) {
+      currentVoiceAudio.pause();
+      currentVoiceAudio.currentTime = 0;
+    }
     currentVoiceAudio = new Audio(voiceUrl + '?v=2');
     currentVoiceAudio.volume = 0.85;
-    currentVoiceAudio.play().catch(e => { if (e.name !== 'AbortError') AnimeSFX.play('selectChar'); });
+    currentVoiceAudio.play().catch(e => {
+      if (e.name !== 'AbortError') AnimeSFX.play('selectChar');
+    });
     return true;
-  } catch (e) { return false; }
+  } catch (e) {
+    return false;
+  }
 }
 
 function selectCharacter(id) {
-  const c = CHARACTERS.find(x => x.id === id); if (!c) return;
-  if (!playCharacterVoice(c.name)) AnimeSFX.play('selectChar');
+  const c = CHARACTERS.find(x => x.id === id); 
+  if (!c) return;
+  const hasVoice = playCharacterVoice(c.name);
+  if (!hasVoice) AnimeSFX.play('selectChar');
   resetGuessMode();
-  if (activeSlot === 1) { selectedP1 = c; renderSlot(1, c); if (!selectedP2) setActiveSlot(2); }
-  else { selectedP2 = c; renderSlot(2, c); if (!selectedP1) setActiveSlot(1); }
-  document.getElementById('btnStartBattle')?.classList.toggle('hidden', !(selectedP1 && selectedP2));
-  closeRosterModal(); updateFloatingDock(); renderRoster();
+
+  if (activeSlot === 1) { 
+    selectedP1 = c; 
+    renderSlot(1, c); 
+    if (!selectedP2) setActiveSlot(2); 
+  } else { 
+    selectedP2 = c; 
+    renderSlot(2, c); 
+    if (!selectedP1) setActiveSlot(1); 
+  }
+
+  document.getElementById('btnStartBattle').classList.toggle('hidden', !(selectedP1 && selectedP2));
+  closeRosterModal();
+  updateFloatingDock(); 
+  renderRoster();
 }
+
 function renderSlot(slot, c) {
   document.getElementById(`p${slot}Portrait`).innerHTML = renderPortraitHTML(c, true);
   document.getElementById(`p${slot}MediaTag`).textContent = c.media;
   document.getElementById(`p${slot}Info`).innerHTML = `<div class="tk-bar-primary">${c.name}</div><div class="tk-bar-secondary">${c.series} • คลิกเพื่อเปลี่ยนตัว</div>`;
 }
+
 function renderRoster() {
   const q = searchQuery.trim().toLowerCase();
   const list = CHARACTERS.filter(c => (currentMedia==='ALL'||c.media===currentMedia) && (!q || c.name.toLowerCase().includes(q) || c.series.toLowerCase().includes(q)));
-  const grid = document.getElementById('rosterGrid');
-  if (!grid) return;
-  grid.innerHTML = list.slice(0, rosterLimit).map(c => `<div class="char-card ${selectedP1&&selectedP1.id===c.id?'selected-p1':''} ${selectedP2&&selectedP2.id===c.id?'selected-p2':''}" onclick="selectCharacter(${c.id})" tabindex="0" role="button"><div class="mini-avatar">${renderPortraitHTML(c)}</div><div class="char-card-text"><div class="char-card-name">${c.name}</div><div class="char-card-series">${c.series} • ${c.media}</div></div></div>`).join('');
-  if (list.length > rosterLimit) grid.insertAdjacentHTML('beforeend', `<button class="btn-secondary" style="grid-column:1/-1" onclick="rosterLimit+=80;renderRoster()">แสดงเพิ่ม (เหลือ ${list.length - rosterLimit} ตัว)</button>`);
+  document.getElementById('rosterGrid').innerHTML = list.slice(0, rosterLimit).map(c => `<div class="char-card ${selectedP1&&selectedP1.id===c.id?'selected-p1':''} ${selectedP2&&selectedP2.id===c.id?'selected-p2':''}" onclick="selectCharacter(${c.id})"><div class="mini-avatar">${renderPortraitHTML(c)}</div><div class="char-card-text"><div class="char-card-name">${c.name}</div><div class="char-card-series">${c.series} • ${c.media}</div></div></div>`).join('');
+  if (list.length > rosterLimit) document.getElementById('rosterGrid').insertAdjacentHTML('beforeend', `<button class="btn-secondary" style="grid-column:1/-1" onclick="rosterLimit+=80;renderRoster()">แสดงเพิ่ม (เหลือ ${list.length - rosterLimit} ตัว)</button>`);
 }
+
 let rosterLimit = 80;
-document.getElementById('searchInput')?.addEventListener('input', e => { searchQuery = e.target.value; rosterLimit = 80; renderRoster(); });
-document.getElementById('mediaFilters')?.addEventListener('click', e => {
+document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; rosterLimit = 80; renderRoster(); });
+document.getElementById('mediaFilters').addEventListener('click', e => {
   const b = e.target.closest('.filter-btn'); if (!b) return;
   document.querySelectorAll('.filter-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active');
   currentMedia = b.dataset.media; rosterLimit = 80; renderRoster();
@@ -365,32 +400,6 @@ function getCharAxes(c) {
     { key:'TEC', val:c.tec, tier:getPhysicalAxisTier(c, c.tec) },
     { key:'INT', val:GRADE_VAL[c.int]||50, tier:intTier }
   ];
-}
-
-function createHexagonRadarSVG(c) {
-  const overallTier = getScaleTier(c.ons), stats = getCharAxes(c), maxRank = Math.max(...stats.map(s=>MULT_RANK[s.tier.mult]||0));
-  const cx=150, cy=150, R=96, pt=(i,r)=>{const a=(-90+i*60)*Math.PI/180; return [cx+R*r*Math.cos(a), cy+R*r*Math.sin(a)];};
-  const grid = [0.25,0.5,0.75,1].map((r,idx)=>`<polygon points="${stats.map((_,i)=>pt(i,r).join(',')).join(' ')}" fill="${idx===3?'rgba(15,23,42,0.82)':'none'}" stroke="rgba(148,163,184,${idx===3?0.45:0.2})" stroke-dasharray="${idx===3?'':'3 3'}"/>`).join('');
-  const pts = stats.map((s,i)=>pt(i, Math.max(0.12, s.val/100)));
-  let sectors = '', axes = '', dots = '';
-  stats.forEach((s, i) => {
-    const rank = MULT_RANK[s.tier.mult]||0, isHigh = rank>0, isTop = rank===maxRank && maxRank>0;
-    const prev = pts[(i+5)%6], curr = pts[i], next = pts[(i+1)%6];
-    const m1 = [(prev[0]+curr[0])/2,(prev[1]+curr[1])/2], m2 = [(curr[0]+next[0])/2,(curr[1]+next[1])/2];
-    sectors += `<polygon points="${cx},${cy} ${m1[0]},${m1[1]} ${curr[0]},${curr[1]} ${m2[0]},${m2[1]}" fill="${s.tier.color}" fill-opacity="${isTop?0.55:(isHigh?0.36:0.20)}" stroke="${s.tier.color}" stroke-width="${isTop?2.5:1.4}"/>`;
-    const [x2,y2]=pt(i,1), [lx,ly]=pt(i,1.27);
-    axes += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="${s.tier.color}" stroke-opacity="${isTop?0.85:0.38}" stroke-width="${isTop?2:1.1}"/>`;
-    const badgeText = `${MULT_ICON[s.tier.mult]||''}${s.tier.mult}`;
-    if (isHigh) {
-      const bw = Math.max(42, badgeText.length*6.5+10);
-      axes += `<text x="${lx}" y="${ly-6}" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="900">${s.key} ${s.val}</text><rect x="${lx-bw/2}" y="${ly+1}" width="${bw}" height="15" rx="7.5" fill="${s.tier.color}" fill-opacity="${isTop?0.95:0.78}" stroke="#fff" stroke-opacity="${isTop?0.85:0.3}"/><text x="${lx}" y="${ly+11.5}" text-anchor="middle" fill="${s.tier.text}" font-size="9" font-weight="900">${badgeText}</text>`;
-    } else {
-      axes += `<text x="${lx}" y="${ly-5}" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="800">${s.key} ${s.val}</text><text x="${lx}" y="${ly+10}" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="700">${s.tier.mult}</text>`;
-    }
-    const halo = isTop ? `<circle cx="${curr[0]}" cy="${curr[1]}" r="8.5" fill="${s.tier.color}" fill-opacity="0.28" stroke="${s.tier.color}" stroke-width="1.2"/>` : '';
-    dots += `${halo}<circle cx="${curr[0]}" cy="${curr[1]}" r="${isTop?5:3.8}" fill="${isTop?s.tier.color:'#0f172a'}" stroke="${isTop?'#fff':s.tier.color}" stroke-width="2"/>`;
-  });
-  return `<svg viewBox="0 0 300 300">${grid}${axes}${sectors}<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${overallTier.color}" stroke-width="1.4" stroke-dasharray="4 3"/>${dots}</svg>`;
 }
 
 let h2hChartMode = 'AUTO', lastH2HP1 = null, lastH2HP2 = null;
@@ -428,10 +437,8 @@ function renderH2HChart(p1, p2) {
 
 function renderResultCard(elId, c, side, isWin) {
   const t = getScaleTier(c.ons), cs = getConGradeStyle(c.con), abs = getSignatureAbilities(c), axes = getCharAxes(c);
-  const el = document.getElementById(elId);
-  if (!el) return;
-  el.className = 'result-card' + (isWin ? ' is-winner' : '');
-  el.innerHTML = `
+  document.getElementById(elId).className = 'result-card' + (isWin ? ' is-winner' : '');
+  document.getElementById(elId).innerHTML = `
     <div class="result-head">
       <div class="result-portrait">${renderPortraitHTML(c)}</div>
       <div style="flex:1;">
@@ -449,46 +456,56 @@ function renderResultCard(elId, c, side, isWin) {
       <div style="font-size:11px;font-weight:800;color:#38bdf8;">⚡ ความสามารถเด่น (ชี้เมาส์หรือแตะเพื่อดูคำอธิบาย)</div>
       <div class="abilities-list">${abs.map(ab=>`<span class="ability-chip" onclick="this.classList.toggle('open');AnimeSFX.play('scouterBeep')">${ab}<span class="ability-tooltip">${getAbilityExplanation(ab,c).replace(/"/g,'&quot;')}</span></span>`).join('')}</div>
     </div>
-    <div class="radar-con-layout">
-      <div class="radar-wrap">${createHexagonRadarSVG(c)}</div>
-      <div class="con-seal-panel" style="--con-color:${cs.color};--con-spin:${cs.spin};">
-        <div style="font-size:10px;color:var(--muted);font-weight:800;">CONCEPT / HAX</div>
-        <div class="con-orb"><div class="con-ring-outer"></div><div class="con-ring-inner"></div><div class="con-grade-letter">${c.con}</div></div>
-      </div>
-    </div>
     <div class="stats-table">${axes.map(s=>`<div class="stat-item"><div class="stat-top"><span>${s.key}</span><span style="color:${s.tier.color}">${s.val} (${s.tier.mult})</span></div><div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${s.val}%;background:${s.tier.color}"></div></div></div>`).join('')}</div>
   `;
 }
 
 function renderMatchupSummary(p1, p2) {
   const cmp = (v1, v2) => v1 === v2 ? 'เสมอกัน' : (v1 > v2 ? `${p1.name} (+${v1-v2})` : `${p2.name} (+${v2-v1})`);
-  const el = document.getElementById('matchupSummary');
-  if (el) el.innerHTML = `<div style="font-size:14px;font-weight:800;color:#fde68a;">📊 สรุปจุดได้เปรียบ-เสียเปรียบ</div><div class="matchup-grid"><div class="matchup-item"><div style="font-size:11px;color:var(--muted);">ATK / DUR</div><div style="font-size:13px;font-weight:800;">${cmp(p1.atk+p1.dur, p2.atk+p2.dur)}</div></div><div class="matchup-item"><div style="font-size:11px;color:var(--muted);">TEC (ทักษะ)</div><div style="font-size:13px;font-weight:800;">${cmp(p1.tec, p2.tec)}</div></div><div class="matchup-item"><div style="font-size:11px;color:var(--muted);">INT (ปัญญา)</div><div style="font-size:13px;font-weight:800;">${cmp(GRADE_VAL[p1.int], GRADE_VAL[p2.int])}</div></div><div class="matchup-item"><div style="font-size:11px;color:var(--muted);">CON</div><div style="font-size:13px;font-weight:800;">${p1.con} vs ${p2.con}</div></div></div>`;
+  document.getElementById('matchupSummary').innerHTML = `<div style="font-size:14px;font-weight:800;color:#fde68a;">📊 สรุปจุดได้เปรียบ-เสียเปรียบ</div><div class="matchup-grid"><div class="matchup-item"><div style="font-size:11px;color:var(--muted);">ATK / DUR</div><div style="font-size:13px;font-weight:800;">${cmp(p1.atk+p1.dur, p2.atk+p2.dur)}</div></div><div class="matchup-item"><div style="font-size:11px;color:var(--muted);">TEC (ทักษะ)</div><div style="font-size:13px;font-weight:800;">${cmp(p1.tec, p2.tec)}</div></div><div class="matchup-item"><div style="font-size:11px;color:var(--muted);">INT (ปัญญา)</div><div style="font-size:13px;font-weight:800;">${cmp(GRADE_VAL[p1.int], GRADE_VAL[p2.int])}</div></div><div class="matchup-item"><div style="font-size:11px;color:var(--muted);">CON</div><div style="font-size:13px;font-weight:800;">${p1.con} vs ${p2.con}</div></div></div>`;
 }
 
-function closeWinnerPopup() { const m = document.getElementById('winnerPopupModal'); if (m) { closeModal(m); m.innerHTML = ''; } }
+function closeWinnerPopup() {
+  const m = document.getElementById('winnerPopupModal');
+  closeModal(m);
+  m.innerHTML = '';
+}
+
 function showWinnerPopup(winChar, out) {
   const m = document.getElementById('winnerPopupModal'); AnimeSFX.play('victory');
-  if (!m) return;
-  m.innerHTML = `<div class="win-sunburst"></div><div class="win-pop-box" onclick="event.stopPropagation()"><div style="font-size:13px;font-weight:900;letter-spacing:3px;color:#fde047;margin-bottom:10px;">${out.isCanon?'📜 CANON WINNER 📜':(winChar?'🏆 WINNER 🏆':'🤝 DRAW 🤝')}</div>${winChar?`<div class="win-pop-portrait">${renderPortraitHTML(winChar, true)}</div>`:''}<div style="font-size:26px;font-weight:900;color:#fff;">${winChar?winChar.name:'เสมอกัน!'}</div><div class="winner-sub" style="margin:8px 0 16px;">${out.reason}</div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><button class="btn-battle" onclick="closeWinnerPopup()">📊 ดูสรุปผลละเอียด</button><button class="btn-secondary" onclick="closeWinnerPopup();randomizeMatchup()">🎲 เล่นอีกครั้ง</button></div></div>`;
+  m.innerHTML = `
+    <div class="win-sunburst"></div>
+    <div class="win-pop-box" onclick="event.stopPropagation()">
+      <div style="font-size:13px;font-weight:900;letter-spacing:3px;color:#fde047;margin-bottom:10px;">${out.isCanon?'📜 CANON WINNER 📜':(winChar?'🏆 WINNER 🏆':'🤝 DRAW 🤝')}</div>
+      ${winChar?`<div class="win-pop-portrait">${renderPortraitHTML(winChar, true)}</div>`:''}
+      <div style="font-size:26px;font-weight:900;color:#fff;">${winChar?winChar.name:'เสมอกัน!'}</div>
+      <div class="winner-sub" style="margin:8px 0 16px;">${out.reason}</div>
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+        <button class="btn-battle" onclick="closeWinnerPopup()">📊 ดูสรุปผลละเอียด</button>
+        <button class="btn-secondary" onclick="closeWinnerPopup();backToSelection();randomizeMatchup()">🎲 เล่นอีกครั้ง</button>
+      </div>
+    </div>
+  `;
   openModal(m);
 }
 
-function startBattle(skipClash) {
+async function startBattle(skipClash) {
   if (!selectedP1 || !selectedP2) return;
   activeWorldRuleMode = 'NEUTRAL';
   closeDraftPickModal(); closeWinnerPopup();
-  document.getElementById('floatingBattleDock')?.classList.remove('visible');
+  document.getElementById('floatingBattleDock').classList.remove('visible');
   document.getElementById('clashLeft').innerHTML = renderPortraitHTML(selectedP1, true);
   document.getElementById('clashRight').innerHTML = renderPortraitHTML(selectedP2, true);
   if (skipClash === true) return showResults(selectedP1, selectedP2, true);
+  
   const ov = document.getElementById('clashOverlay');
-  if (ov) {
-    ov.querySelector('.clash-sub').textContent = `กำลังประลอง 1v1: ${selectedP1.name} VS ${selectedP2.name}`;
-    ov.classList.add('active');
-  }
-  AnimeSFX.play('powerUp'); setTimeout(()=>AnimeSFX.play('flashStep'),320); setTimeout(()=>AnimeSFX.play('clashImpact'),620);
-  setTimeout(()=>{ ov?.classList.remove('active'); showResults(selectedP1, selectedP2, true); }, 2000);
+  ov.querySelector('.clash-sub').textContent = `กำลังประลอง 1v1: ${selectedP1.name} VS ${selectedP2.name} (กด Space หรือแตะจอเพื่อข้าม)`;
+  ov.classList.add('active');
+  AnimeSFX.play('powerUp');
+  
+  await waitAnimation(2000);
+  ov.classList.remove('active');
+  showResults(selectedP1, selectedP2, true);
 }
 
 function showResults(p1, p2, triggerPopup = true) {
@@ -517,18 +534,15 @@ function showResults(p1, p2, triggerPopup = true) {
   renderResultCard('resCardP1', p1, 'P1', out.winner===1);
   renderResultCard('resCardP2', p2, 'P2', out.winner===2);
   renderMatchupSummary(p1, p2);
-  const selView = document.getElementById('selectionView');
-  if (selView) selView.style.display = 'none';
-  document.getElementById('resultsView')?.classList.add('active');
+  document.getElementById('selectionView').style.display = 'none';
+  document.getElementById('resultsView').classList.add('active');
   pushNavView('results');
   if (triggerPopup) showWinnerPopup(out.winner===1?p1:(out.winner===2?p2:null), out);
 }
 
 function backToSelection() {
-  const rView = document.getElementById('resultsView');
-  if (rView) rView.className = 'results-view';
-  const sView = document.getElementById('selectionView');
-  if (sView) sView.style.display = 'block';
+  document.getElementById('resultsView').className = 'results-view';
+  document.getElementById('selectionView').style.display = 'block';
   updateFloatingDock(); pushNavView('1v1');
 }
 
@@ -566,10 +580,6 @@ function applyNavView(v) {
     activeModeBtn.textContent = labels[v] || labels['1v1'];
     activeModeBtn.classList.toggle('active', v!=='rules');
   }
-  document.getElementById('btnMode1v1')?.classList.toggle('active', v==='1v1' || v==='results');
-  document.getElementById('btnModeDraft')?.classList.toggle('active', v==='draft');
-  document.getElementById('btnModeRules')?.classList.toggle('active', v==='rules');
-  document.getElementById('btnGuide')?.classList.toggle('active', v==='rules');
   if (v==='1v1') updateFloatingDock(); else document.getElementById('floatingBattleDock')?.classList.remove('visible');
   if (v==='draft') { if (draftPhase==='IDLE') startNewDraftGame(); else renderDraftView(); }
   if (v==='online') openOnlineHub(OnlineState.mode);
@@ -588,8 +598,7 @@ function resetAppHome() {
   if (typeof leaveOnlineRoom === 'function') leaveOnlineRoom();
   if (typeof Auction === 'object' && typeof Auction.close === 'function') Auction.close();
   selectedP1=null; selectedP2=null; activeSlot=1; resetGuessMode(); searchQuery=''; currentMedia='ALL';
-  const sInput = document.getElementById('searchInput');
-  if (sInput) sInput.value='';
+  document.getElementById('searchInput').value='';
   closeRosterModal();
   document.getElementById('p1Portrait').innerHTML='<div class="tk-empty-prompt"><div class="tk-empty-plus">+</div><div class="tk-empty-label">คลิกเพื่อเลือกนักสู้ฝั่งซ้าย (P1)</div></div>';
   document.getElementById('p1MediaTag').textContent='รอเลือก';
@@ -597,7 +606,7 @@ function resetAppHome() {
   document.getElementById('p2Portrait').innerHTML='<div class="tk-empty-prompt"><div class="tk-empty-plus">+</div><div class="tk-empty-label">คลิกเพื่อเลือกนักสู้ฝั่งขวา (P2)</div></div>';
   document.getElementById('p2MediaTag').textContent='รอเลือก';
   document.getElementById('p2Info').innerHTML='<div class="tk-bar-primary">เลือกตัวละครฝั่งขวา</div><div class="tk-bar-secondary">คลิกที่กรอบนี้เพื่อเปิดรายชื่อตัวละคร</div>';
-  document.getElementById('btnStartBattle')?.classList.add('hidden');
+  document.getElementById('btnStartBattle').classList.add('hidden');
   draftPhase='IDLE'; draftPlayerTeam=[]; draftBotTeam=[]; draftMatchResults=[];
   navHistory=['1v1']; navIndex=0; applyNavView('1v1'); renderRoster();
 }
@@ -608,59 +617,8 @@ let draftQuotas = [], draftRound = 0, draftPool = [], draftPlayerTeam = [], draf
 let draftPlayerCaptainIdx = 0, draftBotCaptainIdx = 0, draftSpecialSlots = {}, draftRevealedBotSlots = new Set();
 let standArrowUsed = false, draftMatchResults = [], draftBattleTimer = null, dragSrcIdx = null, suddenDeathPool = [];
 
-// DRAFT TURN TIMER (15 SECONDS)
-let draftTimerInterval = null;
-let draftTimeLeft = 15;
-
-function stopDraftTurnTimer() {
-  if (draftTimerInterval) {
-    clearInterval(draftTimerInterval);
-    draftTimerInterval = null;
-  }
-}
-
-function startDraftTurnTimer() {
-  stopDraftTurnTimer();
-  draftTimeLeft = 15;
-  updateDraftTimerUI();
-
-  draftTimerInterval = setInterval(() => {
-    draftTimeLeft--;
-    updateDraftTimerUI();
-
-    if (draftTimeLeft <= 0) {
-      stopDraftTurnTimer();
-      if (draftPool && draftPool.length > 0 && draftPhase === 'DRAFTING') {
-        pickDraftCharacter(draftPool[0].id);
-      }
-    }
-  }, 1000);
-}
-
-function updateDraftTimerUI() {
-  const pill = document.getElementById('draftTimerPill');
-  const bar = document.getElementById('draftTimerBar');
-  if (!pill || !bar) return;
-
-  pill.textContent = `⏳ เวลาเลือก: ${draftTimeLeft} วินาที`;
-  const pct = Math.max(0, Math.min(100, (draftTimeLeft / 15) * 100));
-  bar.style.width = `${pct}%`;
-
-  const isUrgent = draftTimeLeft <= 5;
-  pill.classList.toggle('urgent', isUrgent);
-  bar.classList.toggle('urgent', isUrgent);
-
-  if (isUrgent && soundEnabled) {
-    AnimeSFX.play('scouterBeep');
-  }
-}
-
 function shuffleArr(a) { const r=a.slice(); for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];} return r; }
-function closeDraftPickModal() { 
-  stopDraftTurnTimer();
-  const m = document.getElementById('draftPickModal'); 
-  if (m) { closeModal(m); m.innerHTML = ''; }
-}
+function closeDraftPickModal() { const m = document.getElementById('draftPickModal'); closeModal(m); m.innerHTML = ''; }
 function getDraftTierCandidates(mult, excludeIds) {
   const ORDER = ['x1','x10','x100','x1,000','x10,000','x100,000'], ti = ORDER.indexOf(mult);
   let list = CHARACTERS.filter(c => c.ons > 0 && !excludeIds.has(c.id) && getScaleTier(c.ons).mult === mult);
@@ -670,8 +628,8 @@ function getDraftTierCandidates(mult, excludeIds) {
 
 function startNewDraftGame() {
   clearTimeout(draftBattleTimer); closeDraftPickModal();
-  document.getElementById('clashOverlay')?.classList.remove('active');
-  document.getElementById('draftRoundPopup')?.classList.remove('active');
+  document.getElementById('clashOverlay').classList.remove('active');
+  document.getElementById('draftRoundPopup').classList.remove('active');
   AnimeSFX.play('randomRoll');
   const TIERS = ['x1','x10','x100','x1,000','x10,000'];
   draftQuotas = Array.from({length:5}, () => TIERS[Math.floor(Math.random()*TIERS.length)]);
@@ -686,7 +644,6 @@ function startNewDraftGame() {
 
 function openAugmentModal() {
   const m = document.getElementById('draftPickModal');
-  if (!m) return;
   m.innerHTML = `<div class="gs-shop-box"><div class="gs-shop-head"><div><div style="font-size:20px;font-weight:900;color:#fde047;">✨ เลือกการ์ด Augment ประจำเกม GSE (1 จาก 3)</div></div></div><div class="gs-aug-grid">${draftAugmentChoices.map((a,i)=>`<div class="gs-aug-card" style="animation-delay:${i*70}ms" onclick="pickDraftAugment('${a.id}')"><div class="gs-aug-svg">${a.svg}</div><div style="font-size:11px;font-weight:700;color:#7dd3fc;">${a.series}</div><div style="font-size:16px;font-weight:900;color:#fde047;">${a.name}</div><div style="font-size:12.5px;color:#e2e8f0;">${a.desc}</div></div>`).join('')}</div></div>`;
   openModal(m);
 }
@@ -702,24 +659,8 @@ function pickDraftAugment(id) {
 
 function openDraftPickModal() {
   const m = document.getElementById('draftPickModal');
-  if (!m) return;
-  m.innerHTML = `
-    <div class="gs-shop-box">
-      <div class="gs-shop-head">
-        <div><div style="font-size:20px;font-weight:900;color:#fde047;">✨ DRAFT SHOP (GSE) — รอบที่ ${draftRound+1} / 5</div></div>
-        <button class="btn-reroll" onclick="rerollDraftPool()" ${draftRerollsLeft<=0?'disabled':''}>🔄 Reroll (เหลือ ${draftRerollsLeft})</button>
-      </div>
-      <div class="draft-timer-wrap">
-        <div class="draft-timer-pill" id="draftTimerPill">⏳ เวลาเลือก: 15 วินาที</div>
-        <div class="draft-timer-track">
-          <div class="draft-timer-bar" id="draftTimerBar" style="width: 100%;"></div>
-        </div>
-      </div>
-      <div class="gs-shop-grid">${draftPool.map((c,i)=>`<div class="gs-champ-card" style="animation-delay:${i*60}ms" onclick="pickDraftCharacter(${c.id})"><div class="portrait-layer">${renderPortraitHTML(c)}</div><div class="gs-champ-overlay"><div style="font-size:10px;color:#fde68a;font-weight:800;">${c.media}</div><div style="font-size:14px;font-weight:900;color:#fff;">${c.name}</div><div style="font-size:11px;color:#94a3b8;">${c.series}</div></div></div>`).join('')}</div>
-    </div>
-  `;
+  m.innerHTML = `<div class="gs-shop-box"><div class="gs-shop-head"><div style="font-size:20px;font-weight:900;color:#fde047;">✨ DRAFT SHOP (GSE) — รอบที่ ${draftRound+1} / 5</div><button class="btn-reroll" onclick="rerollDraftPool()" ${draftRerollsLeft<=0?'disabled':''}>🔄 Reroll (เหลือ ${draftRerollsLeft})</button></div><div class="gs-shop-grid">${draftPool.map((c,i)=>`<div class="gs-champ-card" style="animation-delay:${i*60}ms" onclick="pickDraftCharacter(${c.id})"><div class="portrait-layer">${renderPortraitHTML(c)}</div><div class="gs-champ-overlay"><div style="font-size:10px;color:#fde68a;font-weight:800;">${c.media}</div><div style="font-size:14px;font-weight:900;color:#fff;">${c.name}</div><div style="font-size:11px;color:#94a3b8;">${c.series}</div></div></div>`).join('')}</div></div>`;
   openModal(m);
-  startDraftTurnTimer();
 }
 
 function rollDraftRound() { if (draftPhase!=='DRAFTING'||draftRound>=5) return; AnimeSFX.play('randomRoll'); const used = new Set([...draftPlayerTeam.map(x=>x.id),...draftBotTeam.map(x=>x.id)]); draftPool = shuffleArr(getDraftTierCandidates(draftQuotas[draftRound], used)).slice(0,5); openDraftPickModal(); }
@@ -734,8 +675,8 @@ function arrangeBotTeam(team) {
   });
   return [0,1,2,3,4].map(i => out[i] || rest.shift()).filter(Boolean);
 }
+
 function pickDraftCharacter(id) {
-  stopDraftTurnTimer();
   const p = draftPool.find(x=>x.id===id); if (!p) return;
   if (!playCharacterVoice(p.name)) AnimeSFX.play('selectChar'); closeDraftPickModal(); draftPlayerTeam.push({...p});
   const used = new Set([...draftPlayerTeam.map(x=>x.id),...draftBotTeam.map(x=>x.id)]);
@@ -766,9 +707,8 @@ function attachDraftDragEvents() {
   });
 }
 
-function showDraftRoundSlash(roundLabel, winner, winChar, ptsText, onFinished) {
+async function showDraftRoundSlash(roundLabel, winner, winChar, ptsText, onFinished) {
   const pop = document.getElementById('draftRoundPopup');
-  if (!pop) return;
   const cls = winner === 1 ? 'win' : (winner === 2 ? 'lose' : 'draw');
   const title = winner === 1 ? `⚡ ฝั่งเราชนะ! (${ptsText})` : (winner === 2 ? `💀 บอทชนะ! (${ptsText})` : '🤝 เสมอกัน! (0 แต้ม)');
   if (winner === 1) AnimeSFX.play('draftRoundWin');
@@ -776,21 +716,27 @@ function showDraftRoundSlash(roundLabel, winner, winChar, ptsText, onFinished) {
   else AnimeSFX.play('scouterBeep');
 
   const portraitHTML = winChar ? `<div class="draft-slash-portrait">${renderPortraitHTML(winChar)}</div>` : '';
-  pop.innerHTML = `<div class="draft-slash-bar ${cls}">${portraitHTML}<div style="text-align:left;"><div class="draft-slash-kicker">${roundLabel} RESULT</div><div class="draft-slash-title">${title}</div><div class="draft-slash-sub">${winChar ? winChar.name : 'เสมอกัน'}</div></div></div>`;
+  pop.innerHTML = `<div class="draft-slash-bar ${cls}">${portraitHTML}<div style="text-align:left;"><div class="draft-slash-kicker">${roundLabel} RESULT</div><div class="draft-slash-title">${title}</div><div class="draft-slash-sub">${winChar ? winChar.name : 'เสมอกัน'} (แตะ/Spacebar เพื่อข้าม)</div></div></div>`;
   pop.classList.add('active');
-  draftBattleTimer = setTimeout(() => { pop.classList.remove('active'); pop.innerHTML = ''; draftBattleTimer = setTimeout(onFinished, 500); }, 1350);
+  
+  await waitAnimation(1350);
+  pop.classList.remove('active');
+  pop.innerHTML = '';
+  await waitAnimation(400);
+  onFinished();
 }
 
-function runDraftClash(pChar, bChar, label, onClashEnd) {
+async function runDraftClash(pChar, bChar, label, onClashEnd) {
   document.getElementById('clashLeft').innerHTML = renderPortraitHTML(pChar);
   document.getElementById('clashRight').innerHTML = renderPortraitHTML(bChar);
   const ov = document.getElementById('clashOverlay');
-  if (ov) {
-    ov.querySelector('.clash-sub').textContent = `${label}: ${pChar.name} VS ${bChar.name}`;
-    ov.classList.add('active');
-  }
-  AnimeSFX.play('powerUp'); setTimeout(()=>AnimeSFX.play('flashStep'),320); setTimeout(()=>AnimeSFX.play('clashImpact'),620);
-  draftBattleTimer = setTimeout(() => { ov?.classList.remove('active'); onClashEnd(); }, 3600);
+  ov.querySelector('.clash-sub').textContent = `${label}: ${pChar.name} VS ${bChar.name} (แตะ/Spacebar เพื่อข้าม)`;
+  ov.classList.add('active');
+  AnimeSFX.play('powerUp');
+  
+  await waitAnimation(1800);
+  ov.classList.remove('active');
+  onClashEnd();
 }
 
 function startDraftBattle() {
@@ -828,7 +774,6 @@ function triggerSuddenDeath() {
   const used = new Set([...draftPlayerTeam.map(x=>x.id),...draftBotTeam.map(x=>x.id)]);
   suddenDeathPool = shuffleArr(getDraftTierCandidates(['x10','x100','x1,000','x10,000'][Math.floor(Math.random()*4)], used)).slice(0,3);
   const m = document.getElementById('draftPickModal');
-  if (!m) return;
   m.innerHTML = `<div class="gs-shop-box" style="border-color:#ef4444;"><div class="gs-shop-head"><div style="font-size:20px;font-weight:900;color:#fda4af;">⚡ SUDDEN DEATH! เลือก 1 จาก 3 ตัวตัดสินแชมป์</div></div><div class="gs-shop-grid cols-3">${suddenDeathPool.map((c,i)=>`<div class="gs-champ-card" style="animation-delay:${i*70}ms" onclick="pickSuddenDeath(${c.id})"><div class="portrait-layer">${renderPortraitHTML(c)}</div><div class="gs-champ-overlay"><div style="font-size:14px;font-weight:900;color:#fff;">${c.name}</div><div style="font-size:11px;color:#94a3b8;">${c.series}</div></div></div>`).join('')}</div></div>`;
   openModal(m);
 }
@@ -850,7 +795,6 @@ function pickSuddenDeath(id) {
 
 function renderDraftView() {
   const root = document.getElementById('draftView');
-  if (!root) return;
   const pScore = draftMatchResults.reduce((s,m)=>s+m.pPts, 0), bScore = draftMatchResults.reduce((s,m)=>s+m.bPts, 0);
   let stageHTML = '';
   if (draftPhase === 'AUGMENT') stageHTML = `<div class="draft-stage-panel" style="text-align:center;"><button class="btn-battle" onclick="openAugmentModal()">✨ เปิดหน้าต่างเลือก Augment</button></div>`;
@@ -893,19 +837,7 @@ function renderDraftView() {
 
   root.innerHTML = `
     <div class="draft-top-banner">
-      <div>
-        <div style="font-size:20px;font-weight:900;color:#fde047;">🃏 โหมดดราฟต์ทีม 5v5 vs บอท (GSE)</div>
-        ${activeDraftAugment?`
-          <div class="active-aug-pill" onclick="this.classList.toggle('open')">
-            <span style="width:20px;height:20px;display:inline-block;">${activeDraftAugment.svg}</span> 
-            Augment: ${activeDraftAugment.name} (แตะเพื่อดูกติกา)
-            <div class="aug-tooltip">
-              <strong style="color:#fde047;display:block;margin-bottom:4px;">✨ ${activeDraftAugment.name} (${activeDraftAugment.series})</strong>
-              ${activeDraftAugment.desc}
-            </div>
-          </div>
-        `:''}
-      </div>
+      <div><div style="font-size:20px;font-weight:900;color:#fde047;">🃏 โหมดดราฟต์ทีม 5v5 vs บอท (GSE)</div>${activeDraftAugment?`<div class="active-aug-pill"><span style="width:20px;height:20px;display:inline-block;">${activeDraftAugment.svg}</span> Augment: ${activeDraftAugment.name}</div>`:''}</div>
       <button class="btn-secondary" onclick="startNewDraftGame()">🔄 เริ่มดราฟต์ใหม่</button>
     </div>
     ${stageHTML}
@@ -917,7 +849,6 @@ function renderDraftView() {
   attachDraftDragEvents();
 }
 
-// โหลดรูปภาพ
 fetch('./images.json').then(r=>r.ok?r.json():null).then(map=>{
   if(!map) return;
   CHARACTERS.forEach(c=>{const u=map[c.id]||map[c.name]; if(u&&u!=='NONE') IMAGE_CACHE[c.id]=u;});
@@ -925,31 +856,26 @@ fetch('./images.json').then(r=>r.ok?r.json():null).then(map=>{
 }).catch(()=>{});
 renderRoster();
 
-// จำค่าเปิด/ปิดเสียง
 try { if (localStorage.getItem('ons_sound') === '0') toggleSound(); } catch (e) {}
 
-// คีย์บอร์ดเลือกช่อง
-['slotP1', 'slotP2'].forEach(id => document.getElementById(id)?.addEventListener('keydown', e => {
+['slotP1', 'slotP2'].forEach(id => document.getElementById(id).addEventListener('keydown', e => {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); }
 }));
 
 const rosterGridEl = document.getElementById('rosterGrid');
-if (rosterGridEl) {
-  const makeFocusable = () => rosterGridEl.querySelectorAll('.char-card').forEach(c => { c.tabIndex = 0; c.setAttribute('role', 'button'); });
-  new MutationObserver(makeFocusable).observe(rosterGridEl, { childList: true });
-  makeFocusable();
-  rosterGridEl.addEventListener('keydown', e => {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('char-card')) { e.preventDefault(); e.target.click(); }
-  });
-}
+const makeFocusable = () => rosterGridEl.querySelectorAll('.char-card').forEach(c => { c.tabIndex = 0; c.setAttribute('role', 'button'); });
+new MutationObserver(makeFocusable).observe(rosterGridEl, { childList: true });
+makeFocusable();
+rosterGridEl.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('char-card')) { e.preventDefault(); e.target.click(); }
+});
 
-// ===== ADAPTERS =====
+// ===== ADAPTERS FOR MODE MENU, RANDOM MATCHUP, RULES & MODAL =====
 window.closeRosterModalOnOverlay = function(e) {
   if (e && e.target && e.target.id === 'rosterModal') closeRosterModal();
 };
 window.closeModePicker = function() {
-  const m = document.getElementById('modePicker');
-  if (m) closeModal(m);
+  closeModal(document.getElementById('modePicker'));
 };
 window.toggleModeMenu = function() {
   const wrap = document.getElementById('modeDropdown');
@@ -988,12 +914,6 @@ window.randomizeMatchup = function() {
     backToSelection();
   }
   randomGuessMatchup();
-};
-window.viewOnlineMatchDetails = function() {
-  closeOnlineWinnerModal();
-  if (selectedP1 && selectedP2) {
-    showResults(selectedP1, selectedP2, false);
-  }
 };
 document.addEventListener('click', function(e) {
   const wrap = document.getElementById('modeDropdown');
