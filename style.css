@@ -582,4 +582,72 @@ body:has(#draftPickModal.active) .topbar { position: relative; z-index: 1000; }
 #aucPrice { font-size: clamp(28px, 5vw, 44px); font-weight: 800; color: #fde047; }
 #aucHead { display: flex; justify-content: space-between; font-weight: 700; }
 @media (max-width: 700px) { #auc .box { padding: 16px; } }
+/* =========================================================
+   HOTFIX: ปรับเฉพาะสีฟอนต์มืด/ดำทึบ ให้สว่างชัดเจน (Safe Patch)
+   ========================================================= */
+
+/* 1. แก้สีข้อความในการ์ดผลลัพธ์และกล่องข้อมูลพลัง */
+.result-card,
+.power-desc-box,
+.abilities-box,
+.rules-card,
+.on-card,
+.matchup-item,
+.draft-team-box {
+  color: #f1f5f9 !important; /* ขาวนวล สว่าง ไม่แสบตา */
+}
+
+/* 2. แก้สีป้ายสเกลพลังและป้ายกำกับที่เคยเป็นสีดำมืด (#0f172a) */
+.scale-chip,
+.stat-top,
+.tk-bar-secondary,
+.char-card-series,
+.brand-sub {
+  color: #e0f2fe !important; /* ฟ้าขาวสว่างคมชัด */
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+/* 3. กล่อง Tooltip อธิบายสกิล (แก้อักษรกลืนกับพื้นหลัง) */
+.ability-tooltip {
+  background: #090e1c !important;
+  color: #f8fafc !important;
+  border: 1px solid #38bdf8 !important;
+  text-shadow: none !important;
+}
+
+/* 4. ชื่อตัวละครในการ์ดและบนเวที 1v1 */
+.char-card-name,
+.tk-bar-primary {
+  color: #ffffff !important;
+}
+
+/* 5. ข้อความสถานะในโหมดดราฟต์ 5v5 */
+.draft-slot-row,
+.draft-match-fighter,
+.draft-match-fighter small {
+  color: #f8fafc !important;
+}
+
+/* 6. ช่องพิมพ์ข้อความและตัวเลือก (Input / Select) */
+input.search-input,
+input.on-input,
+select.on-select,
+#auc select {
+  color: #ffffff !important;
+  background-color: rgba(15, 23, 42, 0.95) !important;
+}
+
+input::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* 7. ข้อความและราคาทั้งหมดในหน้าต่างโหมดประมูล (#auc) */
+#auc,
+#auc .box,
+#auc .side,
+#aucMsg,
+#aucPrice,
+#auc .slot {
+  color: #f8fafc !important;
+}
 ```
