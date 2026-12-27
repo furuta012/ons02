@@ -1,4 +1,3 @@
-```css
     :root {
       --surface: rgba(15, 23, 42, 0.88);
       --border: rgba(148, 163, 184, 0.28);
@@ -10,7 +9,7 @@
       --p2-glow: rgba(251, 113, 133, 0.55);
       --gold: #f59e0b;
       --gold-bright: #fde047;
-      --font: "Kanit", "Sarabun", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font: "Kanit", "Sarabun", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", sans-serif;
       --font-display: "Chakra Petch", "Kanit", sans-serif;
     }
 
@@ -315,7 +314,8 @@
       padding: 6px; z-index: 60; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
       flex-direction: column; gap: 4px;
     }
-    .mode-dropdown.open .mode-dropdown-menu { display: flex; animation: fadeInUp 0.16s ease-out; }
+    .mode-dropdown.open .mode-dropdown-menu,
+    .mode-dropdown-menu.open { display: flex; animation: fadeInUp 0.16s ease-out; }
     .mode-drop-item {
       font-family: inherit; font-size: 12.5px; font-weight: 700; text-align: left;
       padding: 8px 12px; border-radius: 8px; border: none; background: transparent;
@@ -524,4 +524,3 @@
       .draft-match-row .draft-match-fighter .mini-avatar{width:64px!important;height:84px!important;flex:none}
       .ability-tooltip{position:fixed;left:12px;right:12px;bottom:12px;width:auto;max-width:none;transform:none}
     }
-```

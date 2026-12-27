@@ -1,4 +1,4 @@
-    // ===== ANIME SFX ENGINE =====
+// ===== ANIME SFX ENGINE =====
     let soundEnabled = true, audioCtx = null;
     function toggleSound() {
       soundEnabled = !soundEnabled;
@@ -59,7 +59,7 @@ if (serKey === 'fate' && wKey === 'artoria' && lKey === 'gilgamesh') {
     const GRADE_LIST = ['F','E','D','C','B','B+','A','A+','S','S+','SS','SS+'];
     const GRADE_VAL = {}; GRADE_LIST.forEach((g,i)=> GRADE_VAL[g] = Math.round(((i+1)/12)*100));
     const MULT_RANK = { 'x1': 0, 'x10': 1, 'x100': 2, 'x1,000': 3, 'x10,000': 4, 'x100,000': 5, '∞': 6 };
-    const MULT_ICON = { 'x1': '', 'x10': '◆ ', 'x100': '✦ ', 'x1,000': '★ ', 'x10,000': '👑 ', 'x100,000': '🔥 ', '∞': '✨ ' };
+    const MULT_ICON = { 'x1': '', 'x10': '● ', 'x100': '☆ ', 'x1,000': '★ ', 'x10,000': '👑 ', 'x100,000': '🔥 ', '∞': '✨ ' };
 
     function getScaleTier(ons) {
       if (ons < 0) return { mult: '∞', name: 'Prismatic', color: '#FFFFFF', text: '#0f172a' };
@@ -188,9 +188,10 @@ if (serKey === 'fate' && wKey === 'artoria' && lKey === 'gilgamesh') {
       const t = getScaleTier(c.ons), h = hashNum(c.name);
       return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="120" fill="hsl(${h%360},48%,18%)"/><circle cx="60" cy="44" r="18" fill="#0f172a" stroke="${t.color}" stroke-width="2.2"/><path d="M26 112 C28 80 42 70 60 70 C78 70 92 80 94 112 Z" fill="#0f172a" stroke="${t.color}" stroke-width="2.2"/><text x="60" y="50" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="900" font-family="sans-serif">${getInitials(c.name)}</text></svg>`;
     }
-    function renderPortraitHTML(c) {
+    function renderPortraitHTML(c, eager = false) {
       const u = IMAGE_CACHE[c.id], svg = createPortraitSVG(c);
-      if (u && u !== 'NONE') return `<div class="portrait-layer">${svg}<img class="img-fade" src="${u}" alt="${c.name.replace(/"/g,'&quot;')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('loaded')" onerror="this.remove()"></div>`;
+      const loadMode = eager ? 'eager' : 'lazy';
+      if (u && u !== 'NONE') return `<div class="portrait-layer">${svg}<img class="img-fade" src="${u}" alt="${c.name.replace(/"/g,'&quot;')}" loading="${loadMode}" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('loaded')" onerror="console.warn('รูปโหลดไม่ขึ้น:', this.alt, this.src); this.remove();"></div>`;
       return `<div class="portrait-layer">${svg}</div>`;
     }
 
@@ -239,7 +240,7 @@ if (serKey === 'fate' && wKey === 'artoria' && lKey === 'gilgamesh') {
     document.getElementById('dbCountBadge').textContent = `ฐานข้อมูล: ${CHARACTERS.length} ตัวละคร`;
 
     function setActiveSlot(s) { activeSlot = s; document.getElementById('slotP1').classList.toggle('active-pick', s===1); document.getElementById('slotP2').classList.toggle('active-pick', s===2); }
-    function resetGuessMode() { guessMode = false; userGuess = null; document.getElementById('guessPanel').classList.remove('active'); ['guessP1','guessDraw','guessP2'].forEach(id=>{const e=document.getElementById(id); if(e) e.classList.remove('picked');}); }
+    function resetGuessMode() { guessMode = false; userGuess = null; document.getElementById('guessPanel').classList.remove('active'); ['btnGuessP1','btnGuessDraw','btnGuessP2'].forEach(id=>{const e=document.getElementById(id); if(e) e.classList.remove('picked');}); }
     function randomGuessMatchup() {
       AnimeSFX.play('randomRoll');
       const list = CHARACTERS.filter(c => c.ons > 0);
@@ -249,30 +250,28 @@ if (serKey === 'fate' && wKey === 'artoria' && lKey === 'gilgamesh') {
       const c2 = cand[Math.floor(Math.random()*cand.length)];
       selectedP1 = c1; selectedP2 = c2; renderSlot(1, c1); renderSlot(2, c2);
       guessMode = true; userGuess = null;
-      document.getElementById('guessP1').textContent = `ทายฝั่งซ้าย (P1): ${c1.name}`;
-      document.getElementById('guessP2').textContent = `ทายฝั่งขวา (P2): ${c2.name}`;
-      ['guessP1','guessDraw','guessP2'].forEach(id=>document.getElementById(id).classList.remove('picked'));
+      document.getElementById('btnGuessP1').textContent = `ทายฝั่งซ้าย (P1): ${c1.name}`;
+      document.getElementById('btnGuessP2').textContent = `ทายฝั่งขวา (P2): ${c2.name}`;
+      ['btnGuessP1','btnGuessDraw','btnGuessP2'].forEach(id=>document.getElementById(id).classList.remove('picked'));
       document.getElementById('guessPanel').classList.add('active');
-      document.getElementById('btnBattle').classList.add('hidden');
+      document.getElementById('btnStartBattle').classList.add('hidden');
       updateFloatingDock(); renderRoster();
     }
-    function pickGuess(side) { AnimeSFX.play('selectChar'); userGuess = side; ['guessP1','guessDraw','guessP2'].forEach((id,i)=>document.getElementById(id).classList.toggle('picked', (i===0&&side===1)||(i===1&&side===0)||(i===2&&side===2))); document.getElementById('btnBattle').classList.remove('hidden'); updateFloatingDock(); }
+    function pickGuess(side) { AnimeSFX.play('selectChar'); userGuess = side; ['btnGuessP1','btnGuessDraw','btnGuessP2'].forEach((id,i)=>document.getElementById(id).classList.toggle('picked', (i===0&&side===1)||(i===1&&side===0)||(i===2&&side===2))); document.getElementById('btnStartBattle').classList.remove('hidden'); updateFloatingDock(); }
     function updateFloatingDock() {
       const d = document.getElementById('floatingBattleDock');
-      if (!document.getElementById('floatingDockNames')) d.innerHTML = '<span id="floatingDockNames"></span><button class="btn-battle" onclick="startBattle()">⚔️ เริ่มประลอง</button>';
-      const ready = selectedP1 && selectedP2 && (!guessMode || userGuess !== null) && document.getElementById('view1v1').style.display !== 'none';
+      const ready = selectedP1 && selectedP2 && (!guessMode || userGuess !== null) && document.getElementById('selectionView').style.display !== 'none';
       if (ready) { document.getElementById('floatingDockNames').textContent = `${selectedP1.name} VS ${selectedP2.name}`; d.classList.add('visible'); }
       else d.classList.remove('visible');
     }
     function openRosterModal(slot) {
       AnimeSFX.play('scouterBeep');
-      slot = (slot === 'P2' || slot === 2) ? 2 : 1;
       setActiveSlot(slot);
       rosterLimit = 80;
 document.getElementById('rosterModalTitle').textContent = slot === 1 ? '🔴 เลือกนักสู้ฝั่งซ้าย (PLAYER 1)' : '🔵 เลือกนักสู้ฝั่งขวา (PLAYER 2)';
       document.getElementById('rosterModal').classList.add('active');
       renderRoster();
-      setTimeout(() => document.getElementById('rosterSearchInput').focus(), 60);
+      setTimeout(() => document.getElementById('searchInput').focus(), 60);
     }
     function closeRosterModal() { document.getElementById('rosterModal').classList.remove('active'); }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRosterModal(); });
@@ -337,16 +336,15 @@ function playCharacterVoice(charName) {
     if (!selectedP1) setActiveSlot(1); 
   }
 
-  document.getElementById('btnBattle').classList.toggle('hidden', !(selectedP1 && selectedP2));
+  document.getElementById('btnStartBattle').classList.toggle('hidden', !(selectedP1 && selectedP2));
   closeRosterModal();
   updateFloatingDock(); 
   renderRoster();
 }
     function renderSlot(slot, c) {
-      document.getElementById(`p${slot}PortraitBg`).innerHTML = renderPortraitHTML(c);
+      document.getElementById(`p${slot}Portrait`).innerHTML = renderPortraitHTML(c, true);
       document.getElementById(`p${slot}MediaTag`).textContent = c.media;
-      document.getElementById(`p${slot}BarName`).textContent = c.name;
-      document.getElementById(`p${slot}BarSeries`).textContent = `${c.series} • คลิกเพื่อเปลี่ยนตัว`;
+      document.getElementById(`p${slot}Info`).innerHTML = `<div class="tk-bar-primary">${c.name}</div><div class="tk-bar-secondary">${c.series} • คลิกเพื่อเปลี่ยนตัว</div>`;
     }
     function renderRoster() {
       const q = searchQuery.trim().toLowerCase();
@@ -355,11 +353,8 @@ function playCharacterVoice(charName) {
       if (list.length > rosterLimit) document.getElementById('rosterGrid').insertAdjacentHTML('beforeend', `<button class="btn-secondary" style="grid-column:1/-1" onclick="rosterLimit+=80;renderRoster()">แสดงเพิ่ม (เหลือ ${list.length - rosterLimit} ตัว)</button>`);
     }
     let rosterLimit = 80;
-    const mediaFilterHost = document.getElementById('seriesFilterPills');
-    const mediaOptions = ['ALL', ...new Set(CHARACTERS.map(c => c.media).filter(Boolean))];
-    mediaFilterHost.innerHTML = mediaOptions.map((m, i) => `<button type="button" class="filter-btn ${i===0?'active':''}" data-media="${m}">${m==='ALL'?'ทั้งหมด':m}</button>`).join('');
-    document.getElementById('rosterSearchInput').addEventListener('input', e => { searchQuery = e.target.value; rosterLimit = 80; renderRoster(); });
-    mediaFilterHost.addEventListener('click', e => {
+    document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; rosterLimit = 80; renderRoster(); });
+    document.getElementById('mediaFilters').addEventListener('click', e => {
       const b = e.target.closest('.filter-btn'); if (!b) return;
       document.querySelectorAll('.filter-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active');
       currentMedia = b.dataset.media; rosterLimit = 80; renderRoster();
@@ -446,7 +441,7 @@ function playCharacterVoice(charName) {
     }
     function renderH2HChart(p1, p2) {
       lastH2HP1 = p1; lastH2HP2 = p2;
-      const panel = document.querySelector('.h2h-chart-panel'); if (!panel) return;
+      const panel = document.getElementById('h2hChartPanel'); if (!panel) return;
       const gap = Math.abs((MULT_RANK[getScaleTier(p1.ons).mult]||0) - (MULT_RANK[getScaleTier(p2.ons).mult]||0));
       const active = h2hChartMode === 'AUTO' ? (gap <= 1 ? 'RADAR' : 'BUTTERFLY') : h2hChartMode;
       panel.innerHTML = `<div class="h2h-chart-head"><div style="font-size:15px;font-weight:800;color:#fde68a;">⚔️ กราฟเปรียบเทียบพลัง Head-to-Head</div><div class="h2h-mode-btns"><button class="h2h-mode-btn ${active==='RADAR'?'active':''}" onclick="setH2HChartMode('RADAR')">🕸️ กราฟ 6 เหลี่ยมซ้อนทับ</button><button class="h2h-mode-btn ${active==='BUTTERFLY'?'active':''}" onclick="setH2HChartMode('BUTTERFLY')">📊 กราฟแท่งประชันสองฝั่ง</button></div></div><div class="h2h-legend"><span style="color:var(--p1)">● P1: ${p1.name}</span><span style="color:var(--p2)">● P2: ${p2.name}</span></div>${active==='RADAR'?createDualOverlayRadarSVG(p1,p2):createButterflyChartHTML(p1,p2)}`;
@@ -486,15 +481,13 @@ function playCharacterVoice(charName) {
 
     function renderMatchupSummary(p1, p2) {
       const cmp = (v1, v2) => v1 === v2 ? 'เสมอกัน' : (v1 > v2 ? `${p1.name} (+${v1-v2})` : `${p2.name} (+${v2-v1})`);
-      document.getElementById('matchupGrid').innerHTML = `<div class="matchup-item"><div style="font-size:11px;color:var(--muted);">ATK / DUR</div><div style="font-size:13px;font-weight:800;">${cmp(p1.atk+p1.dur, p2.atk+p2.dur)}</div></div><div class="matchup-item"><div style="font-size:11px;color:var(--muted);">TEC (ทักษะ)</div><div style="font-size:13px;font-weight:800;">${cmp(p1.tec, p2.tec)}</div></div><div class="matchup-item"><div style="font-size:11px;color:var(--muted);">INT (ปัญญา)</div><div style="font-size:13px;font-weight:800;">${cmp(GRADE_VAL[p1.int], GRADE_VAL[p2.int])}</div></div><div class="matchup-item"><div style="font-size:11px;color:var(--muted);">CON</div><div style="font-size:13px;font-weight:800;">${p1.con} vs ${p2.con}</div></div>`;
+      document.getElementById('matchupSummary').innerHTML = `<div style="font-size:14px;font-weight:800;color:#fde68a;">📊 สรุปจุดได้เปรียบ-เสียเปรียบ</div><div class="matchup-grid"><div class="matchup-item"><div style="font-size:11px;color:var(--muted);">ATK / DUR</div><div style="font-size:13px;font-weight:800;">${cmp(p1.atk+p1.dur, p2.atk+p2.dur)}</div></div><div class="matchup-item"><div style="font-size:11px;color:var(--muted);">TEC (ทักษะ)</div><div style="font-size:13px;font-weight:800;">${cmp(p1.tec, p2.tec)}</div></div><div class="matchup-item"><div style="font-size:11px;color:var(--muted);">INT (ปัญญา)</div><div style="font-size:13px;font-weight:800;">${cmp(GRADE_VAL[p1.int], GRADE_VAL[p2.int])}</div></div><div class="matchup-item"><div style="font-size:11px;color:var(--muted);">CON</div><div style="font-size:13px;font-weight:800;">${p1.con} vs ${p2.con}</div></div></div>`;
     }
 
-    function closeWinnerPopup() { const m = document.getElementById('winnerPopupModal'); m.classList.remove('active'); }
+    function closeWinnerPopup() { const m = document.getElementById('winnerPopupModal'); m.classList.remove('active'); m.innerHTML = ''; }
     function showWinnerPopup(winChar, out) {
       const m = document.getElementById('winnerPopupModal'); AnimeSFX.play('victory');
-      document.getElementById('winPopPortrait').innerHTML = winChar ? renderPortraitHTML(winChar) : '';
-      document.getElementById('winPopTitle').textContent = winChar ? `🏆 ${winChar.name}` : '🤝 เสมอกัน!';
-      document.getElementById('winPopReason').textContent = out.reason;
+      m.innerHTML = `<div class="win-sunburst"></div><div class="win-pop-box" onclick="event.stopPropagation()"><div style="font-size:13px;font-weight:900;letter-spacing:3px;color:#fde047;margin-bottom:10px;">${out.isCanon?'📜 CANON WINNER 📜':(winChar?'🏆 WINNER 🏆':'🤝 DRAW 🤝')}</div>${winChar?`<div class="win-pop-portrait">${renderPortraitHTML(winChar, true)}</div>`:''}<div style="font-size:26px;font-weight:900;color:#fff;">${winChar?winChar.name:'เสมอกัน!'}</div><div style="font-size:13px;color:#cbd5e1;margin:8px 0 16px;">${out.reason}</div><button class="btn-battle" onclick="closeWinnerPopup()">📊 ดูสรุปผลละเอียด</button></div>`;
       m.classList.add('active');
     }
 
@@ -503,8 +496,8 @@ function playCharacterVoice(charName) {
       activeWorldRuleMode = 'NEUTRAL';
       closeDraftPickModal(); closeWinnerPopup();
       document.getElementById('floatingBattleDock').classList.remove('visible');
-      document.getElementById('clashFighterLeft').innerHTML = renderPortraitHTML(selectedP1);
-      document.getElementById('clashFighterRight').innerHTML = renderPortraitHTML(selectedP2);
+      document.getElementById('clashLeft').innerHTML = renderPortraitHTML(selectedP1, true);
+      document.getElementById('clashRight').innerHTML = renderPortraitHTML(selectedP2, true);
       if (skipClash === true) return showResults(selectedP1, selectedP2, true);
       const ov = document.getElementById('clashOverlay');
       ov.querySelector('.clash-sub').textContent = `กำลังประลอง 1v1: ${selectedP1.name} VS ${selectedP2.name}`;
@@ -523,12 +516,12 @@ function playCharacterVoice(charName) {
         out = { winner: w, title: w===0?`🤝 เสมอกันใน${activeRule.shortName}`:`🏆 ผู้ชนะ (${activeRule.shortName}): ${wc.name}`, reason: `คะแนนกฎ${activeRule.shortName}: ${Math.max(s1,s2)} ต่อ ${Math.min(s1,s2)}` };
       } else out = evaluateWinner(p1, p2);
 
-      document.getElementById('bannerWinnerTitle').textContent = out.title;
-      document.getElementById('bannerWinnerReason').textContent = out.reason;
-      document.getElementById('bannerCanonBadge').textContent = out.isCanon ? '📜 ยึดผลแพ้ชนะตามประวัติต้นฉบับ (Approach B)' : ''; document.getElementById('bannerCanonBadge').style.display = out.isCanon ? 'inline-block' : 'none';
+      document.getElementById('winnerTitle').textContent = out.title;
+      document.getElementById('winnerReason').textContent = out.reason;
+      document.getElementById('canonBadgeWrap').innerHTML = out.isCanon ? `<span class="canon-badge">📜 ยึดผลแพ้ชนะตามประวัติต้นฉบับ (Approach B)</span>` : '';
       renderWorldRuleBar(p1, p2);
 
-      const gEl = document.getElementById('guessResultDisplay');
+      const gEl = document.getElementById('guessOutcome');
       if (activeWorldRuleMode==='NEUTRAL' && guessMode && userGuess !== null) {
         const ok = out.winner === userGuess;
         gEl.innerHTML = `<span class="guess-result-badge ${ok?'correct':'wrong'}">${ok?'🎉 คุณทายถูก!':'❌ คุณทายผิด!'}</span>`;
@@ -536,10 +529,10 @@ function playCharacterVoice(charName) {
 
       h2hChartMode = 'AUTO';
       renderH2HChart(p1, p2);
-      renderResultCard('p1ResultCard', p1, 'P1', out.winner===1);
-      renderResultCard('p2ResultCard', p2, 'P2', out.winner===2);
+      renderResultCard('resCardP1', p1, 'P1', out.winner===1);
+      renderResultCard('resCardP2', p2, 'P2', out.winner===2);
       renderMatchupSummary(p1, p2);
-      document.getElementById('view1v1').style.display = 'none';
+      document.getElementById('selectionView').style.display = 'none';
       document.getElementById('resultsView').classList.add('active');
       pushNavView('results');
       if (triggerPopup) showWinnerPopup(out.winner===1?p1:(out.winner===2?p2:null), out);
@@ -547,26 +540,26 @@ function playCharacterVoice(charName) {
 
     function backToSelection() {
       document.getElementById('resultsView').className = 'results-view';
-      document.getElementById('view1v1').style.display = 'block';
+      document.getElementById('selectionView').style.display = 'block';
       updateFloatingDock(); pushNavView('1v1');
     }
 
     // ===== BACK / FORWARD / HOME / RULES TAB NAVIGATION =====
     let navHistory = ['1v1'], navIndex = 0;
-    function updateNavButtons() { const back=document.getElementById('navHistBack'), fwd=document.getElementById('navHistFwd'); if(back) back.disabled=navIndex<=0; if(fwd) fwd.disabled=navIndex>=navHistory.length-1; }
+    function updateNavButtons() { document.getElementById('btnNavBack').disabled = navIndex <= 0; document.getElementById('btnNavFwd').disabled = navIndex >= navHistory.length - 1; }
     function pushNavView(v) { if (navHistory[navIndex]===v) { updateNavButtons(); return; } navHistory = navHistory.slice(0, navIndex+1); navHistory.push(v); navIndex = navHistory.length - 1; updateNavButtons(); }
     function applyNavView(v) {
       window.cancelFx?.();
       closeDraftPickModal(); closeWinnerPopup(); clearTimeout(draftBattleTimer);
       document.getElementById('clashOverlay').classList.remove('active');
       document.getElementById('draftRoundPopup').classList.remove('active');
-      document.getElementById('view1v1').style.display = v==='1v1' ? 'block' : 'none';
+      document.getElementById('selectionView').style.display = v==='1v1' ? 'block' : 'none';
       document.getElementById('resultsView').className = v==='results' ? 'results-view active' : 'results-view';
       document.getElementById('draftView').classList.toggle('active', v==='draft');
       document.getElementById('rulesView').classList.toggle('active', v==='rules');
-      document.getElementById('dropMode1v1').classList.toggle('active', v==='1v1' || v==='results');
-      document.getElementById('dropModeDraft').classList.toggle('active', v==='draft');
-      const rulesBtn=document.getElementById('btnModeRules'); if(rulesBtn) rulesBtn.classList.toggle('active', v==='rules');
+      document.getElementById('btnMode1v1').classList.toggle('active', v==='1v1' || v==='results');
+      document.getElementById('btnModeDraft').classList.toggle('active', v==='draft');
+      document.getElementById('btnModeRules').classList.toggle('active', v==='rules');
       if (v==='1v1') updateFloatingDock(); else document.getElementById('floatingBattleDock').classList.remove('visible');
       if (v==='draft') { if (draftPhase==='IDLE') startNewDraftGame(); else renderDraftView(); }
       updateNavButtons();
@@ -580,16 +573,15 @@ function playCharacterVoice(charName) {
         if (typeof leaveOnlineRoom === 'function') leaveOnlineRoom();
         if (typeof Auction === 'object' && typeof Auction.close === 'function') Auction.close();
       selectedP1=null; selectedP2=null; activeSlot=1; resetGuessMode(); searchQuery=''; currentMedia='ALL';
-      document.querySelectorAll('#seriesFilterPills .filter-btn').forEach((b,i)=>b.classList.toggle('active',i===0));
-      document.getElementById('rosterSearchInput').value='';
+      document.getElementById('searchInput').value='';
       closeRosterModal();
-      document.getElementById('p1PortraitBg').innerHTML='<div class="tk-empty-prompt"><div class="tk-empty-plus">+</div><div class="tk-empty-label">คลิกเพื่อเลือกนักสู้ฝั่งซ้าย (P1)</div></div>';
+      document.getElementById('p1Portrait').innerHTML='<div class="tk-empty-prompt"><div class="tk-empty-plus">+</div><div class="tk-empty-label">คลิกเพื่อเลือกนักสู้ฝั่งซ้าย (P1)</div></div>';
       document.getElementById('p1MediaTag').textContent='รอเลือก';
-      document.getElementById('p1BarName').textContent='เลือกตัวละครฝั่งซ้าย'; document.getElementById('p1BarSeries').textContent='คลิกที่กรอบนี้เพื่อเปิดรายชื่อตัวละคร';
-      document.getElementById('p2PortraitBg').innerHTML='<div class="tk-empty-prompt"><div class="tk-empty-plus">+</div><div class="tk-empty-label">คลิกเพื่อเลือกนักสู้ฝั่งขวา (P2)</div></div>';
+      document.getElementById('p1Info').innerHTML='<div class="tk-bar-primary">เลือกตัวละครฝั่งซ้าย</div><div class="tk-bar-secondary">คลิกที่กรอบนี้เพื่อเปิดรายชื่อตัวละคร</div>';
+      document.getElementById('p2Portrait').innerHTML='<div class="tk-empty-prompt"><div class="tk-empty-plus">+</div><div class="tk-empty-label">คลิกเพื่อเลือกนักสู้ฝั่งขวา (P2)</div></div>';
       document.getElementById('p2MediaTag').textContent='รอเลือก';
-      document.getElementById('p2BarName').textContent='เลือกตัวละครฝั่งขวา'; document.getElementById('p2BarSeries').textContent='คลิกที่กรอบนี้เพื่อเปิดรายชื่อตัวละคร';
-      document.getElementById('btnBattle').classList.add('hidden');
+      document.getElementById('p2Info').innerHTML='<div class="tk-bar-primary">เลือกตัวละครฝั่งขวา</div><div class="tk-bar-secondary">คลิกที่กรอบนี้เพื่อเปิดรายชื่อตัวละคร</div>';
+      document.getElementById('btnStartBattle').classList.add('hidden');
       draftPhase='IDLE'; draftPlayerTeam=[]; draftBotTeam=[]; draftMatchResults=[];
       navHistory=['1v1']; navIndex=0; applyNavView('1v1'); renderRoster();
     }
@@ -704,8 +696,8 @@ function playCharacterVoice(charName) {
     }
 
     function runDraftClash(pChar, bChar, label, onClashEnd) {
-      document.getElementById('clashFighterLeft').innerHTML = renderPortraitHTML(pChar);
-      document.getElementById('clashFighterRight').innerHTML = renderPortraitHTML(bChar);
+      document.getElementById('clashLeft').innerHTML = renderPortraitHTML(pChar);
+      document.getElementById('clashRight').innerHTML = renderPortraitHTML(bChar);
       const ov = document.getElementById('clashOverlay');
       ov.querySelector('.clash-sub').textContent = `${label}: ${pChar.name} VS ${bChar.name}`;
       ov.classList.add('active');
@@ -846,46 +838,3 @@ function playCharacterVoice(charName) {
     rosterGridEl.addEventListener('keydown', e => {
       if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('char-card')) { e.preventDefault(); e.target.click(); }
     });
-
-
-// ===== HTML COMPATIBILITY BRIDGE (ONS 2.1) =====
-function filterRosterGrid() {
-  const input = document.getElementById('rosterSearchInput');
-  searchQuery = input ? input.value : '';
-  rosterLimit = 80;
-  renderRoster();
-}
-function makeGuess(side) {
-  const value = side === 'p1' ? 1 : (side === 'p2' ? 2 : 0);
-  pickGuess(value);
-}
-function randomizeMatchup() {
-  const pool = CHARACTERS.filter(c => c && c.ons !== undefined);
-  if (pool.length < 2) return;
-  const a = pool[Math.floor(Math.random() * pool.length)];
-  let candidates = pool.filter(c => c.id !== a.id);
-  const b = candidates[Math.floor(Math.random() * candidates.length)];
-  selectedP1 = a; selectedP2 = b; resetGuessMode();
-  renderSlot(1, a); renderSlot(2, b);
-  document.getElementById('btnBattle').classList.remove('hidden');
-  updateFloatingDock(); renderRoster();
-}
-function toggleH2HDisplay(mode) { setH2HChartMode(mode === 'radar' ? 'RADAR' : 'BUTTERFLY'); }
-function switchMainView(view) { if (view === '1v1') backToSelection(); else switchAppMode(view); }
-function toggleModeMenu() { const menu = document.getElementById('modeDropMenu'); if (menu) menu.classList.toggle('open'); }
-function selectMode(mode) {
-  const menu = document.getElementById('modeDropMenu'); if (menu) menu.classList.remove('open');
-  const picker = document.getElementById('modePicker'); if (picker) picker.classList.remove('active');
-  if (mode === '1v1') { backToSelection(); return; }
-  if (mode === 'draft') { document.getElementById('view1v1').style.display='none'; document.getElementById('resultsView').classList.remove('active'); document.getElementById('draftView').classList.add('active'); startNewDraftGame(); return; }
-  if (mode === 'auction') { document.getElementById('view1v1').style.display='none'; document.getElementById('resultsView').classList.remove('active'); if (window.Auction) Auction.menu(); return; }
-  if (mode === 'online') { if (typeof openOnlineHub === 'function') openOnlineHub('1v1'); return; }
-}
-function closeModePicker() { const p=document.getElementById('modePicker'); if(p) p.classList.remove('active'); }
-
-function navHistBack(){ navStep(-1); }
-function navHistFwd(){ navStep(1); }
-function toggleRulesGuide(){ const r=document.getElementById('rulesView'); if(r) r.classList.toggle('active'); }
-function closeRosterModalOnOverlay(event) {
-  if (event && event.target && event.target.id === 'rosterModal') closeRosterModal();
-}

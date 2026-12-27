@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="referrer" content="no-referrer">
   <title>ONS 2.1 — สนามประลองยุทธภพ</title>
 
   <!-- Google Fonts: Kanit & Chakra Petch -->
@@ -11,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,600;0,700;0,900;1,700&family=Kanit:ital,wght@0,300;0,400;0,600;0,700;0,800&display=swap" rel="stylesheet">
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -127,7 +128,7 @@
       <div class="roster-modal-box">
         <div class="roster-modal-head">
           <div class="roster-modal-title" id="rosterModalTitle">เลือกตัวละครสำหรับ PLAYER 1</div>
-          <button class="roster-modal-close" onclick="closeRosterModal()">✕ ปิดหน้าต่าง</button>
+          <button class="roster-modal-close" onclick="closeRosterModal()">&times; ปิดหน้าต่าง</button>
         </div>
         <div class="roster-controls">
           <div class="search-wrap">
@@ -351,7 +352,7 @@
             <button onclick="selectMode('online')">สร้าง/เข้าห้องออนไลน์</button>
           </div>
         </div>
-        <button class="btn-secondary" onclick="closeModePicker()" style="margin-top: 12px;">✕ ปิด</button>
+        <button class="btn-secondary" onclick="closeModePicker()" style="margin-top: 12px;">&times; ปิด</button>
       </div>
     </div>
 
@@ -363,10 +364,53 @@
   </main>
 
   <!-- Scripts -->
-  <script src="data.js?v=7"></script>
-  <script src="app.js?v=7"></script>
-  <script src="online.js?v=7"></script>
-  <script src="auction.js?v=7"></script>
-  <script src="fx.js?v=7"></script>
+  <script src="data.js?v=8"></script>
+  <script src="app.js?v=8"></script>
+  <script src="online.js?v=8"></script>
+  <script src="auction.js?v=8"></script>
+  <script src="fx.js?v=8"></script>
+
+  <!-- Hotfix: Dropdown Mode Menu, Rules Guide Scroll & Broken Image Logger -->
+  <script>
+    (function () {
+      const origToggleMode = window.toggleModeMenu;
+      window.toggleModeMenu = function () {
+        const wrap = document.getElementById('modeDropdown');
+        if (wrap) {
+          wrap.classList.toggle('open');
+        } else if (typeof origToggleMode === 'function') {
+          origToggleMode();
+        }
+      };
+
+      const origSelectMode = window.selectMode;
+      window.selectMode = function (mode) {
+        const wrap = document.getElementById('modeDropdown');
+        const menu = document.getElementById('modeDropMenu');
+        if (wrap) wrap.classList.remove('open');
+        if (menu) menu.classList.remove('open');
+        if (typeof origSelectMode === 'function') origSelectMode(mode);
+        else if (typeof switchMainView === 'function') switchMainView(mode);
+      };
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', function (e) {
+        const wrap = document.getElementById('modeDropdown');
+        if (wrap && !wrap.contains(e.target)) wrap.classList.remove('open');
+      });
+
+      // Fix Rules Guide button: toggle .active + scroll into view
+      window.toggleRulesGuide = function () {
+        const r = document.getElementById('rulesView');
+        if (!r) return;
+        const isOpening = !r.classList.contains('active');
+        r.classList.toggle('active', isOpening);
+        r.style.display = isOpening ? 'block' : 'none';
+        if (isOpening) {
+          r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
+    })();
+  </script>
 </body>
 </html>
