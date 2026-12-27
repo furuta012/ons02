@@ -81,11 +81,10 @@ function startPingHeartbeat() {
   }, 4000);
 }
 
-// ===== การเลือกรูปโปรไฟล์และแถบอิโมจิ (กู้คืนครบถ้วน) =====
+// ===== การเลือกรูปโปรไฟล์และแถบอิโมจิ =====
 function renderAvatarGrid() {
   const grid = $('onlineAvatarGrid');
   if (!grid || typeof CHARACTERS === 'undefined') return;
-  // ดึงตัวละครเด่น 12 ตัวแรกมาเป็นตัวเลือกโปรไฟล์
   const list = CHARACTERS.slice(0, 12);
   grid.innerHTML = list.map(c => `
     <div class="on-avatar-opt ${OnlineState.myAvatar === c.id ? 'picked' : ''}" onclick="selectMyAvatar(${c.id})">
@@ -178,7 +177,6 @@ function initPeer(callback) {
   });
 }
 
-// ฟังก์ชันคัดลอกรหัสห้อง (กู้คืนปุ่ม Copy)
 function copyRoomCode() {
   if (!OnlineState.roomCode) return;
   navigator.clipboard.writeText(OnlineState.roomCode).then(() => {
@@ -196,7 +194,6 @@ function createOnlineRoom() {
     OnlineState.scores = { me: 0, opp: 0 };
     OnlineState.round = 1;
 
-    // Host มีสิทธิ์ตั้งกติกา
     const seriesSelect = $('onlineSeriesSelect');
     if (seriesSelect) {
       seriesSelect.disabled = false;
@@ -207,7 +204,6 @@ function createOnlineRoom() {
     OnlineState.myNick = (nickInput?.value.trim()) || 'Host Player';
 
     const display = $('roomCodeDisplay');
-    const text = $('roomCodeText');
     if (display) {
       display.style.display = 'block';
       display.innerHTML = `
@@ -219,7 +215,6 @@ function createOnlineRoom() {
       `;
     }
 
-    // Host รอรับการเชื่อมต่อ
     const hostPeerId = `ONS21_${code}`;
     const hostPeer = new Peer(hostPeerId);
 
@@ -234,7 +229,7 @@ function createOnlineRoom() {
 
     hostPeer.on('error', e => {
       if (e.type === 'unavailable-id') {
-        createOnlineRoom(); // สุ่มรหัสใหม่หากซ้ำ
+        createOnlineRoom();
       }
     });
   });
@@ -254,7 +249,6 @@ function joinOnlineRoom() {
     OnlineState.scores = { me: 0, opp: 0 };
     OnlineState.round = 1;
 
-    // Guest ห้ามเปลี่ยนกติกาซีรีส์ (ล็อกช่องเลือก)
     const seriesSelect = $('onlineSeriesSelect');
     if (seriesSelect) seriesSelect.disabled = true;
 
@@ -278,13 +272,11 @@ function setupConnectionHandlers() {
     updateOnlineStatusBar(true);
     startPingHeartbeat();
 
-    // ล็อกช่องกติกาของ Guest
     if (OnlineState.role === 'GUEST') {
       const ss = $('onlineSeriesSelect');
       if (ss) ss.disabled = true;
     }
 
-    // แลกเปลี่ยนข้อมูลผู้เล่นเริ่มต้น
     sendOnlinePacket({
       type: 'HELLO',
       nick: OnlineState.myNick,
@@ -370,7 +362,11 @@ function startOnlineMatchByHost() {
   launchActiveOnlineMode();
 }
 
+// เข้าสู่โหมดที่เลือก โดยซ่อนหน้า Hub ออนไลน์ออกอย่างสมบูรณ์
 function launchActiveOnlineMode() {
+  const onlView = $('onlineView');
+  if (onlView) onlView.classList.remove('active');
+
   if (OnlineState.mode === 'draft') {
     switchAppMode('draft');
   } else if (OnlineState.mode === 'auction') {
@@ -379,8 +375,11 @@ function launchActiveOnlineMode() {
     }
   } else {
     switchAppMode('1v1');
-    showToast('⚔️ เข้าสู่สนามประลอง 1v1 ออนไลน์!');
+    const sel = $('selectionView');
+    if (sel) sel.style.display = 'block';
+    showToast('⚔️ เข้าสู่สนามประลอง 1v1 ออนไลน์! โปรดเลือกตัวละคร');
   }
+  updateOnlineStatusBar(true);
 }
 
 // ===== ตัวประมวลผลแพ็กเก็ต (PACKET HANDLER) =====
@@ -400,17 +399,15 @@ function handleOnlinePacket(msg) {
     case 'HELLO':
       OnlineState.oppNick = msg.nick || 'Opponent';
       OnlineState.oppAvatar = msg.avatar || 2;
-      // กติกาถูกกำหนดโดย Host เท่านั้น Guest ต้องยอมรับค่าตาม Host
       if (OnlineState.role === 'GUEST') {
         if (msg.series) OnlineState.series = msg.series;
         if (msg.mode) OnlineState.mode = msg.mode;
         const ss = $('onlineSeriesSelect');
         if (ss) {
           ss.value = OnlineState.series;
-          ss.disabled = true; // ล็อกสิทธิ์ Guest ทันที
+          ss.disabled = true;
         }
       }
-      // จัดการกรณีชื่อซ้ำกัน (D9)
       if (OnlineState.myNick === OnlineState.oppNick) {
         if (OnlineState.role === 'GUEST') OnlineState.myNick += ' (2)';
         else OnlineState.oppNick += ' (2)';
@@ -466,15 +463,53 @@ function handleOnlinePacket(msg) {
             renderSlot(1, oppFighter);
           }
           showToast(`⚡ ${OnlineState.oppNick} เลือก: ${oppFighter.name}`);
+          checkOnlineBothReady();
         }
       }
       break;
 
     case 'START_ONLINE_CLASH':
-      startBattle(false);
+      if (typeof startBattle === 'function') {
+        startBattle(false);
+      }
       break;
   }
 }
+
+// ตรวจสอบความพร้อมทั้งสองฝั่งใน 1v1 ออนไลน์
+function checkOnlineBothReady() {
+  if (selectedP1 && selectedP2 && OnlineState.role === 'HOST') {
+    const btn = $('btnStartBattle');
+    if (btn) btn.classList.remove('hidden');
+  }
+}
+
+// เชื่อมต่อการเลือกตัวละครของฝั่งเราเข้ากับระบบออนไลน์
+const originalSelectCharacter = window.selectCharacter;
+window.selectCharacter = function(id) {
+  if (typeof originalSelectCharacter === 'function') {
+    originalSelectCharacter(id);
+  }
+  if (OnlineState.conn && OnlineState.conn.open) {
+    sendOnlinePacket({
+      type: 'SELECT_FIGHTER',
+      id: id,
+      slot: OnlineState.role === 'HOST' ? 1 : 2
+    });
+    checkOnlineBothReady();
+  }
+};
+
+// เชื่อมต่อการเริ่มประลองให้ซิงค์กันทั้งสองฝั่ง
+const originalStartBattle = window.startBattle;
+window.startBattle = function(skipClash) {
+  if (OnlineState.conn && OnlineState.conn.open && OnlineState.role === 'HOST') {
+    sendOnlinePacket({ type: 'START_ONLINE_CLASH' });
+  }
+  if (typeof originalStartBattle === 'function') {
+    originalStartBattle(skipClash);
+  }
+};
 
 // ===== จอแบนตัวละครสไตล์ MOBA (BAN PICK MODAL) =====
 function showMobaBanDisplay(charId, byNick) {
@@ -553,6 +588,20 @@ function recordOnlineRoundResult(iWon) {
     showMegaOnlineWinnerModal(winnerNick);
   }
 }
+
+// ตรวจสอบและบันทึกแต้มออนไลน์อัตโนมัติเมื่อรู้ผล
+const originalShowResults = window.showResults;
+window.showResults = function(p1, p2, triggerPopup) {
+  if (typeof originalShowResults === 'function') {
+    originalShowResults(p1, p2, triggerPopup);
+  }
+  if (OnlineState.conn && OnlineState.conn.open) {
+    const isP1Win = document.getElementById('resCardP1')?.classList.contains('is-winner');
+    const isHost = OnlineState.role === 'HOST';
+    const iWon = (isHost && isP1Win) || (!isHost && !isP1Win);
+    recordOnlineRoundResult(iWon);
+  }
+};
 
 // ===== หน้าต่างผู้ชนะการแข่งขันออนไลน์ (MEGA WINNER) =====
 function showMegaOnlineWinnerModal(winnerNick) {
@@ -637,7 +686,6 @@ function leaveOnlineRoom(notify = true) {
   $('roomCodeDisplay')?.style.setProperty('display', 'none');
   $('onlineRoomPanel')?.style.setProperty('display', 'none');
 
-  // คืนค่าให้ช่องตั้งกติกาปลดล็อก
   const ss = $('onlineSeriesSelect');
   if (ss) ss.disabled = false;
 
@@ -651,7 +699,6 @@ function openOnlineHub(mode = '1v1') {
   renderAvatarGrid();
 }
 
-// แก้ไขปัญหาการเบลอบนหน้าจอเมื่อเข้าโหมดดราฟต์
 document.addEventListener('DOMContentLoaded', () => {
   renderAvatarGrid();
 });
