@@ -1,8 +1,6 @@
 /* ฟอนต์ใหม่ + จังหวะหน่วง: ลบบรรทัด <script src="./fx.js"> เพื่อปิดทั้งหมด */
 (() => {
-  document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&family=Chakra+Petch:ital,wght@0,600;0,700;1,700&display=swap">
-  <style>
-  :root{--font:'Anuphan',system-ui,sans-serif}
+  document.head.insertAdjacentHTML('beforeend', `<style>
   body,button,input,select{font-family:var(--font)}
   h1,h2,h3,.brand-title,.tk-bar-primary,.tk-vs-text,.tk-player-tag,#auc .big,#auc button,.btn-battle,#fx b{font-family:'Chakra Petch',var(--font)!important}
   #fx{position:fixed;inset:0;z-index:200;background:#070b18;display:none;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;overflow:hidden}
@@ -124,12 +122,13 @@
 };
   window.startBattle = () => {
     if (!selectedP1 || !selectedP2 || timer) return;
-    const side = (c, k) => `<div class="${k}"><div class="p">${renderPortraitHTML(c)}</div><b>${c.name}</b></div>`;
+    const side = (c, k) => `<div class="${k}"><div class="p">${renderPortraitHTML(c)}</div><b>${c.name}</b><b class="fx-ons" data-ons="${c.ons}" style="color:${getScaleTier(c.ons).color}">0</b></div>`;
     fx.innerHTML = side(selectedP1, 'l') + '<b class="v">VS</b>' + side(selectedP2, 'r') + '<button>ข้าม ⏭</button>';
     fx.style.display = 'grid';
-    const done = () => { clearTimeout(timer); timer = null; fx.style.display = 'none'; AnimeSFX.play('clashImpact'); battle(true); };
+    const done = () => { clearTimeout(timer); timer = null; fx.style.display = 'none'; AnimeSFX.play('clashImpact'); battle(true); impact(); };
     fx.querySelector('button').onclick = done;
-    timer = setTimeout(done, 3200);
+    timer = setTimeout(done, 3600);
+    rollNumbers();
   };
 
   // โหมดบอท: เลือกว่าจะเห็นตัวของคู่แข่งก่อนจัดลำดับหรือไม่
@@ -149,4 +148,88 @@
     fx.style.display = 'grid';
     pickTimer = setTimeout(() => { thinking = false; fx.style.display = 'none'; pick(id); }, 1200);
   };
+
+  // ===== Game Feel: ตัวเลขสเกาเตอร์ แรงปะทะ และกรอบเรืองแสงตามระดับ =====
+  document.head.insertAdjacentHTML('beforeend', `<style>
+  #fx .fx-ons{font-size:clamp(18px,3vw,34px);font-variant-numeric:tabular-nums;font-family:'Chakra Petch',sans-serif}
+  #fx .p{height:44vh}
+  #fxFlash{position:fixed;inset:0;z-index:1200;background:#fff;pointer-events:none;animation:fxFlash .28s ease-out forwards}
+  @keyframes fxFlash{from{opacity:.75}to{opacity:0}}
+  .fx-host{position:relative}
+  .fx-frame{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:6;box-shadow:inset 0 0 0 2px var(--c),inset 0 0 14px var(--c)}
+  .fx-frame.lv2{box-shadow:inset 0 0 0 3px var(--c),inset 0 0 30px var(--c);animation:fxPulse 1.6s ease-in-out infinite alternate}
+  .fx-frame.lv3,.fx-frame.lv4{box-shadow:inset 0 0 0 3px var(--c),inset 0 0 36px var(--c);overflow:hidden}
+  .fx-frame.lv3::before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,80,160,.22) 43%,rgba(255,240,120,.26) 50%,rgba(90,220,255,.22) 57%,transparent 65%);background-size:260% 100%;animation:fxSheen 2.8s linear infinite}
+  .fx-frame.lv4{animation:fxHue 4s linear infinite;box-shadow:inset 0 0 0 3px #c084fc,inset 0 0 40px #22d3ee}
+  .fx-frame.lv4::before{content:'';position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff 99%,transparent),radial-gradient(1px 1px at 70% 65%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 45% 80%,#fff 99%,transparent);background-size:90px 90px;opacity:.55;animation:fxStars 9s linear infinite}
+  @keyframes fxPulse{from{opacity:.55}to{opacity:1}}
+  @keyframes fxSheen{from{background-position:130% 0}to{background-position:-130% 0}}
+  @keyframes fxHue{to{filter:hue-rotate(360deg)}}
+  @keyframes fxStars{to{background-position:90px 180px}}
+  @media(prefers-reduced-motion:reduce){.fx-frame,.fx-frame::before{animation:none!important}}
+  </style>`);
+
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function rollNumbers() {
+    fx.querySelectorAll('.fx-ons').forEach((el, i) => {
+      const ons = Number(el.dataset.ons);
+      const final = ons < 0 ? '⚠ UNMEASURABLE' : getScaleTier(ons).mult === '∞' ? `⚠ OVERFLOW ${ons.toLocaleString()}` : ons.toLocaleString();
+      if (calm()) { el.textContent = final; return; }
+      const start = performance.now() + (i ? 1300 : 500); // เริ่มพร้อมจังหวะที่การ์ดพุ่งเข้ามา
+      let beep = 0;
+      const step = now => {
+        if (!el.isConnected || fx.style.display === 'none') return; // ข้ามหรือยกเลิกแล้ว
+        const t = Math.min(1, Math.max(0, (now - start) / 1300));
+        if (t === 1) { el.textContent = final; return; }
+        el.textContent = Math.round(Math.abs(ons < 0 ? 999999 : ons) * t * t).toLocaleString();
+        if (t > 0 && now - beep > 160) { beep = now; AnimeSFX.play('scouterBeep'); }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  function impact() {
+    if (calm()) return;
+    document.body.insertAdjacentHTML('beforeend', '<div id="fxFlash"></div>');
+    setTimeout(() => document.getElementById('fxFlash')?.remove(), 320);
+    ['winnerPopupModal', 'resultsView'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      // ใช้ Web Animations เพื่อไม่ให้แอนิเมชันเดิมของหน้าต่างเริ่มใหม่
+      el.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-8px,6px)' }, { transform: 'translate(8px,-6px)' }, { transform: 'translate(0,0)' }],
+        { duration: 400, iterations: 2, composite: 'add' });
+    });
+  }
+
+  const LEVEL = { 'x1': 1, 'x10': 1, 'x100': 2, 'x1,000': 2, 'x10,000': 3, 'x100,000': 3, '∞': 4 };
+  function frame(host, c) {
+    if (!host) return;
+    const old = host.querySelector(':scope > .fx-frame');
+    const key = c ? String(c.id) : '';
+    if (old && old.dataset.id === key) return; // กันวนซ้ำจาก MutationObserver
+    old?.remove();
+    if (!c) return;
+    const t = getScaleTier(c.ons);
+    if (getComputedStyle(host).position === 'static') host.classList.add('fx-host');
+    host.insertAdjacentHTML('beforeend', `<div class="fx-frame lv${LEVEL[t.mult] || 1}" data-id="${key}" style="--c:${t.color}"></div>`);
+  }
+  const watch = (id, update) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    new MutationObserver(update).observe(el, { childList: true });
+    update();
+  };
+  [1, 2].forEach(n => {
+    const picked = () => n === 1 ? selectedP1 : selectedP2;
+    watch(`p${n}Portrait`, () => frame(document.getElementById(`slotP${n}`), picked()));
+    watch(`resCardP${n}`, () => { const el = document.getElementById(`resCardP${n}`); frame(el, el.querySelector('.result-head') ? picked() : null); });
+  });
+  watch('winnerPopupModal', () => {
+    const box = document.querySelector('#winnerPopupModal .win-pop-portrait');
+    const name = box?.querySelector('img')?.alt;
+    const c = box && [selectedP1, selectedP2].find(x => x && (name ? x.name === name : box.parentElement.textContent.includes(x.name)));
+    if (c) frame(box, c);
+  });
 })();
