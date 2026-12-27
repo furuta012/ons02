@@ -120,7 +120,7 @@
   };
   const select = window.selectMode;
   window.selectMode = mode => { if (mode === 'rules' || mode === 'online' || leaveMatchFirst()) select(mode); };
-  guard(window, 'selectOnline', kind => kind === modeNow());
+  guard(window, 'selectOnline', kind => !kind || kind === modeNow());
   const openHub = window.openOnlineHub;
   window.openOnlineHub = mode => {
     if (inMatch() && mode && mode !== modeNow()) { if (!leaveMatchFirst()) return; }

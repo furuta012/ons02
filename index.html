@@ -49,8 +49,7 @@
             <button class="mode-drop-item" id="dropMode1v1" onclick="selectMode('1v1')">⚔️ 1v1 ปะทะ</button>
             <button class="mode-drop-item" id="dropModeDraft" onclick="selectMode('draft')">🛡️ 5v5 Draft (GSE)</button>
             <button class="mode-drop-item" id="dropModeAuction" onclick="selectMode('auction')">🔨 โหมดประมูล</button>
-            <button class="mode-drop-item online-item" id="dropModeOnline" onclick="selectOnline('1v1')">🌐 ออนไลน์ 1v1</button>
-            <button class="mode-drop-item online-item" id="dropModeOnlineDraft" onclick="selectOnline('draft')">🌐 ออนไลน์ดราฟต์ 5v5</button>
+            <button class="mode-drop-item online-item" id="dropModeOnline" onclick="selectOnline()">🌐 เล่นออนไลน์กับเพื่อน</button>
           </div>
         </div>
         <button class="mode-nav-btn" id="btnGuide" onclick="toggleRulesGuide()">📜 กติกา</button>
@@ -282,7 +281,7 @@
           <div class="mp-card">
             <h3>🌐 ออนไลน์ P2P</h3>
             <p>เล่นกับเพื่อนผ่านระบบ WebRTC P2P ตรง</p>
-            <button onclick="selectOnline('1v1')">สร้าง/เข้าห้องออนไลน์</button>
+            <button onclick="selectOnline()">สร้าง/เข้าห้องออนไลน์</button>
           </div>
         </div>
         <button class="btn-secondary" onclick="closeModePicker()" style="margin-top: 12px;">&times; ปิด</button>
@@ -301,10 +300,10 @@
 
   <!-- Scripts -->
   <script src="data.js?v=11"></script>
-  <script src="app.js?v=13"></script>
-  <script src="online.js?v=13"></script>
+  <script src="app.js?v=15"></script>
+  <script src="online.js?v=15"></script>
   <script src="auction.js?v=14"></script>
   <script src="fx.js?v=13"></script>
-  <script src="./features.js?v=14"></script>
+  <script src="./features.js?v=15"></script>
 </body>
 </html>

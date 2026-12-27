@@ -89,7 +89,9 @@ function escapeOnlineHTML(str) {
 
 function openOnlineHub(mode) {
   AnimeSFX.play('selectChar');
-  OnlineState.mode = mode;
+  // เมื่อเชื่อมต่อแล้ว Guest ใช้โหมดตาม Host เท่านั้น
+  if (mode && !(OnlineState.conn && OnlineState.role === 'GUEST')) OnlineState.mode = mode;
+  mode = OnlineState.mode;
   document.getElementById('selectionView').style.display = 'none';
   document.getElementById('rulesView').style.display = 'none';
   document.getElementById('resultsView').className = 'results-view';
@@ -402,6 +404,12 @@ function handleOnlinePacket(data) {
   }
   if (data.type === 'SYNC_SETTINGS') {
     if (OnlineState.role !== 'GUEST') return; // กัน Guest ส่งคำสั่งแก้ห้อง Host
+    if (ALLOWED_ONLINE_MODES.includes(data.mode) && data.mode !== OnlineState.mode) {
+      OnlineState.stage = 'LOBBY';
+      Online1v1.phase = 'IDLE'; OnlineDraft.phase = 'IDLE';
+      document.getElementById('onlineWinnerModal')?.classList.remove('active');
+      if (document.getElementById('auc')?.style.display === 'block') window.Auction.close();
+    }
     if (ALLOWED_ONLINE_MODES.includes(data.mode)) OnlineState.mode = data.mode;
     if (data.settings && typeof data.settings === 'object') {
       OnlineState.settings = { ...OnlineState.settings, ...data.settings };
@@ -426,6 +434,20 @@ function handleOnlinePacket(data) {
     window.handleOnlineDraftPacket(data);
     return;
   }
+}
+
+// ปุ่มเลือกโหมดของห้อง: Host เป็นคนเปลี่ยน
+function roomModeHTML(isHost) {
+  return `<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;">${[['1v1', '⚔️ 1v1'], ['draft', '🛡️ ดราฟต์ 5v5'], ['auction', '🏛️ ประมูล']].map(([id, label]) =>
+    `<button class="${OnlineState.mode === id ? 'btn-battle' : 'btn-secondary'}" style="padding:8px 14px;font-size:13px;" ${isHost ? `onclick="setOnlineRoomMode('${id}')"` : 'disabled'}>${label}</button>`).join('')}</div>`;
+}
+
+function setOnlineRoomMode(mode) {
+  if (OnlineState.role !== 'HOST' || OnlineState.mode === mode || window.Auction?.live?.()) return;
+  AnimeSFX.play('selectChar');
+  OnlineState.mode = mode;
+  sendOnlinePacket({ type: 'SYNC_SETTINGS', mode, settings: OnlineState.settings });
+  renderOnlineView();
 }
 
 function launchOnlineMatch() {
@@ -666,6 +688,7 @@ function drawOnlineView() {
         </div>
       </div>
 
+      ${roomModeHTML(isHost)}
       <div class="on-settings" style="text-align:left;padding:14px;border-radius:14px;background:rgba(9,14,28,0.72);border:1px solid var(--border);margin-bottom:16px;">
         <div style="font-size:13px;font-weight:800;color:#7dd3fc;">⚙️ ตั้งค่ากติกาห้อง ${isHost ? '(คุณเป็น Host ปรับได้)' : '(รอ Host ตั้งค่าและกดเริ่ม)'}</div>
         ${settingsHTML}

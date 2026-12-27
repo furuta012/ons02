@@ -882,7 +882,7 @@ window.toggleModeMenu = function() {
   if (wrap) wrap.classList.toggle('open');
 };
 window.selectOnline = function(mode) {
-  OnlineState.mode = mode;
+  if (mode) OnlineState.mode = mode;
   selectMode('online');
 };
 window.selectMode = function(mode) {
