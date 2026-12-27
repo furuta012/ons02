@@ -1,4 +1,4 @@
-/* ฟอนต์ใหม่ + จังหวะหน่วง: ลบบรรทัด <script src="./fx.js"> เพื่อปิดทั้งหมด */
+/* ONS 2.1 — ฟอนต์และเอฟเฟกต์แอนิเมชัน (ปรับปรุงตามรีวิว C5 และ F) */
 (() => {
   document.head.insertAdjacentHTML('beforeend', `<style>
   body,button,input,select{font-family:var(--font)}
@@ -116,17 +116,35 @@
   const battle = window.startBattle;
   let timer = null;
   window.clearFxTimers = () => {
-  if (timer) { clearTimeout(timer); timer = null; }
-  thinking = false;
-  fx.style.display = 'none';
-};
+    if (timer) { clearTimeout(timer); timer = null; }
+    thinking = false;
+    fx.style.display = 'none';
+  };
+
   window.startBattle = () => {
     if (!selectedP1 || !selectedP2 || timer) return;
     const side = (c, k) => `<div class="${k}"><div class="p">${renderPortraitHTML(c)}</div><b>${c.name}</b><b class="fx-ons" data-ons="${c.ons}" style="color:${getScaleTier(c.ons).color}">0</b></div>`;
     fx.innerHTML = side(selectedP1, 'l') + '<b class="v">VS</b>' + side(selectedP2, 'r') + '<button>ข้าม ⏭</button>';
     fx.style.display = 'grid';
-    const done = () => { clearTimeout(timer); timer = null; fx.style.display = 'none'; AnimeSFX.play('clashImpact'); battle(true); impact(); };
+    const done = () => {
+      clearTimeout(timer);
+      timer = null;
+      fx.style.display = 'none';
+      AnimeSFX.play('clashImpact');
+      battle(true);
+      impact();
+    };
     fx.querySelector('button').onclick = done;
+    
+    // รองรับการกด Spacebar เพื่อข้ามแอนิเมชันตามรีวิว C5
+    const handleKeySkip = e => {
+      if (e.code === 'Space' && timer) {
+        window.removeEventListener('keydown', handleKeySkip);
+        done();
+      }
+    };
+    window.addEventListener('keydown', handleKeySkip, { once: true });
+
     timer = setTimeout(done, 3600);
     rollNumbers();
   };
@@ -138,7 +156,6 @@
   // ดราฟต์: หลังหยิบตัว ให้บอทใช้เวลาคิด 1.2 วิ
   const pick = window.pickDraftCharacter;
   let thinking = false, pickTimer = null;
-  // ยกเลิกฉากที่ค้างอยู่เมื่อเปลี่ยนหน้า
   window.cancelFx = () => { clearTimeout(timer); clearTimeout(pickTimer); timer = null; thinking = false; fx.style.display = 'none'; };
   window.pickDraftCharacter = id => {
     const p = draftPool.find(x => x.id === id);
@@ -176,10 +193,10 @@
       const ons = Number(el.dataset.ons);
       const final = ons < 0 ? '⚠ UNMEASURABLE' : getScaleTier(ons).mult === '∞' ? `⚠ OVERFLOW ${ons.toLocaleString()}` : ons.toLocaleString();
       if (calm()) { el.textContent = final; return; }
-      const start = performance.now() + (i ? 1300 : 500); // เริ่มพร้อมจังหวะที่การ์ดพุ่งเข้ามา
+      const start = performance.now() + (i ? 1300 : 500);
       let beep = 0;
       const step = now => {
-        if (!el.isConnected || fx.style.display === 'none') return; // ข้ามหรือยกเลิกแล้ว
+        if (!el.isConnected || fx.style.display === 'none') return;
         const t = Math.min(1, Math.max(0, (now - start) / 1300));
         if (t === 1) { el.textContent = final; return; }
         el.textContent = Math.round(Math.abs(ons < 0 ? 999999 : ons) * t * t).toLocaleString();
@@ -197,7 +214,6 @@
     ['winnerPopupModal', 'resultsView'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
-      // ใช้ Web Animations เพื่อไม่ให้แอนิเมชันเดิมของหน้าต่างเริ่มใหม่
       el.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-8px,6px)' }, { transform: 'translate(8px,-6px)' }, { transform: 'translate(0,0)' }],
         { duration: 400, iterations: 2, composite: 'add' });
     });
@@ -208,7 +224,7 @@
     if (!host) return;
     const old = host.querySelector(':scope > .fx-frame');
     const key = c ? String(c.id) : '';
-    if (old && old.dataset.id === key) return; // กันวนซ้ำจาก MutationObserver
+    if (old && old.dataset.id === key) return;
     old?.remove();
     if (!c) return;
     const t = getScaleTier(c.ons);
