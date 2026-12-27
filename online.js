@@ -90,14 +90,14 @@ function escapeOnlineHTML(str) {
 function openOnlineHub(mode) {
   AnimeSFX.play('selectChar');
   OnlineState.mode = mode;
-  document.getElementById('selectionView').style.display = 'none';
+  document.getElementById('view1v1').style.display = 'none';
   document.getElementById('resultsView').className = 'results-view';
   document.getElementById('draftView').classList.remove('active');
   document.getElementById('rulesView').classList.remove('active');
   document.getElementById('floatingBattleDock').classList.remove('visible');
-  document.getElementById('btnMode1v1').classList.toggle('active', mode === '1v1');
-  document.getElementById('btnModeDraft').classList.toggle('active', mode === 'draft');
-  document.getElementById('btnModeRules').classList.remove('active');
+  document.getElementById('dropMode1v1').classList.toggle('active', mode === '1v1');
+  document.getElementById('dropModeDraft').classList.toggle('active', mode === 'draft');
+  const rulesBtn = document.getElementById('btnModeRules'); if (rulesBtn) rulesBtn.classList.remove('active');
 
   if (!OnlineState.conn) OnlineState.stage = 'SETUP';
   else if (OnlineState.role === 'HOST') sendOnlinePacket({ type: 'SYNC_SETTINGS', mode, settings: OnlineState.settings });
@@ -845,8 +845,8 @@ function playOnline1v1ClashAndResolve(data) {
   if (!Online1v1.oppUsedIds.includes(oppChar.id)) Online1v1.oppUsedIds.push(oppChar.id);
 
   // Play 2-second Clash Overlay synced on both devices
-  document.getElementById('clashLeft').innerHTML = renderPortraitHTML(myChar);
-  document.getElementById('clashRight').innerHTML = renderPortraitHTML(oppChar);
+  document.getElementById('clashFighterLeft').innerHTML = renderPortraitHTML(myChar);
+  document.getElementById('clashFighterRight').innerHTML = renderPortraitHTML(oppChar);
   const ov = document.getElementById('clashOverlay');
   ov.querySelector('.clash-sub').textContent = `ยกที่ ${data.round}: ${myChar.name} VS ${oppChar.name}`;
   ov.classList.add('active');
@@ -1441,8 +1441,8 @@ function runOnlineDraftSequence(script) {
     const myC = CHARACTERS.find(c => c.id === (isHost ? item.hostCharId : item.guestCharId)) || CHARACTERS[0];
     const oppC = CHARACTERS.find(c => c.id === (isHost ? item.guestCharId : item.hostCharId)) || CHARACTERS[0];
 
-    document.getElementById('clashLeft').innerHTML = renderPortraitHTML(myC);
-    document.getElementById('clashRight').innerHTML = renderPortraitHTML(oppC);
+    document.getElementById('clashFighterLeft').innerHTML = renderPortraitHTML(myC);
+    document.getElementById('clashFighterRight').innerHTML = renderPortraitHTML(oppC);
     const ov = document.getElementById('clashOverlay');
     ov.querySelector('.clash-sub').textContent = `${item.roundLabel}/5: ${myC.name} VS ${oppC.name}`;
     ov.classList.add('active');
@@ -1519,8 +1519,8 @@ function playOnlineSuddenDeath(data) {
   const myC = CHARACTERS.find(c => c.id === (isHost ? data.hostCharId : data.guestCharId)) || CHARACTERS[0];
   const oppC = CHARACTERS.find(c => c.id === (isHost ? data.guestCharId : data.hostCharId)) || CHARACTERS[0];
 
-  document.getElementById('clashLeft').innerHTML = renderPortraitHTML(myC);
-  document.getElementById('clashRight').innerHTML = renderPortraitHTML(oppC);
+  document.getElementById('clashFighterLeft').innerHTML = renderPortraitHTML(myC);
+  document.getElementById('clashFighterRight').innerHTML = renderPortraitHTML(oppC);
   const ov = document.getElementById('clashOverlay');
   ov.querySelector('.clash-sub').textContent = `⚡ SUDDEN DEATH: ${myC.name} VS ${oppC.name}`;
   ov.classList.add('active');
@@ -1870,3 +1870,7 @@ window.renderOnlineDraftUI = function(root) {
     </div>
   `;
 };
+
+// Compatibility aliases for the current HTML controls.
+function createOnlineRoom() { return hostOnlineRoom(); }
+function closeOnlineWinnerModal() { return closeOnlineWinnerPopup(); }
