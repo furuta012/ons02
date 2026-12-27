@@ -42,6 +42,12 @@
       const s1 = (p1.series||'').toLowerCase(), s2 = (p2.series||'').toLowerCase();
       const n1 = (p1.name||'').toLowerCase(), n2 = (p2.name||'').toLowerCase();
       for (const [wKey, lKey, serKey, reason] of CANON_MATCHUPS) {
+          if (serKey === 'dragon ball' && wKey === 'gokuu' && lKey === 'freeza') {
+  if (n1.includes('black') || n2.includes('black') || n1.includes('mui') || n2.includes('mui') || n1.includes('ego') || n2.includes('ego')) continue;
+}
+if (serKey === 'fate' && wKey === 'artoria' && lKey === 'gilgamesh') {
+  if (n1.includes('ccc') || n2.includes('ccc') || n1.includes('mythic') || n2.includes('mythic')) continue;
+}
         if (!s1.includes(serKey) || !s2.includes(serKey)) continue;
         if (n1.includes(wKey) && n2.includes(lKey)) return { winner: 1, reason };
         if (n2.includes(wKey) && n1.includes(lKey)) return { winner: 2, reason };
@@ -562,6 +568,9 @@ function playCharacterVoice(charName) {
     function resetAppHome() {
       window.cancelFx?.();
       AnimeSFX.play('selectChar'); clearTimeout(draftBattleTimer); closeDraftPickModal(); closeWinnerPopup();
+        if (typeof window.clearFxTimers === 'function') window.clearFxTimers();
+        if (typeof leaveOnlineRoom === 'function') leaveOnlineRoom();
+        if (typeof Auction === 'object' && typeof Auction.close === 'function') Auction.close();
       selectedP1=null; selectedP2=null; activeSlot=1; resetGuessMode(); searchQuery=''; currentMedia='ALL';
       document.getElementById('searchInput').value='';
       closeRosterModal();
