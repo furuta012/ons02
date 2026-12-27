@@ -954,5 +954,14 @@ input::placeholder {
 .btn-detail-link:hover {
   background: rgba(56, 189, 248, 0.2);
   color: #fff;
+    /* แก้ปัญหาฉากเบลอค้างในโหมดดราฟต์ 5v5 */
+.draft-stage-panel {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  filter: none !important;
+}
+.draft-view {
+  filter: none !important;
+}
 }
 ```
