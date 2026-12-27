@@ -595,8 +595,8 @@ function resetAppHome() {
   window.cancelFx?.();
   AnimeSFX.play('selectChar'); clearTimeout(draftBattleTimer); closeDraftPickModal(); closeWinnerPopup();
   if (typeof window.clearFxTimers === 'function') window.clearFxTimers();
-  if (typeof leaveOnlineRoom === 'function') leaveOnlineRoom();
-  if (typeof Auction === 'object' && typeof Auction.close === 'function') Auction.close();
+  // ไม่ตัดการเชื่อมต่อออนไลน์: ออกได้จากปุ่มบนแถบสถานะเท่านั้น
+  if (!(OnlineState.conn && OnlineState.conn.open) && typeof Auction === 'object') Auction.close();
   selectedP1=null; selectedP2=null; activeSlot=1; resetGuessMode(); searchQuery=''; currentMedia='ALL';
   document.getElementById('searchInput').value='';
   closeRosterModal();

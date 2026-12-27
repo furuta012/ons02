@@ -623,6 +623,9 @@ function drawOnlineView() {
               <option value="1" ${s.pvp1v1Format === 1 ? 'selected' : ''}>1 ยกตัดสิน</option>
               <option value="3" ${s.pvp1v1Format === 3 ? 'selected' : ''}>Bo3 (ชนะ 2 ยก)</option>
               <option value="5" ${s.pvp1v1Format === 5 ? 'selected' : ''}>Bo5 (ชนะ 3 ยก)</option>
+              <option value="7" ${s.pvp1v1Format === 7 ? 'selected' : ''}>Bo7 (ชนะ 4 ยก)</option>
+              <option value="9" ${s.pvp1v1Format === 9 ? 'selected' : ''}>Bo9 (ชนะ 5 ยก)</option>
+              <option value="11" ${s.pvp1v1Format === 11 ? 'selected' : ''}>Bo11 (ชนะ 6 ยก)</option>
             </select>
             <select class="on-select" ${!isHost ? 'disabled' : ''} onchange="updateOnlineSetting('pvp1v1Canon', this.value === 'true')">
               <option value="true" ${s.pvp1v1Canon ? 'selected' : ''}>📜 Canon: เปิด</option>
@@ -792,7 +795,13 @@ function hostPrepareNext1v1Round() {
   if (s.pvp1v1PickMode === 'EQUAL_POOL') {
     const usedAll = new Set([...Online1v1.myUsedIds, ...Online1v1.oppUsedIds]);
     const cands = get1v1TierRoster(tier).filter(c => !usedAll.has(c.id));
-    poolIds = shuffleArr(cands.length >= 10 ? cands : get1v1TierRoster(tier)).slice(0, 10).map(c => c.id);
+    const all = get1v1TierRoster(tier);
+    // ของที่ยังไม่มีใครใช้มาก่อน ถ้าไม่พอ เติมตัวที่อย่างน้อยฝ่ายหนึ่งยังเลือกได้ สลับกันสองฝ่าย
+    const mine = shuffleArr(all.filter(c => !Online1v1.myUsedIds.includes(c.id)));
+    const theirs = shuffleArr(all.filter(c => !Online1v1.oppUsedIds.includes(c.id)));
+    const picked = new Set(shuffleArr(cands).slice(0, 10).map(c => c.id));
+    for (let i = 0; picked.size < 10 && i < all.length; i++) [mine[i], theirs[i]].forEach(c => c && picked.size < 10 && picked.add(c.id));
+    poolIds = [...picked];
   }
   const startPhase = s.pvp1v1PickMode === 'BAN_PICK' ? 'BAN' : 'PICK';
 
