@@ -585,6 +585,7 @@ function playCharacterVoice(charName) {
       document.getElementById('btnGuide')?.classList.toggle('active', v==='rules');
       if (v==='1v1') updateFloatingDock(); else document.getElementById('floatingBattleDock')?.classList.remove('visible');
       if (v==='draft') { if (draftPhase==='IDLE') startNewDraftGame(); else renderDraftView(); }
+      if (v==='online') openOnlineHub(OnlineState.mode);
       if (v==='auction' && typeof Auction === 'object') {
         if (typeof Auction.open === 'function') Auction.open();
         else if (typeof Auction.init === 'function') Auction.init();
@@ -878,6 +879,10 @@ function playCharacterVoice(charName) {
       const wrap = document.getElementById('modeDropdown');
       if (wrap) wrap.classList.toggle('open');
     };
+    window.selectOnline = function(mode) {
+      OnlineState.mode = mode;
+      selectMode('online');
+    };
     window.selectMode = function(mode) {
       document.getElementById('modeDropdown')?.classList.remove('open');
       document.getElementById('modeDropMenu')?.classList.remove('open');
@@ -885,6 +890,8 @@ function playCharacterVoice(charName) {
       if (typeof Auction === 'object' && mode !== 'auction' && typeof Auction.close === 'function') {
         Auction.close();
       }
+      // ประมูลเป็นหน้าต่างซ้อน: ไม่สลับหน้าข้างหลัง กดปิดแล้วจะกลับหน้าเดิม
+      if (mode === 'auction') return Auction.menu();
       switchAppMode(mode);
     };
     window.switchMainView = window.selectMode;

@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,600;0,700;0,900;1,700&family=Kanit:ital,wght@0,300;0,400;0,600;0,700;0,800&display=swap" rel="stylesheet">
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
@@ -49,7 +49,9 @@
             <button class="mode-drop-item" id="dropMode1v1" onclick="selectMode('1v1')">⚔️ 1v1 ปะทะ</button>
             <button class="mode-drop-item" id="dropModeDraft" onclick="selectMode('draft')">🛡️ 5v5 Draft (GSE)</button>
             <button class="mode-drop-item" id="dropModeAuction" onclick="selectMode('auction')">🔨 โหมดประมูล (บอท / ออนไลน์)</button>
-            <button class="mode-drop-item online-item" id="dropModeOnline" onclick="selectMode('online')">🌐 ออนไลน์ 1v1 / 5v5</button>
+            <button class="mode-drop-item online-item" id="dropModeOnline" onclick="selectOnline('1v1')">🌐 ออนไลน์ 1v1</button>
+            <button class="mode-drop-item online-item" id="dropModeOnlineDraft" onclick="selectOnline('draft')">🌐 ออนไลน์ดราฟต์ 5v5</button>
+            <button class="mode-drop-item online-item" id="dropModeOnlineAuction" onclick="selectOnline('auction')">🌐 ออนไลน์ประมูล</button>
           </div>
         </div>
         <button class="mode-nav-btn" id="btnGuide" onclick="toggleRulesGuide()">📜 กติกา</button>
@@ -281,7 +283,7 @@
           <div class="mp-card">
             <h3>🌐 ออนไลน์ P2P</h3>
             <p>เล่นกับเพื่อนผ่านระบบ WebRTC P2P ตรง</p>
-            <button onclick="selectMode('online')">สร้าง/เข้าห้องออนไลน์</button>
+            <button onclick="selectOnline('1v1')">สร้าง/เข้าห้องออนไลน์</button>
           </div>
         </div>
         <button class="btn-secondary" onclick="closeModePicker()" style="margin-top: 12px;">&times; ปิด</button>
@@ -299,10 +301,10 @@
   </main>
 
   <!-- Scripts -->
-  <script src="data.js?v=9"></script>
-  <script src="app.js?v=9"></script>
-  <script src="online.js?v=9"></script>
-  <script src="auction.js?v=9"></script>
-  <script src="fx.js?v=9"></script>
+  <script src="data.js?v=10"></script>
+  <script src="app.js?v=10"></script>
+  <script src="online.js?v=10"></script>
+  <script src="auction.js?v=10"></script>
+  <script src="fx.js?v=10"></script>
 </body>
 </html>
