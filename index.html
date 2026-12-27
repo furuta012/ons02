@@ -1,277 +1,386 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ONS 2.1 Arena — สนามประลองเปรียบเทียบพลังตัวละคร</title>
-  <link rel="icon" type="image/png" href="./logo.png?v=2">
-  <link rel="apple-touch-icon" href="./logo.png?v=2">
-
-  <!-- 1. Google Fonts: Kanit (เนื้อหาอ่านง่าย) + Chakra Petch (หัวข้อสไตล์เกมต่อสู้อนาคต) -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ONS 2.1 — สนามประลองยุทธภพ (Anime Power Scaling Arena)</title>
+  
+  <!-- Google Fonts: Kanit (Body) & Chakra Petch (Display / Sci-Fi Fighting) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Kanit:wght@300;400;600;700;800&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,600;0,700;0,900;1,700;1,900&family=Kanit:ital,wght@0,300;0,400;0,600;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet">
+  
+  <!-- PeerJS for P2P Online Multiplayer -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
-  <!-- 2. สคริปต์ PeerJS สำหรับ WebRTC P2P ออนไลน์ -->
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
-
-  <!-- 3. สไตล์ชีตหลัก -->
-  <link rel="stylesheet" href="./style.css?v=6">
+  <!-- Master Stylesheet with Cache Buster -->
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
-  <!-- พื้นหลังและบรรยากาศสนามประลอง -->
+  <!-- Animated Arena Background Layer -->
   <div class="arena-bg" aria-hidden="true">
     <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
       <defs>
-        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#070d1f"/>
-          <stop offset="40%" stop-color="#14234a"/>
-          <stop offset="75%" stop-color="#8b4222"/>
-          <stop offset="100%" stop-color="#f6c978"/>
-        </linearGradient>
+        <radialGradient id="arenaSun" cx="50%" cy="30%" r="60%">
+          <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.3"/>
+          <stop offset="50%" stop-color="#dc2626" stop-opacity="0.15"/>
+          <stop offset="100%" stop-color="#091124" stop-opacity="0"/>
+        </radialGradient>
       </defs>
-      <rect width="1440" height="900" fill="url(#skyGrad)"/>
-      <rect x="684" y="486" width="72" height="32" rx="6" fill="#7f1d1d" stroke="#fde047" stroke-width="1.5"/>
-      <text x="720" y="508" text-anchor="middle" fill="#fde047" font-size="18" font-weight="900" font-family="serif">天下</text>
-      <polygon points="230,592 1210,592 1430,900 10,900" fill="#d9c6a3" opacity="0.45" stroke="#fef3c7" stroke-width="3"/>
+      <rect width="100%" height="100%" fill="url(#arenaSun)"/>
     </svg>
   </div>
   <div class="arena-vignette" aria-hidden="true"></div>
 
-  <!-- แถบนำทางด้านบน -->
+  <!-- Topbar Header -->
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-emblem" style="padding:0;overflow:hidden;background:#090e1c;">
-        <img src="./logo.png" alt="ONS 2.1 Arena Logo" style="width:100%;height:100%;object-fit:cover;display:block;">
-      </div>
+    <div class="brand" onclick="resetAppHome()" style="cursor: pointer;" title="กลับหน้าแรก">
+      <div class="brand-emblem">⚔️</div>
       <div>
-        <h1>ONS 2.1 — สนามประลองยุทธภพ</h1>
-        <div class="brand-sub">Canon Battle History • 1v1 Arena • 5v5 Draft Mode (GSE)</div>
+        <h1>ONS 2.1 ARENA</h1>
+        <div class="brand-sub">สนามประลองยุทธภพสเกลพลังอนิเมะ</div>
       </div>
     </div>
+
     <div class="topbar-right">
-      <nav class="mode-nav">
-        <button id="btnNavHome" class="nav-hist-btn" onclick="resetAppHome()" title="รีเซ็ตและกลับหน้าหลัก">🏠 หน้าหลัก</button>
-        <button id="btnNavBack" class="nav-hist-btn" onclick="navStep(-1)" disabled title="ย้อนกลับ">◀</button>
-        <button id="btnNavFwd" class="nav-hist-btn" onclick="navStep(1)" disabled title="ไปข้างหน้า">▶</button>
-        <div class="mode-dropdown" id="dropMode1v1">
-          <button id="btnMode1v1" class="mode-nav-btn active" onclick="toggleModeDropdown('dropMode1v1', event)">⚔️ ประลองปกติ 1v1 ▾</button>
-          <div class="mode-dropdown-menu">
-            <button class="mode-drop-item" onclick="closeModeDropdowns(); switchAppMode('1v1')">⚔️ เล่นปกติ (ออฟไลน์)</button>
-            <button class="mode-drop-item online-item" onclick="closeModeDropdowns(); openOnlineHub('1v1')">🌐 ออนไลน์ (PvP)</button>
-          </div>
-        </div>
-        <div class="mode-dropdown" id="dropModeDraft">
-          <button id="btnModeDraft" class="mode-nav-btn" onclick="toggleModeDropdown('dropModeDraft', event)">🃏 ดราฟต์ทีม 5v5 (GSE) ▾</button>
-          <div class="mode-dropdown-menu">
-            <button class="mode-drop-item" onclick="closeModeDropdowns(); switchAppMode('draft')">🤖 เล่นกับบอท (ออฟไลน์)</button>
-            <button class="mode-drop-item online-item" onclick="closeModeDropdowns(); openOnlineHub('draft')">🌐 ออนไลน์ (PvP)</button>
-          </div>
-        </div>
-        <button class="mode-nav-btn" onclick="openModePicker()">🎮 เลือกโหมด</button>
-        <button id="btnModeRules" class="mode-nav-btn" onclick="switchAppMode('rules')">📖 เกณฑ์การวัดพลัง</button>
-      </nav>
-      <button id="btnSoundToggle" class="btn-sound" onclick="toggleSound()">🔊 เสียงอนิเมะ: เปิด</button>
-      <div class="db-badge" id="dbCountBadge">กำลังโหลด...</div>
+      <div class="mode-nav">
+        <button id="btnNavHome" class="mode-nav-btn active" onclick="switchMainView('1v1')">⚔️ 1v1 ปะทะ</button>
+        <button id="btnNavDraft" class="mode-nav-btn" onclick="switchMainView('draft')">🛡️ ดราฟต์ 5v5</button>
+        <button id="btnNavAuction" class="mode-nav-btn" onclick="Auction.menu()">🔨 โหมดประมูล</button>
+        <button id="btnNavOnline" class="mode-nav-btn" onclick="switchMainView('online')">🌐 ออนไลน์ P2P</button>
+        <button id="btnNavRules" class="mode-nav-btn" onclick="switchMainView('rules')">📜 กติกา & สเกล</button>
+      </div>
+      <button id="btnSoundToggle" class="btn-sound" onclick="toggleSound()">🔊 เสียง: เปิด</button>
+      <div class="db-badge" id="dbCountBadge">ฐานข้อมูล: กำลังโหลด...</div>
     </div>
   </header>
 
+  <!-- Main Container -->
   <main class="container">
-    <!-- 1v1 SELECTION VIEW -->
-    <section id="selectionView">
+
+    <!-- 1v1 TEKKEN-STYLE VS STAGE -->
+    <section id="view1v1" class="active-view">
       <div class="tk-stage-wrap">
-        <div class="tk-panel p1" id="slotP1" role="button" tabindex="0" onclick="openRosterModal(1)">
-          <div class="tk-top-plate"><span class="tk-player-tag">PLAYER 1</span><span class="tk-media-tag" id="p1MediaTag">รอเลือก</span></div>
-          <div class="tk-portrait-bg" id="p1Portrait">
-            <div class="tk-empty-prompt"><div class="tk-empty-plus">+</div><div class="tk-empty-label">คลิกเพื่อเลือกนักสู้ฝั่งซ้าย (P1)</div></div>
+        
+        <!-- Player 1 Slot (Left - Red Flame) -->
+        <div id="slotP1" class="tk-panel p1" onclick="openRosterModal('P1')">
+          <div class="tk-top-plate">
+            <span class="tk-player-tag">PLAYER 1</span>
+            <span id="p1MediaTag" class="tk-media-tag">แตะเพื่อเลือก</span>
           </div>
-          <div class="tk-info-bars" id="p1Info"><div class="tk-bar-primary">เลือกตัวละครฝั่งซ้าย</div><div class="tk-bar-secondary">คลิกที่กรอบนี้เพื่อเปิดรายชื่อตัวละคร</div></div>
-        </div>
-        <div class="tk-vs-center"><div class="tk-vs-text">VS</div></div>
-        <div class="tk-panel p2" id="slotP2" role="button" tabindex="0" onclick="openRosterModal(2)">
-          <div class="tk-top-plate"><span class="tk-player-tag">PLAYER 2</span><span class="tk-media-tag" id="p2MediaTag">รอเลือก</span></div>
-          <div class="tk-portrait-bg" id="p2Portrait">
-            <div class="tk-empty-prompt"><div class="tk-empty-plus">+</div><div class="tk-empty-label">คลิกเพื่อเลือกนักสู้ฝั่งขวา (P2)</div></div>
-          </div>
-          <div class="tk-info-bars" id="p2Info"><div class="tk-bar-primary">เลือกตัวละครฝั่งขวา</div><div class="tk-bar-secondary">คลิกที่กรอบนี้เพื่อเปิดรายชื่อตัวละคร</div></div>
-        </div>
-        <div class="tk-center-dock">
-          <button id="btnStartBattle" class="btn-battle hidden" onclick="startBattle()">⚔️ เริ่มประลอง</button>
-          <button id="btnRandomGuess" class="btn-random" onclick="randomGuessMatchup()">🎲 สุ่มคู่ทายผล</button>
-        </div>
-      </div>
-
-      <div class="guess-panel" id="guessPanel">
-        <div class="guess-title">🤔 สุ่มคู่ตัวละครที่ตัวคูณสเกลใกล้เคียงกันแล้ว — คุณทายว่าฝ่ายไหนจะชนะ?</div>
-        <div class="guess-options">
-          <button class="guess-btn p1" id="btnGuessP1" onclick="pickGuess(1)">ทายฝั่งซ้าย (P1)</button>
-          <button class="guess-btn draw" id="btnGuessDraw" onclick="pickGuess(0)">🤝 มีโอกาสเสมอ</button>
-          <button class="guess-btn p2" id="btnGuessP2" onclick="pickGuess(2)">ทายฝั่งขวา (P2)</button>
-        </div>
-      </div>
-
-      <div class="roster-modal-overlay" id="rosterModal" onclick="if(event.target===this) closeRosterModal()">
-        <div class="roster-modal-box">
-          <div class="roster-modal-head">
-            <div class="roster-modal-title" id="rosterModalTitle">เลือกตัวละครฝั่งซ้าย (PLAYER 1)</div>
-            <button class="roster-modal-close" onclick="closeRosterModal()">✕ ปิดหน้าต่าง</button>
-          </div>
-          <div class="roster-controls">
-            <div class="search-wrap"><span class="search-icon">🔍</span><input type="text" id="searchInput" class="search-input" placeholder="ค้นหาชื่อตัวละคร หรือชื่อเรื่อง..."></div>
-            <div class="filter-pills" id="mediaFilters">
-              <button class="filter-btn active" data-media="ALL">ทั้งหมด</button>
-              <button class="filter-btn" data-media="Anime">Anime</button>
-              <button class="filter-btn" data-media="Manga">Manga</button>
-              <button class="filter-btn" data-media="Light Novel">Light Novel</button>
-              <button class="filter-btn" data-media="Manhwa">Manhwa</button>
+          <div id="p1PortraitBg" class="tk-portrait-bg">
+            <div class="tk-empty-prompt">
+              <div class="tk-empty-plus">+</div>
+              <div class="tk-empty-label">เลือกตัวละครฝั่งซ้าย</div>
             </div>
           </div>
-          <div class="roster-grid" id="rosterGrid"></div>
+          <div class="tk-info-bars">
+            <div id="p1BarName" class="tk-bar-primary">รอเลือกตัวละคร...</div>
+            <div id="p1BarSeries" class="tk-bar-secondary">—</div>
+          </div>
         </div>
+
+        <!-- Center Stage VS & Action Dock -->
+        <div class="tk-vs-center">
+          <div class="tk-vs-text">VS</div>
+        </div>
+
+        <div class="tk-center-dock">
+          <button id="btnStartBattle" class="btn-battle hidden" onclick="startBattleClash()">⚔️ เริ่มประลอง</button>
+          <button id="btnRandomMatch" class="btn-random" onclick="randomizeMatchup()">🎲 สุ่มประกบคู่</button>
+        </div>
+
+        <!-- Player 2 Slot (Right - Blue Lightning) -->
+        <div id="slotP2" class="tk-panel p2" onclick="openRosterModal('P2')">
+          <div class="tk-top-plate">
+            <span class="tk-player-tag">PLAYER 2</span>
+            <span id="p2MediaTag" class="tk-media-tag">แตะเพื่อเลือก</span>
+          </div>
+          <div id="p2PortraitBg" class="tk-portrait-bg">
+            <div class="tk-empty-prompt">
+              <div class="tk-empty-plus">+</div>
+              <div class="tk-empty-label">เลือกตัวละครฝั่งขวา</div>
+            </div>
+          </div>
+          <div class="tk-info-bars">
+            <div id="p2BarName" class="tk-bar-primary">รอเลือกตัวละคร...</div>
+            <div id="p2BarSeries" class="tk-bar-secondary">—</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Ticker Message -->
+      <div id="tkTicker" class="tk-bottom-ticker">
+        เลือกตัวละครทั้งสองฝั่ง แล้วแตะปุ่ม "เริ่มประลอง" เพื่อคำนวณผลการต่อสู้ตามกฎสเกล ONS 2.1
+      </div>
+
+      <!-- Guess Prediction Mini-Panel -->
+      <div id="guessPanel" class="guess-panel">
+        <div class="guess-title">🎯 ทายผลล่วงหน้า: คุณคิดว่าใครจะเป็นผู้ชนะ?</div>
+        <div class="guess-options">
+          <button id="guessP1" class="guess-btn p1" onclick="makeGuess('p1')">ฝั่งซ้าย ชนะ</button>
+          <button id="guessDraw" class="guess-btn draw" onclick="makeGuess('draw')">เสมอ / สูสี</button>
+          <button id="guessP2" class="guess-btn p2" onclick="makeGuess('p2')">ฝั่งขวา ชนะ</button>
+        </div>
+        <div id="guessResultDisplay"></div>
       </div>
     </section>
 
-    <!-- 1v1 RESULTS VIEW -->
+    <!-- ROSTER SELECTION MODAL -->
+    <div id="rosterModal" class="roster-modal-overlay" onclick="closeRosterModalOnOverlay(event)">
+      <div class="roster-modal-box">
+        <div class="roster-modal-head">
+          <div class="roster-modal-title" id="rosterModalTitle">เลือกตัวละครสำหรับ PLAYER 1</div>
+          <button class="roster-modal-close" onclick="closeRosterModal()">✕ ปิดหน้าต่าง</button>
+        </div>
+
+        <div class="roster-controls">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="rosterSearchInput" class="search-input" placeholder="พิมพ์ชื่อตัวละคร หรือชื่อเรื่องอนิเมะ..." oninput="filterRosterGrid()">
+          </div>
+          <div class="filter-pills" id="seriesFilterPills">
+            <!-- Dynamically populated from data.js -->
+          </div>
+        </div>
+
+        <div class="roster-grid" id="rosterGrid">
+          <!-- Character Cards dynamically rendered by app.js -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 2-SECOND CLASH ANIMATION OVERLAY -->
+    <div id="clashOverlay" class="clash-overlay">
+      <div class="speed-lines"></div>
+      <div id="clashFighterLeft" class="clash-fighter left"></div>
+      <div id="clashFighterRight" class="clash-fighter right"></div>
+      <div class="clash-impact">
+        <div class="clash-ring"></div>
+        <div class="clash-text">CLASH!</div>
+        <div id="clashSubtitle" class="clash-sub">ประเมินสเกลและเงื่อนไขมิติ...</div>
+      </div>
+    </div>
+
+    <!-- 1v1 WINNER POPUP MODAL -->
+    <div id="winnerPopupModal" class="winner-popup-modal">
+      <div class="win-sunburst"></div>
+      <div class="win-pop-box">
+        <div id="winPopPortrait" class="win-pop-portrait"></div>
+        <div id="winPopTitle" class="winner-title">ผู้ชนะการประลอง</div>
+        <div id="winPopReason" class="winner-reason" style="margin: 10px 0;">—</div>
+        <button class="btn-battle" onclick="closeWinnerPopup()">ดูรายละเอียดกราฟ Head-to-Head</button>
+      </div>
+    </div>
+
+    <!-- 1v1 DETAILED RESULTS VIEW -->
     <section id="resultsView" class="results-view">
       <div class="winner-banner">
-        <div id="winnerKicker" style="font-size:13px;font-weight:800;color:#fde047;letter-spacing:1.5px;">ผลการประลอง ONS 2.1</div>
-        <div class="winner-title" id="winnerTitle">-</div>
-        <div class="winner-reason" id="winnerReason">-</div>
-        <div id="canonBadgeWrap"></div>
-        <div id="guessOutcome"></div>
+        <div id="bannerWinnerTitle" class="winner-title">สรุปผลการตัดสิน</div>
+        <div id="bannerWinnerReason" class="winner-reason">—</div>
+        <div id="bannerCanonBadge" class="canon-badge" style="display: none;"></div>
       </div>
-      <div class="world-rule-bar" id="worldRuleBar"></div>
-      <div class="h2h-chart-panel" id="h2hChartPanel"></div>
-      <div class="results-grid">
-        <div class="result-card" id="resCardP1"></div>
-        <div class="result-card" id="resCardP2"></div>
+
+      <!-- World Rule Modifier Bar -->
+      <div id="worldRuleBar" class="world-rule-bar">
+        <div style="font-weight: 800; color: #7dd3fc;">🌐 สนามประลองมิติต้นทาง (World Rules Environment):</div>
+        <div class="world-rule-btns" id="worldRuleButtons"></div>
+        <div id="worldRuleDesc" class="world-rule-desc"></div>
       </div>
-      <div class="matchup-summary" id="matchupSummary"></div>
-      <div class="scale-legend">
-        <div style="font-size:13px;font-weight:800;color:#fde68a;">รหัสสีตัวคูณสเกลพลัง (Scale Multiplier Color Code)</div>
-        <div class="scale-chips">
-          <span class="scale-chip"><span class="scale-dot" style="background:#C0C0C0"></span>x1 Silver (1–500)</span>
-          <span class="scale-chip"><span class="scale-dot" style="background:#10B981"></span>x10 Emerald (501–10k)</span>
-          <span class="scale-chip"><span class="scale-dot" style="background:#00BFFF"></span>x100 Azure (10k–35k)</span>
-          <span class="scale-chip"><span class="scale-dot" style="background:#A855F7"></span>x1,000 Violet (35k–350k)</span>
-          <span class="scale-chip"><span class="scale-dot" style="background:#F59E0B"></span>x10,000 Gold (350k–650k)</span>
-          <span class="scale-chip"><span class="scale-dot" style="background:#EF4444"></span>x100,000 Crimson (650k–1M)</span>
-          <span class="scale-chip"><span class="scale-dot" style="background:#FFFFFF"></span>∞ Prismatic</span>
+
+      <!-- Head-to-Head Comparison Gauge Chart -->
+      <div class="h2h-chart-panel">
+        <div class="h2h-chart-head">
+          <div style="font-weight: 800; font-size: 16px; color: #fde047;">⚔️ กราฟเปรียบเทียบพลัง Head-to-Head</div>
+          <div class="h2h-mode-btns">
+            <button id="btnH2HRadar" class="h2h-mode-btn" onclick="toggleH2HDisplay('radar')">🕸️ กราฟ 6 เหลี่ยมซ้อนทับ</button>
+            <button id="btnH2HBar" class="h2h-mode-btn active" onclick="toggleH2HDisplay('bar')">📊 กราฟแท่งประชันสองฝั่ง</button>
+          </div>
         </div>
+
+        <div id="h2hLegend" class="h2h-legend"></div>
+        <div id="h2hRadarArea" class="h2h-overlay-wrap" style="display: none;"></div>
+        <div id="h2hBarArea" class="butterfly-list"></div>
       </div>
-      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
-        <button class="btn-battle" onclick="backToSelection()">🔄 กลับไปหน้าหลัก</button>
-        <button class="btn-battle" style="background:linear-gradient(135deg,#0284c7,#2563eb);border-color:#7dd3fc;" onclick="backToSelection(); randomGuessMatchup();">🎲 สุ่มคู่ทายผลใหม่</button>
+
+      <!-- Result Cards Grid (2 Columns) -->
+      <div class="results-grid">
+        <div id="p1ResultCard" class="result-card"></div>
+        <div id="p2ResultCard" class="result-card"></div>
+      </div>
+
+      <!-- Matchup Points & Key Advantages -->
+      <div class="matchup-summary">
+        <div style="font-weight: 800; color: #fde047;">📊 สรุปจุดได้เปรียบ-เสียเปรียบ</div>
+        <div id="matchupGrid" class="matchup-grid"></div>
+      </div>
+
+      <!-- Bottom Action Dock -->
+      <div style="display: flex; justify-content: center; gap: 12px; margin-top: 24px; flex-wrap: wrap;">
+        <button class="btn-secondary" onclick="switchMainView('1v1')">↩️ กลับไปเวทีประลอง</button>
+        <button class="btn-battle" onclick="randomizeMatchup()">🎲 สุ่มคู่ใหม่ทันที</button>
       </div>
     </section>
 
-    <!-- 5v5 DRAFT MODE (GSE) VIEW -->
-    <section id="draftView" class="draft-view"></section>
+    <!-- 5v5 DRAFT VIEW (GSE) -->
+    <section id="draftView" class="draft-view">
+      <div class="draft-top-banner">
+        <div>
+          <div style="font-size: 18px; font-weight: 900; color: #fde047;">🛡️ โหมดดราฟต์ทีม 5v5 vs บอท (GSE)</div>
+          <div id="activeAugmentDisplay" class="active-aug-pill" style="display: none;"></div>
+        </div>
+        <button class="btn-secondary" onclick="Draft.init()">🔄 เริ่มดราฟต์ใหม่</button>
+      </div>
 
-    <!-- DETAILED MEASUREMENT RULES TAB VIEW -->
+      <div class="draft-stage-panel">
+        <div class="draft-teams-grid">
+          <!-- Player Team Box -->
+          <div class="draft-team-box player">
+            <div style="font-size: 16px; font-weight: 800; color: var(--p1);">👤 ทีมของคุณ (จัดวางตำแหน่งต่อสู้)</div>
+            <div id="playerDraftSlots" class="draft-slot-list"></div>
+          </div>
+
+          <!-- Bot Team Box -->
+          <div class="draft-team-box bot">
+            <div style="font-size: 16px; font-weight: 800; color: var(--p2);">🤖 ทีมคู่ต่อสู้ / บอท</div>
+            <div id="botDraftSlots" class="draft-slot-list"></div>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 16px;">
+          <button id="btnStartDraftBattle" class="btn-battle" style="display: none;" onclick="Draft.startBattle()">⚔️ ยืนยันแถวและเริ่มสู้ 5 รอบ</button>
+        </div>
+      </div>
+
+      <!-- Draft Battle Round Results Scoreboard -->
+      <div id="draftScoreboard" class="draft-scoreboard" style="display: none;"></div>
+      <div id="draftBattleLog" class="draft-battle-list"></div>
+    </section>
+
+    <!-- DRAFT PICK / SHOP MODAL -->
+    <div id="draftPickModal" class="draft-pick-modal">
+      <div class="gs-shop-box">
+        <div class="gs-shop-head">
+          <div>
+            <div id="draftShopTitle" style="font-size: 18px; font-weight: 900; color: #fde047;">รอบดราฟต์ตัวละคร</div>
+            <div id="draftShopSubtitle" style="font-size: 12px; color: #cbd5e1;">เลือกตัวละคร 1 ตัวเข้าสู่ทีมของคุณ</div>
+          </div>
+          <button id="btnDraftReroll" class="btn-reroll" onclick="Draft.rerollShop()">🎲 สุ่มใหม่ (เหลือ: 2)</button>
+        </div>
+        <div id="draftShopGrid" class="gs-shop-grid"></div>
+      </div>
+    </div>
+
+    <!-- DRAFT ROUND SLASH POPUP -->
+    <div id="draftRoundPopup" class="draft-round-popup">
+      <div id="draftSlashBar" class="draft-slash-bar win">
+        <div id="draftSlashPortrait" class="draft-slash-portrait"></div>
+        <div>
+          <div id="draftSlashKicker" class="draft-slash-kicker">ROUND 1 RESULT</div>
+          <div id="draftSlashTitle" class="draft-slash-title">ชัยชนะเป็นของคุณ!</div>
+          <div id="draftSlashSub" class="draft-slash-sub">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ONLINE MULTIPLAYER VIEW -->
+    <section id="onlineView" class="online-view">
+      <div class="on-card">
+        <h2 style="color: #38bdf8; margin-bottom: 8px;">🌐 ระบบประลองออนไลน์ P2P (Host / Guest)</h2>
+        <p style="font-size: 13px; color: #cbd5e1; margin-bottom: 16px;">
+          เชื่อมต่อประลองระหว่างผู้เล่น 2 คนผ่าน WebRTC แบบ Peer-to-Peer ตรง ไม่ผ่านเซิร์ฟเวอร์คนกลาง
+        </p>
+
+        <div class="on-grid-2">
+          <!-- Profile Configuration -->
+          <div>
+            <label style="font-size: 13px; font-weight: 700; color: #fde047;">ตั้งชื่อผู้เล่นของคุณ:</label>
+            <input type="text" id="onlineNickname" class="on-input" maxlength="20" value="Fighter" style="margin: 6px 0 12px;">
+
+            <label style="font-size: 13px; font-weight: 700; color: #fde047;">เลือกตัวละครตัวแทนโปรไฟล์ & อีโมจิ:</label>
+            <div id="onlineAvatarGrid" class="on-avatar-grid"></div>
+          </div>
+
+          <!-- Lobby Host / Join Controls -->
+          <div>
+            <div style="background: rgba(9,14,28,0.7); border: 1px solid rgba(148,163,184,0.25); border-radius: 14px; padding: 14px; margin-bottom: 14px;">
+              <div style="font-weight: 800; color: #38bdf8; margin-bottom: 8px;">1. สำหรับ Host (ผู้สร้างห้อง):</div>
+              <button id="btnCreateRoom" class="btn-battle" style="width: 100%;" onclick="createOnlineRoom()">👑 สร้างห้องใหม่ (Generate Code)</button>
+              <div id="roomCodeDisplay" style="display: none; text-align: center; margin-top: 10px;">
+                <div style="font-size: 12px; color: #cbd5e1;">รหัสห้องของคุณ (ส่งให้เพื่อน):</div>
+                <div id="roomCodeText" class="on-room-code">------</div>
+              </div>
+            </div>
+
+            <div style="background: rgba(9,14,28,0.7); border: 1px solid rgba(148,163,184,0.25); border-radius: 14px; padding: 14px;">
+              <div style="font-weight: 800; color: #a855f7; margin-bottom: 8px;">2. สำหรับ Guest (ผู้เข้าร่วมห้อง):</div>
+              <input type="text" id="joinRoomCodeInput" class="on-input" placeholder="กรอกรหัสห้อง 6 ตัวอักษร..." style="margin-bottom: 10px; text-align: center; font-size: 18px;">
+              <button id="btnJoinRoom" class="btn-secondary" style="width: 100%;" onclick="joinOnlineRoom()">🚀 เข้าร่วมห้อง</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- In-Room Controls & Emoji Bar (Visible when connected) -->
+        <div id="onlineRoomPanel" style="display: none; margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 16px;">
+          <div id="onlineEmojiBar" class="on-emoji-bar"></div>
+          <div style="text-align: center;">
+            <button class="btn-secondary" onclick="leaveOnlineRoom()" style="border-color: #f43f5e; color: #fda4af;">🚪 ออกจากห้องออนไลน์</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEGA ONLINE WINNER MODAL -->
+    <div id="onlineWinnerModal" class="online-winner-modal">
+      <div class="ow-sunburst"></div>
+      <div class="ow-card">
+        <div id="owAvatarFrame" class="ow-avatar-frame"></div>
+        <div id="owNickname" class="ow-nickname">WINNER</div>
+        <div style="font-size: 18px; color: #fde68a; font-weight: 800; margin-bottom: 18px;">คว้าชัยชนะในศึกออนไลน์ยอดขุนพล!</div>
+        <button class="btn-battle" onclick="closeOnlineWinnerModal()">กลับสู่ห้องประลอง</button>
+      </div>
+    </div>
+
+    <!-- RULES & POWER SCALE GUIDE VIEW -->
     <section id="rulesView" class="rules-view">
       <div class="rules-card">
-        <h2>📖 1. โครงสร้างระบบวัดพลัง Omni-Numeric Scale (ONS 2.1)</h2>
-        <ul>
-          <li><strong>ด่านที่ 0 — Creator Gate (∞ Prismatic):</strong> ตัวละครระดับผู้สร้างหรือเหนือกรอบมิติทั้งหมด (เช่น Rimuru EOS, Void Shiki, Featherine, Hajun, Arceus) จะถูกจัดเข้าเทียร์ "ไม่สามารถประเมินได้" ทันที</li>
-          <li><strong>Zone 1A (1 – 330,000 หน่วย):</strong> ย่านฟิสิกส์พลังงาน ใช้สูตรลอการิทึม <code>E_base = 4.5 × (log₁₀ E)^2.45</code> คูณด้วยตัวคูณสมรรถนะกายภาพ <code>M_phys ∈ [0.85x, 1.12x]</code></li>
-          <li><strong>Zone 1B – Zone 2D (330,001 – 1,000,000 หน่วย):</strong> ย่านพลังงาน 3 มิติอนันต์, พหุจักรวาล 4 มิติ, มิติสูง (5D–∞D), Outerverse และ Meta-Layer ใช้สูตรลู่เข้าทางคณิตศาสตร์เพื่อไม่ให้คะแนนทะลุเพดาน 1,000,000</li>
+        <h2>📜 กฎระเบียบและมาตรฐาน ONS 2.1 Power Scaling</h2>
+        <p>
+          ระบบ <strong>ONS (Omniverse Numeric Scale) 2.1</strong> ได้รับการพัฒนาขึ้นเพื่อประเมินผลการต่อสู้ระหว่างตัวละครจากพหุภพอนิเมะ/มังงะอย่างเป็นระบบและลดความลำเอียงส่วนบุคคล โดยประเมินผ่าน 6 แกนพลังหลัก:
+        </p>
+        <ul style="margin-top: 10px;">
+          <li><strong>ATK (Attack Potency):</strong> พลังทำลายล้างสูงสุดจากการโจมตี</li>
+          <li><strong>DUR (Durability):</strong> ความทนทานต่อแรงปะทะและการโจมตีข้ามมิติ</li>
+          <li><strong>SPD (Speed & Agility):</strong> ความเร็วการเคลื่อนที่ ปฏิกิริยาตอบสนอง และการเคลื่อนย้ายฉับพลัน</li>
+          <li><strong>STR (Physical Strength):</strong> แรงยกและกำลังกล้ามเนื้อทางกายภาพ</li>
+          <li><strong>TEC (Technique & Mastery):</strong> ความชำนาญในกระบวนท่า วิชายุทธ์ หรือเวทมนตร์</li>
+          <li><strong>INT (Intelligence & Tactics):</strong> ไหวพริบการวางแผน การแก้ทางพลัง และการประเมินสถานการณ์</li>
         </ul>
       </div>
+
       <div class="rules-card">
-        <h2>🕸️ 2. กราฟ 6 เหลี่ยม + ตราผนึก CON และรหัสสีตัวคูณสเกล</h2>
-        <ul>
-          <li><strong>6 แกนในกราฟ:</strong> <code>ATK</code> (พลังโจมตี), <code>DUR</code> (ความทนทาน), <code>SPD</code> (ความเร็ว), <code>STR</code> (พละกำลัง), <code>TEC</code> (ทักษะและประสบการณ์ต่อสู้), และ <code>INT</code> (สติปัญญาแบบตัวเลข 0–100)</li>
-          <li><strong>แยกสีตามตัวคูณสเกลรายแกน:</strong> แต่ละส่วนของกราฟลงสีและติดป้ายไอคอนตามตัวคูณเฉพาะด้านนั้น (<code>x1 Silver</code>, <code>◆ x10 Emerald</code>, <code>✦ x100 Azure</code>, <code>★ x1,000 Violet</code>, <code>👑 x10,000 Gold</code>, <code>🔥 x100,000 Crimson</code>, <code>✨ ∞ Prismatic</code>)</li>
-          <li><strong>ตราผนึก CON (Concept / Hax):</strong> แยกออกมาด้านข้างกราฟ แบ่งเป็น 12 เกรด (<code>F</code> ถึง <code>SS+</code>) พร้อมกฎ <strong>CON Advantage</strong> ที่ให้ฝ่ายมี <code>CON</code> ชนะฝ่ายไร้ <code>CON</code> เฉพาะเมื่อพลังพื้นฐานทั้งคู่สูสีกันในขอบเขตมนุษย์ (<code>≤ 500</code> ทั้งคู่)</li>
-        </ul>
-      </div>
-      <div class="rules-card">
-        <h2>📜 3. ประวัติการประลองตามต้นฉบับ (Canon Battle History — แนวทาง B)</h2>
-        <p>หากตัวละครทั้งสองฝ่ายมาจากเรื่องเดียวกันและมีประวัติผลแพ้ชนะที่เกิดขึ้นจริงในอนิเมะ มังงะ หรือไลท์โนเวล ระบบจะยึดผลลัพธ์ตามต้นฉบับทันที (ครอบคลุมกว่า 100 คู่ปรับสำคัญ) พร้อมแสดงป้าย <code>📜 ยึดผลแพ้ชนะตามประวัติต้นฉบับ</code> และเหตุการณ์อ้างอิง</p>
-      </div>
-      <div class="rules-card">
-        <h2>🌐 4. ระบบโลกประลองเฉพาะทาง (World-Rule Arenas)</h2>
-        <ul>
-          <li><strong>โลกสายปัญญาเดิม:</strong> No Game No Life (INT 100%), Classroom of the Elite (INT 75% + ทักษะ 25%), Death Note (INT 75% + CON 25%), Yu-Gi-Oh! (INT 60% + CON 40%), ORV (INT 45% + CON 35% + TEC 20%), SAO (SPD 35% + TEC 35% + INT 30%)</li>
-          <li><strong>8 โลกใหม่:</strong> Frieren (INT 45% + CON 35% + TEC 20%), Fullmetal Alchemist (INT 45% + TEC 30% + CON 25%), Hunter x Hunter (INT 40% + TEC 35% + CON 25%), Blue Lock / Haikyuu!! (SPD 45% + INT 35% + TEC 20%), JoJo (CON 45% + INT 35% + SPD 20%), Jujutsu Kaisen (CON 40% + INT 30% + TEC 30%), Fate Series (INT 35% + CON 40% + TEC 25%), และ <strong>Baki สังเวียนใต้ดินโตเกียวโดม (ไม่ใช้ INT/CON: STR 35% + TEC 30% + DUR 20% + ATK 15%)</strong></li>
-        </ul>
-      </div>
-      <div class="rules-card">
-        <h2>🃏 5. โหมดดราฟต์ทีม 5v5 vs บอท (GSE)</h2>
-        <p>เริ่มเกมด้วยการเลือก <strong>Augment 1 จาก 3 ใบ</strong> (อิงสัญลักษณ์อนิเมะ 5 เรื่อง) → ดราฟต์ตัวละคร 5 รอบในสเกลที่เท่าเทียมกันทั้งสองฝั่ง (มีปุ่ม Reroll) → ลากสลับลำดับ 1–5 ด้วยเมาส์/นิ้วและตั้ง <strong>⭐ กัปตัน (+2 แต้ม)</strong> → ปะทะ 5 คู่พร้อมสนามพิเศษและรอบ <strong>⚡ Sudden Death</strong> หากแต้มเท่ากัน</p>
+        <h2>🌌 กฎมิติพิเศษ (Dimensional Transcendence & Concept Law)</h2>
+        <p>
+          หากตัวละครมีระดับ <strong>CON (Concept / Reality Warping)</strong> สูงกว่า หรืออยู่ในสเกลมิติมหาอนันต์ (<strong>∞ Prismatic</strong>) กฎมิติจะยกเลิกความเสียหายทางกายภาพทั่วไปโดยอัตโนมัติ เว้นแต่คู่ต่อสู้จะมีคุณสมบัติเจาะมิติหรือลบล้างคอนเซ็ปต์ (Conceptual Negation) ในระดับทัดเทียมกัน
+        </p>
       </div>
     </section>
 
-    <!-- ONLINE PVP HUB VIEW (1v1 & 5v5 DRAFT) -->
-    <section id="onlineView" class="online-view"></section>
+    <!-- AUCTION CONTAINER (Injected/Toggled by auction.js) -->
+    <div id="auc" style="display: none;"></div>
+
+    <!-- TOAST NOTIFICATIONS CONTAINER -->
+    <div id="emojiToastWrap" class="emoji-toast-wrap"></div>
+
   </main>
 
-  <div class="floating-dock" id="floatingBattleDock">
-    <div class="floating-dock-names" id="floatingDockNames">P1 vs P2</div>
-    <button class="btn-battle" style="padding:8px 18px;font-size:14px;" onclick="startBattle()">⚔️ เริ่มประลอง</button>
-  </div>
-
-  <!-- โมดอลและโอเวอร์เลย์การทำงานต่าง ๆ -->
-  <div class="draft-pick-modal" id="draftPickModal"></div>
-  <div class="winner-popup-modal" id="winnerPopupModal" onclick="closeWinnerPopup()"></div>
-  <div class="draft-round-popup" id="draftRoundPopup"></div>
-
-  <div class="clash-overlay" id="clashOverlay">
-    <div class="speed-lines"></div>
-    <div class="clash-fighter left" id="clashLeft"></div>
-    <div class="clash-fighter right" id="clashRight"></div>
-    <div class="clash-ring"></div>
-    <div class="clash-impact">
-      <div class="clash-text">CLASH!!</div>
-      <div class="clash-sub">กำลังคำนวณผลประลอง ONS 2.1...</div>
-    </div>
-  </div>
-
-  <div class="emoji-toast-wrap" id="emojiToastWrap"></div>
-  <div class="online-winner-modal" id="onlineWinnerModal" onclick="closeOnlineWinnerPopup()"></div>
-
-  <!-- แผงเลือกโหมดเกม -->
-  <div id="modePicker" onclick="if(event.target===this) closeModePicker()">
-    <div class="mp-box">
-      <h2>🎮 เลือกโหมด</h2>
-      <div class="mp-cards">
-        <div class="mp-card">
-          <h3>⚔️ ประลอง 1v1</h3>
-          <p>เลือก 2 ตัวมาสู้กัน</p>
-          <button onclick="pickMode(() => switchAppMode('1v1'))">ออฟไลน์</button>
-          <button onclick="pickMode(() => openOnlineHub('1v1'))">🌐 ออนไลน์</button>
-        </div>
-        <div class="mp-card">
-          <h3>🃏 ดราฟต์ 5v5</h3>
-          <p>จัดทีมแล้วแข่งทีละคู่</p>
-          <button onclick="pickMode(() => switchAppMode('draft'))">🤖 เล่นกับบอท</button>
-          <button onclick="pickMode(() => openOnlineHub('draft'))">🌐 ออนไลน์</button>
-        </div>
-        <div class="mp-card">
-          <h3>🏛️ ประมูล</h3>
-          <p>10–20 รอบ คนละ 100 ทอง</p>
-          <button onclick="pickMode(() => Auction.menu())">🤖 เล่นกับบอท</button>
-          <button onclick="pickMode(() => openOnlineHub('auction'))">🌐 ออนไลน์</button>
-        </div>
-      </div>
-      <button onclick="closeModePicker()">✕ ปิด</button>
-    </div>
-  </div>
-
-  <script>
-    function openModePicker() { document.getElementById('modePicker').classList.add('active'); }
-    function closeModePicker() { document.getElementById('modePicker').classList.remove('active'); }
-    function pickMode(go) { closeModePicker(); go(); }
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModePicker(); });
-  </script>
-
-  <!-- สคริปต์ระบบ เรียงลำดับตามการพึ่งพาข้อมูล -->
-  <script src="./data.js?v=6"></script>
-  <script src="./app.js?v=6"></script>
-  <script src="./online.js?v=6"></script>
-  <script src="./auction.js?v=6"></script>
-  <script src="./fx.js?v=6"></script>
+  <!-- Script Modules in Order of Dependency -->
+  <script src="data.js?v=6"></script>
+  <script src="app.js?v=6"></script>
+  <script src="online.js?v=6"></script>
+  <script src="auction.js?v=6"></script>
+  <script src="fx.js?v=6"></script>
 </body>
 </html>
