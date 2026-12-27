@@ -508,7 +508,7 @@
 
     .tk-portrait-bg .portrait-layer { width: min(100%, 440px); justify-self: center; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
     @media (max-width: 900px) { .tk-portrait-bg .portrait-layer { width: 62%; } }
-    #dropMode1v1, #dropModeDraft { display: none; }
+    /* Show all modes in dropdown */
     #modePicker { position: fixed; inset: 0; z-index: 92; background: rgba(4,7,18,0.92); display: none; overflow: auto; padding: 18px; }
     #modePicker.active { display: flex; }
     .mp-box { margin: auto; width: 100%; max-width: 860px; text-align: center; }

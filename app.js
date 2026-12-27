@@ -265,6 +265,7 @@ if (serKey === 'fate' && wKey === 'artoria' && lKey === 'gilgamesh') {
       else d.classList.remove('visible');
     }
     function openRosterModal(slot) {
+      slot = (slot === 'P1' || slot === 1 || slot === '1') ? 1 : 2;
       AnimeSFX.play('scouterBeep');
       setActiveSlot(slot);
       rosterLimit = 80;
@@ -546,22 +547,48 @@ function playCharacterVoice(charName) {
 
     // ===== BACK / FORWARD / HOME / RULES TAB NAVIGATION =====
     let navHistory = ['1v1'], navIndex = 0;
-    function updateNavButtons() { document.getElementById('btnNavBack').disabled = navIndex <= 0; document.getElementById('btnNavFwd').disabled = navIndex >= navHistory.length - 1; }
+    function updateNavButtons() { const b = document.getElementById('btnNavBack'), f = document.getElementById('btnNavFwd'); if (b) b.disabled = navIndex <= 0; if (f) f.disabled = navIndex >= navHistory.length - 1; }
     function pushNavView(v) { if (navHistory[navIndex]===v) { updateNavButtons(); return; } navHistory = navHistory.slice(0, navIndex+1); navHistory.push(v); navIndex = navHistory.length - 1; updateNavButtons(); }
     function applyNavView(v) {
       window.cancelFx?.();
       closeDraftPickModal(); closeWinnerPopup(); clearTimeout(draftBattleTimer);
-      document.getElementById('clashOverlay').classList.remove('active');
-      document.getElementById('draftRoundPopup').classList.remove('active');
-      document.getElementById('selectionView').style.display = v==='1v1' ? 'block' : 'none';
-      document.getElementById('resultsView').className = v==='results' ? 'results-view active' : 'results-view';
-      document.getElementById('draftView').classList.toggle('active', v==='draft');
-      document.getElementById('rulesView').classList.toggle('active', v==='rules');
-      document.getElementById('btnMode1v1').classList.toggle('active', v==='1v1' || v==='results');
-      document.getElementById('btnModeDraft').classList.toggle('active', v==='draft');
-      document.getElementById('btnModeRules').classList.toggle('active', v==='rules');
-      if (v==='1v1') updateFloatingDock(); else document.getElementById('floatingBattleDock').classList.remove('visible');
+      document.getElementById('clashOverlay')?.classList.remove('active');
+      document.getElementById('draftRoundPopup')?.classList.remove('active');
+      const sel = document.getElementById('selectionView');
+      const res = document.getElementById('resultsView');
+      const drf = document.getElementById('draftView');
+      const rul = document.getElementById('rulesView');
+      const onl = document.getElementById('onlineView');
+      const auc = document.getElementById('auc');
+      if (sel) sel.style.display = v==='1v1' ? 'block' : 'none';
+      if (res) res.className = v==='results' ? 'results-view active' : 'results-view';
+      if (drf) drf.classList.toggle('active', v==='draft');
+      if (rul) { rul.classList.toggle('active', v==='rules'); rul.style.display = v==='rules' ? 'block' : 'none'; }
+      if (onl) onl.classList.toggle('active', v==='online');
+      if (auc) auc.style.display = v==='auction' ? 'block' : 'none';
+      const activeModeBtn = document.getElementById('btnActiveMode');
+      if (activeModeBtn) {
+        const labels = {
+          '1v1': '⚔️ 1v1 ปะทะ ▾',
+          'results': '⚔️ 1v1 ปะทะ ▾',
+          'draft': '🛡️ 5v5 Draft (GSE) ▾',
+          'auction': '🔨 โหมดประมูล ▾',
+          'online': '🌐 ออนไลน์ 1v1 / 5v5 ▾',
+          'rules': '⚔️ 1v1 ปะทะ ▾'
+        };
+        activeModeBtn.textContent = labels[v] || labels['1v1'];
+        activeModeBtn.classList.toggle('active', v!=='rules');
+      }
+      document.getElementById('btnMode1v1')?.classList.toggle('active', v==='1v1' || v==='results');
+      document.getElementById('btnModeDraft')?.classList.toggle('active', v==='draft');
+      document.getElementById('btnModeRules')?.classList.toggle('active', v==='rules');
+      document.getElementById('btnGuide')?.classList.toggle('active', v==='rules');
+      if (v==='1v1') updateFloatingDock(); else document.getElementById('floatingBattleDock')?.classList.remove('visible');
       if (v==='draft') { if (draftPhase==='IDLE') startNewDraftGame(); else renderDraftView(); }
+      if (v==='auction' && typeof Auction === 'object') {
+        if (typeof Auction.open === 'function') Auction.open();
+        else if (typeof Auction.init === 'function') Auction.init();
+      }
       updateNavButtons();
     }
     function navStep(d) { const n = navIndex+d; if (n<0||n>=navHistory.length) return; AnimeSFX.play('selectChar'); navIndex=n; applyNavView(navHistory[n]); }
@@ -837,4 +864,50 @@ function playCharacterVoice(charName) {
     makeFocusable();
     rosterGridEl.addEventListener('keydown', e => {
       if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('char-card')) { e.preventDefault(); e.target.click(); }
+    });
+
+
+    // ===== ADAPTERS FOR MODE MENU, RANDOM MATCHUP, RULES & MODAL =====
+    window.closeRosterModalOnOverlay = function(e) {
+      if (e && e.target && e.target.id === 'rosterModal') closeRosterModal();
+    };
+    window.closeModePicker = function() {
+      document.getElementById('modePicker')?.classList.remove('active');
+    };
+    window.toggleModeMenu = function() {
+      const wrap = document.getElementById('modeDropdown');
+      if (wrap) wrap.classList.toggle('open');
+    };
+    window.selectMode = function(mode) {
+      document.getElementById('modeDropdown')?.classList.remove('open');
+      document.getElementById('modeDropMenu')?.classList.remove('open');
+      closeModePicker();
+      if (typeof Auction === 'object' && mode !== 'auction' && typeof Auction.close === 'function') {
+        Auction.close();
+      }
+      switchAppMode(mode);
+    };
+    window.switchMainView = window.selectMode;
+    window.toggleRulesGuide = function() {
+      const r = document.getElementById('rulesView');
+      const isRules = r && r.classList.contains('active');
+      if (isRules) {
+        const back = navHistory[navIndex - 1] || '1v1';
+        switchAppMode(back === 'rules' ? '1v1' : back);
+      } else {
+        switchAppMode('rules');
+        document.getElementById('rulesView')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+    window.navHistBack = function() { navStep(-1); };
+    window.navHistFwd = function() { navStep(1); };
+    window.randomizeMatchup = function() {
+      if (document.getElementById('resultsView')?.classList.contains('active')) {
+        backToSelection();
+      }
+      randomGuessMatchup();
+    };
+    document.addEventListener('click', function(e) {
+      const wrap = document.getElementById('modeDropdown');
+      if (wrap && !wrap.contains(e.target)) wrap.classList.remove('open');
     });

@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,600;0,700;0,900;1,700&family=Kanit:ital,wght@0,300;0,400;0,600;0,700;0,800&display=swap" rel="stylesheet">
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -41,20 +41,20 @@
 
     <div class="topbar-right">
       <div class="mode-nav">
-        <button id="navHistBack" class="nav-hist-btn" onclick="navHistBack()" title="ย้อนกลับ" disabled>◀</button>
-        <button id="navHistFwd" class="nav-hist-btn" onclick="navHistFwd()" title="ไปข้างหน้า" disabled>▶</button>
+        <button id="btnNavBack" class="nav-hist-btn" onclick="navStep(-1)" title="ย้อนกลับ" disabled>◀</button>
+        <button id="btnNavFwd" class="nav-hist-btn" onclick="navStep(1)" title="ไปข้างหน้า" disabled>▶</button>
         <div class="mode-dropdown" id="modeDropdown">
           <button class="mode-nav-btn active" id="btnActiveMode" onclick="toggleModeMenu()">⚔️ 1v1 ปะทะ ▾</button>
           <div class="mode-dropdown-menu" id="modeDropMenu">
             <button class="mode-drop-item" id="dropMode1v1" onclick="selectMode('1v1')">⚔️ 1v1 ปะทะ</button>
             <button class="mode-drop-item" id="dropModeDraft" onclick="selectMode('draft')">🛡️ 5v5 Draft (GSE)</button>
-            <button class="mode-drop-item" onclick="selectMode('auction')">🔨 โหมดประมูล (บอท / ออนไลน์)</button>
-            <button class="mode-drop-item online-item" onclick="selectMode('online')">🌐 ออนไลน์ 1v1 / 5v5</button>
+            <button class="mode-drop-item" id="dropModeAuction" onclick="selectMode('auction')">🔨 โหมดประมูล (บอท / ออนไลน์)</button>
+            <button class="mode-drop-item online-item" id="dropModeOnline" onclick="selectMode('online')">🌐 ออนไลน์ 1v1 / 5v5</button>
           </div>
         </div>
         <button class="mode-nav-btn" id="btnGuide" onclick="toggleRulesGuide()">📜 กติกา</button>
       </div>
-      <button class="btn-sound" id="btnSoundToggle" onclick="toggleSound()">🔊 เสียง: เปิด</button>
+      <button class="btn-sound" id="btnSoundToggle" onclick="toggleSound()">🔊 เสียงอนิเมะ: เปิด</button>
       <div class="db-badge" id="dbCountBadge">ฐานข้อมูล: 0 ตัวละคร</div>
     </div>
   </header>
@@ -62,22 +62,22 @@
   <main class="container">
 
     <!-- 1v1 Stage -->
-    <div id="view1v1">
+    <div id="selectionView">
       <div class="tk-stage-wrap">
-        <div class="tk-panel p1" id="slotP1" onclick="openRosterModal('P1')">
+        <div class="tk-panel p1" id="slotP1" tabindex="0" onclick="openRosterModal(1)">
           <div class="tk-top-plate">
             <span class="tk-player-tag">PLAYER 1</span>
-            <span class="tk-media-tag" id="p1MediaTag">เลือกตัวละคร</span>
+            <span class="tk-media-tag" id="p1MediaTag">รอเลือก</span>
           </div>
-          <div class="tk-portrait-bg" id="p1PortraitBg">
+          <div class="tk-portrait-bg" id="p1Portrait">
             <div class="tk-empty-prompt">
               <div class="tk-empty-plus">+</div>
-              <div class="tk-empty-label">เลือกตัวละครฝั่งซ้าย</div>
+              <div class="tk-empty-label">คลิกเพื่อเลือกนักสู้ฝั่งซ้าย (P1)</div>
             </div>
           </div>
-          <div class="tk-info-bars">
-            <div class="tk-bar-primary" id="p1BarName">รอเลือกตัวละคร...</div>
-            <div class="tk-bar-secondary" id="p1BarSeries">—</div>
+          <div class="tk-info-bars" id="p1Info">
+            <div class="tk-bar-primary">เลือกตัวละครฝั่งซ้าย</div>
+            <div class="tk-bar-secondary">คลิกที่กรอบนี้เพื่อเปิดรายชื่อตัวละคร</div>
           </div>
         </div>
 
@@ -86,24 +86,24 @@
         </div>
 
         <div class="tk-center-dock">
-          <button class="btn-battle hidden" id="btnBattle" onclick="startBattle()">⚔️ เริ่มประลอง</button>
-          <button class="btn-random" onclick="randomizeMatchup()">🎲 สุ่มประกบคู่</button>
+          <button class="btn-battle hidden" id="btnStartBattle" onclick="startBattle()">⚔️ เริ่มประลอง</button>
+          <button class="btn-random" onclick="randomGuessMatchup()">🎲 สุ่มประกบคู่ (ทายผล)</button>
         </div>
 
-        <div class="tk-panel p2" id="slotP2" onclick="openRosterModal('P2')">
+        <div class="tk-panel p2" id="slotP2" tabindex="0" onclick="openRosterModal(2)">
           <div class="tk-top-plate">
             <span class="tk-player-tag">PLAYER 2</span>
-            <span class="tk-media-tag" id="p2MediaTag">เลือกตัวละคร</span>
+            <span class="tk-media-tag" id="p2MediaTag">รอเลือก</span>
           </div>
-          <div class="tk-portrait-bg" id="p2PortraitBg">
+          <div class="tk-portrait-bg" id="p2Portrait">
             <div class="tk-empty-prompt">
               <div class="tk-empty-plus">+</div>
-              <div class="tk-empty-label">เลือกตัวละครฝั่งขวา</div>
+              <div class="tk-empty-label">คลิกเพื่อเลือกนักสู้ฝั่งขวา (P2)</div>
             </div>
           </div>
-          <div class="tk-info-bars">
-            <div class="tk-bar-primary" id="p2BarName">รอเลือกตัวละคร...</div>
-            <div class="tk-bar-secondary" id="p2BarSeries">—</div>
+          <div class="tk-info-bars" id="p2Info">
+            <div class="tk-bar-primary">เลือกตัวละครฝั่งขวา</div>
+            <div class="tk-bar-secondary">คลิกที่กรอบนี้เพื่อเปิดรายชื่อตัวละคร</div>
           </div>
         </div>
       </div>
@@ -115,11 +115,10 @@
       <div class="guess-panel" id="guessPanel">
         <div class="guess-title">🎯 ทายผลล่วงหน้า: คุณคิดว่าใครจะชนะ?</div>
         <div class="guess-options">
-          <button class="guess-btn p1" id="guessP1" onclick="makeGuess('p1')">ฝั่งซ้าย ชนะ</button>
-          <button class="guess-btn draw" id="guessDraw" onclick="makeGuess('draw')">เสมอ / สูสี</button>
-          <button class="guess-btn p2" id="guessP2" onclick="makeGuess('p2')">ฝั่งขวา ชนะ</button>
+          <button class="guess-btn p1" id="btnGuessP1" onclick="pickGuess(1)">ฝั่งซ้าย ชนะ</button>
+          <button class="guess-btn draw" id="btnGuessDraw" onclick="pickGuess(0)">เสมอ / สูสี</button>
+          <button class="guess-btn p2" id="btnGuessP2" onclick="pickGuess(2)">ฝั่งขวา ชนะ</button>
         </div>
-        <div id="guessResultDisplay"></div>
       </div>
     </div>
 
@@ -133,9 +132,15 @@
         <div class="roster-controls">
           <div class="search-wrap">
             <span class="search-icon">🔍</span>
-            <input type="text" id="rosterSearchInput" class="search-input" placeholder="ค้นหาชื่อตัวละคร หรือชื่อเรื่อง..." oninput="filterRosterGrid()">
+            <input type="text" id="searchInput" class="search-input" placeholder="ค้นหาชื่อตัวละคร หรือชื่อเรื่อง...">
           </div>
-          <div class="filter-pills" id="seriesFilterPills"></div>
+          <div class="filter-pills" id="mediaFilters">
+            <button class="filter-btn active" data-media="ALL">ทั้งหมด</button>
+            <button class="filter-btn" data-media="Anime">Anime</button>
+            <button class="filter-btn" data-media="Manga">Manga</button>
+            <button class="filter-btn" data-media="Manhwa">Manhwa</button>
+            <button class="filter-btn" data-media="Light Novel">Light Novel</button>
+          </div>
         </div>
         <div class="roster-grid" id="rosterGrid"></div>
       </div>
@@ -144,8 +149,8 @@
     <!-- Clash Overlay -->
     <div class="clash-overlay" id="clashOverlay">
       <div class="speed-lines"></div>
-      <div class="clash-fighter left" id="clashFighterLeft"></div>
-      <div class="clash-fighter right" id="clashFighterRight"></div>
+      <div class="clash-fighter left" id="clashLeft"></div>
+      <div class="clash-fighter right" id="clashRight"></div>
       <div class="clash-impact">
         <div class="clash-ring"></div>
         <div class="clash-text">CLASH!</div>
@@ -154,115 +159,42 @@
     </div>
 
     <!-- Winner Popup Modal -->
-    <div class="winner-popup-modal" id="winnerPopupModal">
-      <div class="win-sunburst"></div>
-      <div class="win-pop-box">
-        <div class="win-pop-portrait" id="winPopPortrait"></div>
-        <div class="winner-title" id="winPopTitle">ผู้ชนะการประลอง</div>
-        <div class="winner-reason" id="winPopReason" style="margin: 10px 0;">—</div>
-        <button class="btn-battle" onclick="closeWinnerPopup()">ดูรายละเอียดกราฟ Head-to-Head</button>
-      </div>
-    </div>
+    <div class="winner-popup-modal" id="winnerPopupModal" onclick="closeWinnerPopup()"></div>
 
     <!-- Results View -->
     <div class="results-view" id="resultsView">
       <div class="winner-banner">
-        <div class="winner-title" id="bannerWinnerTitle">สรุปผลการตัดสิน</div>
-        <div class="winner-reason" id="bannerWinnerReason">—</div>
-        <div class="canon-badge" id="bannerCanonBadge" style="display: none;"></div>
+        <div class="winner-title" id="winnerTitle">สรุปผลการตัดสิน</div>
+        <div class="winner-reason" id="winnerReason">—</div>
+        <div id="canonBadgeWrap"></div>
+        <div id="guessOutcome"></div>
       </div>
 
-      <div class="world-rule-bar" id="worldRuleBar">
-        <div style="font-weight: 800; color: #7dd3fc;">🌐 สนามประลองมิติต้นทาง (World Rules Environment):</div>
-        <div class="world-rule-btns" id="worldRuleButtons"></div>
-        <div class="world-rule-desc" id="worldRuleDesc"></div>
-      </div>
+      <div class="world-rule-bar" id="worldRuleBar"></div>
 
-      <div class="h2h-chart-panel">
-        <div class="h2h-chart-head">
-          <div style="font-weight: 800; font-size: 16px; color: #fde047;">⚔️ กราฟเปรียบเทียบพลัง Head-to-Head</div>
-          <div class="h2h-mode-btns">
-            <button class="h2h-mode-btn" id="btnH2HRadar" onclick="toggleH2HDisplay('radar')">🕸️ กราฟ 6 เหลี่ยมซ้อนทับ</button>
-            <button class="h2h-mode-btn active" id="btnH2HBar" onclick="toggleH2HDisplay('bar')">📊 กราฟแท่งประชันสองฝั่ง</button>
-          </div>
-        </div>
-        <div class="h2h-legend" id="h2hLegend"></div>
-        <div class="h2h-overlay-wrap" id="h2hRadarArea" style="display: none;"></div>
-        <div class="butterfly-list" id="h2hBarArea"></div>
-      </div>
+      <div class="h2h-chart-panel" id="h2hChartPanel"></div>
 
       <div class="results-grid">
-        <div class="result-card" id="p1ResultCard"></div>
-        <div class="result-card" id="p2ResultCard"></div>
+        <div class="result-card" id="resCardP1"></div>
+        <div class="result-card" id="resCardP2"></div>
       </div>
 
-      <div class="matchup-summary">
-        <div style="font-weight: 800; color: #fde047;">📊 สรุปจุดได้เปรียบ-เสียเปรียบ</div>
-        <div class="matchup-grid" id="matchupGrid"></div>
-      </div>
+      <div class="matchup-summary" id="matchupSummary"></div>
 
       <div style="display: flex; justify-content: center; gap: 12px; margin-top: 24px; flex-wrap: wrap;">
-        <button class="btn-secondary" onclick="switchMainView('1v1')">↩️ กลับไปเวทีประลอง</button>
+        <button class="btn-secondary" onclick="backToSelection()">↩️ กลับไปเวทีประลอง</button>
         <button class="btn-battle" onclick="randomizeMatchup()">🎲 สุ่มคู่ใหม่ทันที</button>
       </div>
     </div>
 
-    <!-- 5v5 Draft View -->
-    <div class="draft-view" id="draftView">
-      <div class="draft-top-banner">
-        <div>
-          <div style="font-size: 18px; font-weight: 900; color: #fde047;">🛡️ โหมดดราฟต์ทีม 5v5 vs บอท (GSE)</div>
-          <div class="active-aug-pill" id="activeAugmentDisplay" style="display: none;"></div>
-        </div>
-        <button class="btn-secondary" onclick="Draft.init()">🔄 เริ่มดราฟต์ใหม่</button>
-      </div>
+    <!-- 5v5 Draft View (rendered by app.js renderDraftView) -->
+    <div class="draft-view" id="draftView"></div>
 
-      <div class="draft-stage-panel">
-        <div class="draft-teams-grid">
-          <div class="draft-team-box player">
-            <div style="font-size: 16px; font-weight: 800; color: var(--p1);">👤 ทีมของคุณ (จัดวางตำแหน่ง)</div>
-            <div class="draft-slot-list" id="playerDraftSlots"></div>
-          </div>
-          <div class="draft-team-box bot">
-            <div style="font-size: 16px; font-weight: 800; color: var(--p2);">🤖 ทีมคู่ต่อสู้ / บอท</div>
-            <div class="draft-slot-list" id="botDraftSlots"></div>
-          </div>
-        </div>
+    <!-- Draft Pick Modal (rendered by app.js) -->
+    <div class="draft-pick-modal" id="draftPickModal"></div>
 
-        <div style="text-align: center; margin-top: 16px;">
-          <button class="btn-battle" id="btnStartDraftBattle" style="display: none;" onclick="Draft.startBattle()">⚔️ ยืนยันแถวและเริ่มสู้ 5 รอบ</button>
-        </div>
-      </div>
-
-      <div class="draft-scoreboard" id="draftScoreboard" style="display: none;"></div>
-      <div class="draft-battle-list" id="draftBattleLog"></div>
-    </div>
-
-    <!-- Draft Pick Modal -->
-    <div class="draft-pick-modal" id="draftPickModal">
-      <div class="gs-shop-box">
-        <div class="gs-shop-head">
-          <div>
-            <div style="font-size: 18px; font-weight: 900; color: #fde047;" id="draftShopTitle">รอบดราฟต์ตัวละคร</div>
-            <div style="font-size: 12px; color: #cbd5e1;" id="draftShopSubtitle">เลือกตัวละคร 1 ตัวเข้าสู่ทีม</div>
-          </div>
-          <button class="btn-reroll" id="btnDraftReroll" onclick="Draft.rerollShop()">🎲 สุ่มใหม่ (เหลือ: 2)</button>
-        </div>
-        <div class="gs-shop-grid" id="draftShopGrid"></div>
-      </div>
-    </div>
-
-    <!-- Draft Round Slash Popup -->
-    <div class="draft-round-popup" id="draftRoundPopup">
-      <div class="draft-slash-bar win" id="draftSlashBar">
-        <div class="draft-slash-portrait" id="draftSlashPortrait"></div>
-        <div>
-          <div class="draft-slash-kicker" id="draftSlashKicker">ROUND RESULT</div>
-          <div class="draft-slash-title" id="draftSlashTitle">ชัยชนะเป็นของคุณ!</div>
-          <div class="draft-slash-sub" id="draftSlashSub">—</div>
-        </div>
-      </div>
-    </div>
+    <!-- Draft Round Slash Popup (rendered by app.js) -->
+    <div class="draft-round-popup" id="draftRoundPopup"></div>
 
     <!-- Online Multiplayer View -->
     <div class="online-view" id="onlineView">
@@ -322,7 +254,7 @@
     <div class="rules-view" id="rulesView">
       <div class="rules-card">
         <h2>📜 กฎระเบียบและมาตรฐาน ONS 2.1 Power Scaling</h2>
-        <p>ระบบ ONS 2.1 ประเมินผลการต่อสู้ผ่าน 6 แกนพลังหลัก: ATK, DUR, SPD, STR, TEC และ INT</p>
+        <p>ระบบ ONS 2.1 ประเมินผลการต่อสู้ผ่าน 6 แกนพลังหลัก: ATK, DUR, SPD, STR, TEC และ INT พร้อมระบบตัวคูณสเกล (x1 ถึง ∞) และความสามารถระดับแนวคิด (CON / Hax)</p>
       </div>
     </div>
 
@@ -359,58 +291,18 @@
     <!-- Containers -->
     <div id="auc" style="display: none;"></div>
     <div id="emojiToastWrap" class="emoji-toast-wrap"></div>
-    <div id="floatingBattleDock" class="floating-dock" style="display: none;"></div>
+    <div id="floatingBattleDock" class="floating-dock">
+      <div class="floating-dock-names" id="floatingDockNames"></div>
+      <button class="btn-battle" onclick="startBattle()">⚔️ เริ่มประลอง</button>
+    </div>
 
   </main>
 
   <!-- Scripts -->
-  <script src="data.js?v=8"></script>
-  <script src="app.js?v=8"></script>
-  <script src="online.js?v=8"></script>
-  <script src="auction.js?v=8"></script>
-  <script src="fx.js?v=8"></script>
-
-  <!-- Hotfix: Dropdown Mode Menu, Rules Guide Scroll & Broken Image Logger -->
-  <script>
-    (function () {
-      const origToggleMode = window.toggleModeMenu;
-      window.toggleModeMenu = function () {
-        const wrap = document.getElementById('modeDropdown');
-        if (wrap) {
-          wrap.classList.toggle('open');
-        } else if (typeof origToggleMode === 'function') {
-          origToggleMode();
-        }
-      };
-
-      const origSelectMode = window.selectMode;
-      window.selectMode = function (mode) {
-        const wrap = document.getElementById('modeDropdown');
-        const menu = document.getElementById('modeDropMenu');
-        if (wrap) wrap.classList.remove('open');
-        if (menu) menu.classList.remove('open');
-        if (typeof origSelectMode === 'function') origSelectMode(mode);
-        else if (typeof switchMainView === 'function') switchMainView(mode);
-      };
-
-      // Close dropdown when clicking outside
-      document.addEventListener('click', function (e) {
-        const wrap = document.getElementById('modeDropdown');
-        if (wrap && !wrap.contains(e.target)) wrap.classList.remove('open');
-      });
-
-      // Fix Rules Guide button: toggle .active + scroll into view
-      window.toggleRulesGuide = function () {
-        const r = document.getElementById('rulesView');
-        if (!r) return;
-        const isOpening = !r.classList.contains('active');
-        r.classList.toggle('active', isOpening);
-        r.style.display = isOpening ? 'block' : 'none';
-        if (isOpening) {
-          r.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      };
-    })();
-  </script>
+  <script src="data.js?v=9"></script>
+  <script src="app.js?v=9"></script>
+  <script src="online.js?v=9"></script>
+  <script src="auction.js?v=9"></script>
+  <script src="fx.js?v=9"></script>
 </body>
 </html>
