@@ -6,7 +6,7 @@
   const CAP = 40, BONUS = 500;
   const STARS = /Gokuu|Saitama|Rimuru|Gojou|Luffy/;
   let ROUNDS = 20;
-  let S = null, me = 0, online = false, timer = null, H = null, shown = '', revealTimer = null;
+  let S = null, me = 0, online = false, timer = null, H = null, shown = '', revealTimer = null, watchdog = null;
 
   const $ = id => document.getElementById(id);
   const char = id => CHARACTERS.find(c => c.id === id);
@@ -30,7 +30,7 @@
   </style>`);
   document.body.insertAdjacentHTML('beforeend', '<div id="auc"></div>');
   function screen(html) { $('auc').style.display = 'block'; $('auc').innerHTML = `<div class="box">${html}</div>`; }
-  function stop() { clearInterval(timer); clearTimeout(revealTimer); S = H = null; shown = ''; }
+  function stop() { clearInterval(timer); clearTimeout(revealTimer); clearTimeout(watchdog); S = H = null; shown = ''; }
   function menu(note = '') {
     stop();
     const linked = OnlineState.conn && OnlineState.conn.open;
@@ -173,13 +173,19 @@
       if (!online || !S || (S.done && !data.S.done)) { stop(); online = true; me = 1; $('auc').innerHTML = ''; }
       const wasDone = S && S.done;
       S = data.S; if (!wasDone) render();
+      // Host ส่งสถานะทุกวินาที ถ้าเงียบนานแปลว่าหลุด แม้เบราว์เซอร์ยังไม่แจ้ง
+      clearTimeout(watchdog);
+      if (!S.done) watchdog = setTimeout(() => menu('การเชื่อมต่อหลุด'), 10000);
     } else if (data.type === 'AUC_ACT' && OnlineState.role === 'HOST') {
-      if (H && online && data.round === S.round && data.id === S.id) data.amt ? bid(1, data.amt) : pass(1);
+      if (H && online && data.round === S.round && data.id === S.id) {
+        if (data.amt === 0) pass(1);
+        else if (Number.isInteger(data.amt)) bid(1, data.amt);
+      }
     } else if (data.type === 'AUC_QUIT') menu('อีกฝ่ายออกจากโหมดประมูล');
     else original(data);
   };
 
   const act = amt => me === 0 ? (amt ? bid(0, amt) : pass(0)) : send({ type: 'AUC_ACT', amt, round: S.round, id: S.id });
   const close = () => { stop(); $('auc').style.display = 'none'; $('auc').innerHTML = ''; };
-  window.Auction = { rounds: () => ROUNDS, setRounds: n => { ROUNDS = n; }, start, menu, close, bid: act, pass: () => act(0), quit: () => { send({ type: 'AUC_QUIT' }); close(); } };
+  window.Auction = { lost: () => { if (online && S && !S.done) menu('การเชื่อมต่อหลุด'); }, rounds: () => ROUNDS, setRounds: n => { ROUNDS = n; }, start, menu, close, bid: act, pass: () => act(0), quit: () => { send({ type: 'AUC_QUIT' }); close(); } };
 })();

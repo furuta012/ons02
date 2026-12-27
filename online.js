@@ -323,6 +323,7 @@ function setupPeerConnectionEvents(conn) {
 
   conn.on('close', () => {
     OnlineState.oppProfile = null;
+    window.Auction?.lost();
     OnlineState.statusText = 'อีกฝ่ายออกจากห้องหรือการเชื่อมต่อหลุด';
     if (OnlineState.stage === 'PLAYING') OnlineState.stage = 'LOBBY';
     renderOnlineView();
@@ -342,6 +343,33 @@ function updateOnlineSetting(key, val) {
   OnlineState.settings[key] = val;
   sendOnlinePacket({ type: 'SYNC_SETTINGS', mode: OnlineState.mode, settings: OnlineState.settings });
   renderOnlineView();
+}
+
+// Host ตรวจทุกการเดินของ Guest ว่าถูกจังหวะและอยู่ในตัวเลือกที่มีจริง
+function isValidGuestMove(d) {
+  const D = OnlineDraft, V = Online1v1;
+  if (d.type === 'P1V1_BAN' || d.type === 'P1V1_PICK') {
+    const pool = V.poolIds.length ? V.poolIds : get1v1TierRoster(V.currentTier).map(c => c.id);
+    if (!pool.includes(d.charId)) return false;
+    if (d.type === 'P1V1_BAN') return V.phase === 'BAN' && !V.oppBanId;
+    return V.phase === 'PICK' && !V.oppPickId && ![V.myBanId, V.oppBanId, ...V.oppUsedIds].includes(d.charId);
+  }
+  if (d.type === 'DRAFT_AUG_PICK') return D.phase === 'AUGMENT' && !D.oppAugId && (D.oppAugChoices || []).includes(d.augId);
+  if (d.type === 'DRAFT_PICK') return D.phase === 'DRAFTING' && !D.oppPickedThisRound && (D.oppPoolIds || []).includes(d.charId);
+  if (d.type === 'DRAFT_REROLL_REQ') {
+    if (D.phase !== 'DRAFTING' || D.oppPickedThisRound || D.oppRerollsUsed >= (D.oppAugId === 'merry' ? 4 : 2)) return false;
+    D.oppRerollsUsed++;
+    return true;
+  }
+  if (d.type === 'DRAFT_LOCK_ORDER') {
+    const team = D.oppTeam.map(c => c.id), ids = d.orderIds;
+    return D.phase === 'ORDERING' && !D.oppOrderLocked && Array.isArray(ids) && ids.length === team.length
+      && [...ids].sort().join() === [...team].sort().join()
+      && Number.isInteger(d.captainIdx) && d.captainIdx >= 0 && d.captainIdx < team.length
+      && (!d.arrowCharId || (D.oppAugId === 'arrow' && team.includes(d.arrowCharId)));
+  }
+  if (d.type === 'DRAFT_SD_PICK') return D.phase === 'SUDDEN_DEATH' && !D.oppSdPickId && (D.oppSdPoolIds || []).includes(d.charId);
+  return true;
 }
 
 function handleOnlinePacket(data) {
@@ -378,6 +406,9 @@ function handleOnlinePacket(data) {
     return;
   }
 // Forward gameplay packets to Part 2 (1v1 Online) & Part 3 (5v5 Draft Online)
+  // คำสั่งเหล่านี้มีแต่ Host ส่งได้ ถ้า Host ได้รับแปลว่าถูกปลอม
+  const HOST_ONLY = ['DRAFT_INIT', 'DRAFT_ROUND_DEAL', 'DRAFT_REROLL_RES', 'DRAFT_START_ORDERING', 'DRAFT_PLAY_BATTLE', 'DRAFT_SD_DEAL', 'DRAFT_SD_PLAY', 'P1V1_ROUND_START', 'P1V1_RESOLVE'];
+  if (OnlineState.role === 'HOST' && (HOST_ONLY.includes(data.type) || !isValidGuestMove(data))) return;
   if (data.type.startsWith('P1V1_') && typeof window.handleOnline1v1Packet === 'function') {
     window.handleOnline1v1Packet(data);
     return;
@@ -942,7 +973,9 @@ Online1v1.searchQuery = val;
 const grid = document.getElementById('on1v1RosterGrid');
 if (!grid) return;
 const q = val.trim().toLowerCase();
-let roster = get1v1TierRoster(Online1v1.currentTier);
+let roster = Online1v1.poolIds.length
+  ? Online1v1.poolIds.map(id => CHARACTERS.find(c => c.id === id)).filter(Boolean)
+  : get1v1TierRoster(Online1v1.currentTier);
 if (q) roster = roster.filter(c => c.name.toLowerCase().includes(q) || c.series.toLowerCase().includes(q));
 const banned = new Set([Online1v1.myBanId, Online1v1.oppBanId].filter(Boolean));
 grid.innerHTML = online1v1CardsHTML(roster, Online1v1.phase === 'BAN', banned, new Set(Online1v1.myUsedIds));
@@ -1186,6 +1219,8 @@ window.startOnlineDraftGame = function() {
   OnlineDraft.quotas = quotas;
   OnlineDraft.specialSlots = specialSlots;
   OnlineDraft.myAugChoices = hostAugs;
+  OnlineDraft.oppAugChoices = guestAugs;
+  OnlineDraft.oppRerollsUsed = 0;
   OnlineDraft.phase = 'AUGMENT';
 
   sendOnlinePacket({
@@ -1237,6 +1272,7 @@ function hostDealDraftRound() {
 
   OnlineDraft.phase = 'DRAFTING';
   OnlineDraft.myPoolIds = hostPool;
+  OnlineDraft.oppPoolIds = guestPool;
   OnlineDraft.myPickedThisRound = false;
   OnlineDraft.oppPickedThisRound = false;
 
@@ -1483,6 +1519,7 @@ function hostStartOnlineSuddenDeath() {
 
   OnlineDraft.phase = 'SUDDEN_DEATH';
   OnlineDraft.sdPoolIds = hostPool;
+  OnlineDraft.oppSdPoolIds = guestPool;
   OnlineDraft.mySdPickId = null;
   OnlineDraft.oppSdPickId = null;
   sendOnlinePacket({ type: 'DRAFT_SD_DEAL', poolIds: guestPool });
@@ -1590,8 +1627,9 @@ window.handleOnlineDraftPacket = function(data) {
     AnimeSFX.play('randomRoll');
     renderOnlineView();
   } else if (data.type === 'DRAFT_REROLL_REQ' && OnlineState.role === 'HOST') {
-    const used = new Set([...OnlineDraft.myTeam.map(c => c.id), ...OnlineDraft.oppTeam.map(c => c.id), ...OnlineDraft.myPoolIds, ...(data.currentPoolIds || [])]);
+    const used = new Set([...OnlineDraft.myTeam.map(c => c.id), ...OnlineDraft.oppTeam.map(c => c.id), ...OnlineDraft.myPoolIds, ...(OnlineDraft.oppPoolIds || [])]);
     const next = shuffleArr(getOnlineDraftTierPool(OnlineDraft.quotas[OnlineDraft.round], used)).slice(0, 5).map(c => c.id);
+    if (next.length) OnlineDraft.oppPoolIds = next;
     sendOnlinePacket({ type: 'DRAFT_REROLL_RES', poolIds: next });
   } else if (data.type === 'DRAFT_REROLL_RES') {
     if (data.poolIds && data.poolIds.length) OnlineDraft.myPoolIds = data.poolIds;
