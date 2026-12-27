@@ -117,6 +117,11 @@
   // 1v1: ฉากเปิดตัวก่อนปะทะ
   const battle = window.startBattle;
   let timer = null;
+  window.clearFxTimers = () => {
+  if (timer) { clearTimeout(timer); timer = null; }
+  thinking = false;
+  fx.style.display = 'none';
+};
   window.startBattle = () => {
     if (!selectedP1 || !selectedP2 || timer) return;
     const side = (c, k) => `<div class="${k}"><div class="p">${renderPortraitHTML(c)}</div><b>${c.name}</b></div>`;
