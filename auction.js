@@ -253,5 +253,5 @@
 
   const act = amt => me === 0 ? (amt ? bid(0, amt) : pass(0)) : send({ type: 'AUC_ACT', amt, round: S.round, id: S.id });
   const close = () => { stop(); $('auc').style.display = 'none'; $('auc').innerHTML = ''; };
-  window.Auction = { lost: () => { if (online && S && !S.done) menu('การเชื่อมต่อหลุด'); }, rounds: () => ROUNDS, setRounds: n => { ROUNDS = n; }, start, menu, close, bid: act, pass: () => act(0), quit: () => { send({ type: 'AUC_QUIT' }); close(); } };
+  window.Auction = { live: () => online && !!S && !S.done, lost: () => { if (online && S && !S.done) menu('การเชื่อมต่อหลุด'); }, rounds: () => ROUNDS, setRounds: n => { ROUNDS = n; }, start, menu, close, bid: act, pass: () => act(0), quit: () => { send({ type: 'AUC_QUIT' }); close(); } };
 })();

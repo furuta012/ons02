@@ -4,7 +4,11 @@
   const PICK_SEC = 15;
   const linked = () => !!(OnlineState.conn && OnlineState.conn.open);
   const seen = id => $(id)?.classList.contains('active');
-  const inMatch = () => linked() && OnlineState.stage === 'PLAYING';
+  // กำลังแข่งจริง: ประมูลออนไลน์ที่ยังไม่จบ หรือ 1v1/ดราฟต์ที่ยังไม่ถึงหน้าผลสุดท้าย
+  const auctionLive = () => !!window.Auction?.live?.();
+  const over = () => (OnlineState.mode === '1v1' && Online1v1.phase === 'MATCH_END') || (OnlineState.mode === 'draft' && OnlineDraft.phase === 'FINISHED');
+  const inMatch = () => linked() && (auctionLive() || (OnlineState.stage === 'PLAYING' && !over()));
+  const modeNow = () => auctionLive() ? 'auction' : OnlineState.mode;
   const byId = id => CHARACTERS.find(c => c.id === id);
   const rand = a => a[Math.floor(Math.random() * a.length)];
 
@@ -37,6 +41,18 @@
   #draftPickModal .gs-shop-box{max-height:none}
   #ftLayer>div{padding-top:40px}
   #draftPickModal .gs-champ-card{min-height:0!important;min-width:0;width:100%}
+  /* กล่องผู้ชนะต้องอยู่เหนือแถบสถานะ */
+  body.ft-linked #onlineWinnerModal,body.ft-linked #winnerPopupModal{box-sizing:border-box;padding-bottom:var(--ftb,80px)}
+  body.ft-linked #onlineWinnerModal>*:last-child,body.ft-linked #winnerPopupModal>*:last-child{max-height:calc(100dvh - var(--ftb,80px) - 16px);overflow:auto;box-sizing:border-box}
+  body.ft-linked .win-pop-portrait,body.ft-linked .ow-avatar-frame{height:min(280px,26vh)!important;width:auto!important;aspect-ratio:3/4;flex:none;margin-left:auto!important;margin-right:auto!important}
+  body.ft-linked .ow-card{padding-top:12px!important;padding-bottom:12px!important}
+  body.ft-linked .ow-card>*{margin-bottom:6px!important}
+  #onlineView{max-width:100%;overflow-x:clip}
+  .draft-scoreboard{color:#e2e8f0;max-width:100%;box-sizing:border-box}
+  .draft-scoreboard>*{min-width:0;overflow-wrap:anywhere}
+  .draft-scoreboard>div:first-child .draft-score-num{color:#fb7185!important}
+  .draft-scoreboard>div:last-child .draft-score-num{color:#38bdf8!important}
+  @media(max-width:500px){.draft-scoreboard{gap:8px!important;padding:8px!important}}
   @media(max-width:800px){.topbar{padding-right:52px!important}}
   </style>`);
   document.body.insertAdjacentHTML('beforeend', `<button id="ftHome" title="หน้าหลัก" aria-label="หน้าหลัก">🏠</button>
@@ -48,7 +64,7 @@
     const offlineGame = !['IDLE', 'FINISHED'].includes(draftPhase) && seen('draftView') || (auc && !inMatch());
     if (offlineGame && !confirm('ออกจากเกมที่กำลังเล่นอยู่? ความคืบหน้าจะหายไป')) return;
     $('ftLayer').style.display = 'none';
-    if (auc) { if (inMatch()) $('auc').style.display = 'none'; else Auction.close(); }
+    if (auc) { if (auctionLive()) $('auc').style.display = 'none'; else Auction.close(); }
     resetAppHome();
   };
 
@@ -57,7 +73,7 @@
     clearTimeout(OnlineDraft.battleTimer);
     OnlineDraft.phase = 'IDLE'; Online1v1.phase = 'IDLE'; OnlineState.stage = 'LOBBY'; OnlineState.statusText = message;
     ['draftPickModal', 'clashOverlay', 'onlineWinnerModal'].forEach(id => $(id)?.classList.remove('active'));
-    if ($('auc').style.display === 'block' || OnlineState.mode === 'auction') Auction.close();
+    if (auctionLive() || OnlineState.mode === 'auction') Auction.close();
     renderOnlineView(); alert(message);
   }
   const original = window.handleOnlinePacket;
@@ -72,8 +88,7 @@
   $('ftBar').onclick = e => {
     const act = e.target.dataset.act;
     if (act === 'back') {
-      if (OnlineState.mode === 'auction' && inMatch()) $('auc').style.display = 'block';
-      else openOnlineHub(OnlineState.mode);
+      backToRoom();
     } else if (act === 'quit' && confirm('ยอมแพ้แมตช์นี้? (ยังอยู่ในห้อง)')) {
       sendOnlinePacket({ type: 'SURRENDER' }); endMatch('🏳️ คุณยอมแพ้');
     } else if (act === 'leave' && confirm('ตัดการเชื่อมต่อและออกจากห้อง?')) {
@@ -81,6 +96,42 @@
       leaveOnlineRoom();
     }
   };
+
+  /* ---------- ล็อกโหมดระหว่างแมตช์ออนไลน์ ---------- */
+  const hub = window.openOnlineHub;
+  function backToRoom() {
+    if (auctionLive()) $('auc').style.display = 'block';
+    else hub(OnlineState.mode);
+  }
+  // คืน true ถ้าไปต่อได้: ไม่ได้แข่งอยู่ หรือยอมแพ้แล้ว
+  function leaveMatchFirst() {
+    if (!inMatch()) return true;
+    document.querySelectorAll('.mode-dropdown.open').forEach(e => e.classList.remove('open'));
+    if (!confirm('กำลังแข่งออนไลน์อยู่\n\nกด “ตกลง” = ยอมแพ้แล้วไปต่อ\nกด “ยกเลิก” = กลับเข้าห้องแข่ง')) { backToRoom(); return false; }
+    sendOnlinePacket({ type: 'SURRENDER' }); endMatch('🏳️ คุณยอมแพ้');
+    return true;
+  }
+  const guard = (obj, name, same) => {
+    const fn = obj[name];
+    if (fn) obj[name] = (...args) => {
+      if (inMatch() && same?.(...args)) { document.querySelectorAll('.mode-dropdown.open').forEach(e => e.classList.remove('open')); return backToRoom(); }
+      if (leaveMatchFirst()) return fn(...args);
+    };
+  };
+  const select = window.selectMode;
+  window.selectMode = mode => { if (mode === 'rules' || mode === 'online' || leaveMatchFirst()) select(mode); };
+  guard(window, 'selectOnline', kind => kind === modeNow());
+  const openHub = window.openOnlineHub;
+  window.openOnlineHub = mode => {
+    if (inMatch() && mode && mode !== modeNow()) { if (!leaveMatchFirst()) return; }
+    openHub(mode);
+  };
+  ['startBattle', 'randomizeMatchup'].forEach(n => guard(window, n));
+  guard(window.Auction, 'menu');
+  guard(window.Auction, 'start');
+  // ปุ่มย้อนกลับ/ไปหน้า ◀ ▶ ต้องไม่เปิดเกมใหม่ทับแมตช์
+  const nav = window.applyNavView;
+  window.applyNavView = v => nav(inMatch() && (v === 'draft' || v === 'auction') ? 'online' : v);
 
   /* ---------- จับเวลาเลือกตัว ---------- */
   let turn = null, deadline = 0, hostKey = null, hostDeadline = 0;
@@ -164,13 +215,14 @@
     const left = t ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) : null;
     if (t && left === 0) { turn = null; t.pick(); }
     hostWatch(); banReveal();
+    document.documentElement.style.setProperty('--ftb', $('ftBottom').offsetHeight + 'px');
     put($('ftDock'), (t ? `<span class="ft-chip" style="${left <= 5 ? 'border-color:#ef4444;color:#fca5a5;' : ''}font-size:16px">⏱ ${left}</span>` : '') + chips());
 
     $('ftBar').hidden = !on;
     if (!on) { $('ftTip').hidden = !tipText; return; }
-    const m = OnlineState.mode, name = OnlineState.oppProfile?.name || 'คู่แข่ง';
+    const m = modeNow(), name = OnlineState.oppProfile?.name || 'คู่แข่ง';
     const score = !inMatch() ? 'ในล็อบบี้' : m === '1v1' ? `ยก ${Online1v1.round} • ${Online1v1.myScore}–${Online1v1.oppScore}` : m === 'draft' ? `แต้ม ${OnlineDraft.myScore}–${OnlineDraft.oppScore}` : 'กำลังประมูล';
-    const hiddenAuc = m === 'auction' && inMatch() && $('auc').style.display !== 'block';
+    const hiddenAuc = auctionLive() && $('auc').style.display !== 'block';
     put($('ftBar'), `<span>🟢 <b>${String(name).replace(/[<>&]/g, '')}</b> • ${OnlineState.role === 'HOST' ? 'Host' : 'Guest'} • ${m === '1v1' ? '1v1' : m === 'draft' ? 'ดราฟต์' : 'ประมูล'} • ห้อง ${OnlineState.roomCode || '-'} • ${score}</span>
       ${away && t ? '<b style="color:#fde047">⚠ ถึงตาคุณ!</b>' : ''}${away || hiddenAuc ? '<button data-act="back">↩ กลับเข้าห้อง</button>' : ''}${inMatch() ? '<button data-act="quit">🏳️ ยอมแพ้</button>' : ''}<button data-act="leave">🔌 ตัดการเชื่อมต่อ</button>`);
   }, 250);
