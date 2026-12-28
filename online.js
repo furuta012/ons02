@@ -352,6 +352,11 @@ function updateOnlineSetting(key, val) {
 // Host ตรวจทุกการเดินของ Guest ว่าถูกจังหวะและอยู่ในตัวเลือกที่มีจริง
 function isValidGuestMove(d) {
   const D = OnlineDraft, V = Online1v1;
+  if (OnlineState.settings.pvp1v1PickMode === 'SPLIT_POOL' && d.type.startsWith('P1V1_')) {
+    if (d.type === 'P1V1_SPLIT_BAN') return V.phase === 'BAN' && Array.isArray(d.ids) && d.ids.length === 2 && d.ids[0] !== d.ids[1] && d.ids.every(id => V.myPool.includes(id));
+    if (d.type === 'P1V1_PICK') return V.phase === 'PICK' && !V.oppPickId && V.oppPool.includes(d.charId) && !V.myBans.includes(d.charId) && !V.oppUsedIds.includes(d.charId);
+    return false;
+  }
   if (d.type === 'P1V1_BAN' || d.type === 'P1V1_PICK') {
     const pool = V.poolIds.length ? V.poolIds : get1v1TierRoster(V.currentTier).map(c => c.id);
     if (!pool.includes(d.charId)) return false;
@@ -424,7 +429,7 @@ function handleOnlinePacket(data) {
     return;
   }
   // Forward gameplay packets to Part 2 (1v1 Online) & Part 3 (5v5 Draft Online)
-  const HOST_ONLY = ['DRAFT_INIT', 'DRAFT_ROUND_DEAL', 'DRAFT_REROLL_RES', 'DRAFT_START_ORDERING', 'DRAFT_PLAY_BATTLE', 'DRAFT_SD_DEAL', 'DRAFT_SD_PLAY', 'P1V1_ROUND_START', 'P1V1_RESOLVE'];
+  const HOST_ONLY = ['DRAFT_INIT', 'DRAFT_ROUND_DEAL', 'DRAFT_REROLL_RES', 'DRAFT_START_ORDERING', 'DRAFT_PLAY_BATTLE', 'DRAFT_SD_DEAL', 'DRAFT_SD_PLAY', 'P1V1_ROUND_START', 'P1V1_RESOLVE', 'P1V1_POOL_DEAL', 'P1V1_BAN_REVEAL', 'P1V1_SPLIT_END'];
   if (OnlineState.role === 'HOST' && (HOST_ONLY.includes(data.type) || !isValidGuestMove(data))) return;
   if (data.type.startsWith('P1V1_') && typeof window.handleOnline1v1Packet === 'function') {
     window.handleOnline1v1Packet(data);
@@ -629,6 +634,7 @@ function drawOnlineView() {
             <option value="BLIND" ${s.pvp1v1PickMode === 'BLIND' ? 'selected' : ''}>🕶️ Blind Pick (เลือกพร้อมกัน)</option>
             <option value="BAN_PICK" ${s.pvp1v1PickMode === 'BAN_PICK' ? 'selected' : ''}>🚫 Ban &amp; Pick (แบนคนละ 1 ตัว)</option>
             <option value="EQUAL_POOL" ${s.pvp1v1PickMode === 'EQUAL_POOL' ? 'selected' : ''}>🎲 Equal Pool (สุ่ม 10 ตัวเลือกกัน)</option>
+            <option value="SPLIT_POOL" ${s.pvp1v1PickMode === 'SPLIT_POOL' ? 'selected' : ''}>⚖️ Split Pool (พูลแยก + แบน 2 • สูงสุด Bo5)</option>
           </select>
         </div>
         <div>
