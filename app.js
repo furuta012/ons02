@@ -911,9 +911,6 @@ window.openModePicker = function() {
 window.closeModePicker = function() {
   closeModal(document.getElementById('modePicker'));
 };
-
-  closeModal(document.getElementById('modePicker'));
-};
 window.toggleModeMenu = function() {
   const wrap = document.getElementById('modeDropdown');
   if (wrap) wrap.classList.toggle('open');
