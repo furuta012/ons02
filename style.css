@@ -1,4 +1,3 @@
-```css
     :root {
       --surface: rgba(15, 23, 42, 0.88);
       --border: rgba(148, 163, 184, 0.28);
@@ -668,4 +667,3 @@ input::placeholder {
   line-height: 1.35 !important;
   margin-bottom: 2px !important;
 }
-```
