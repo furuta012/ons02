@@ -671,3 +671,453 @@ input::placeholder {
 /* การ์ดในรายชื่อต้องสูงเท่าเนื้อหา ไม่ถูกบีบ */
 .roster-grid { grid-auto-rows: max-content; }
 @media (max-width: 600px) { .roster-modal-box { margin-top: 44px; max-height: calc(100dvh - 56px); } }
+/* =========================================================
+   AUCTION MODE UI OVERHAUL (3-Column Arena + Media & Emoji Safe)
+   ========================================================= */
+body:has(#auc[style*="block"]) #ftHome {
+  display: none !important;
+}
+
+#auc {
+  padding: 20px 16px 80px !important;
+}
+
+#auc .box {
+  max-width: 1040px;
+  margin: 2vh auto;
+  background: linear-gradient(180deg, rgba(19, 28, 51, 0.96) 0%, rgba(9, 14, 28, 0.98) 100%);
+  border: 2px solid rgba(253, 224, 71, 0.45);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.78);
+  gap: 14px;
+}
+
+/* จัดระยะแถบเลือกหมวดตัวละคร (จาก media.js) ในหน้าเมนูประมูล */
+#auc .media-bar {
+  margin: 2px auto 4px !important;
+  justify-self: center;
+}
+
+/* คืนสไตล์ปุ่มอีโมจิออนไลน์ใน #auc ไม่ให้โดน #auc button ทับ */
+#auc .on-emoji-bar {
+  margin: 4px auto 0;
+}
+#auc button.on-emoji-btn {
+  min-height: 34px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  background: rgba(30, 41, 59, 0.9);
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+#auc button.on-emoji-btn:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: #fde047;
+  color: #fde047 !important;
+}
+
+/* หน้าเมนูเริ่มต้น */
+#auc .auc-menu-config {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  justify-self: center;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  padding: 8px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+#auc #aucMenuNote {
+  margin: 0;
+  color: #cbd5e1 !important;
+  font-size: 14px;
+}
+#auc .auc-menu-btns,
+#auc .auc-end-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+#auc .auc-wait-host {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fde047 !important;
+  padding: 8px 14px;
+}
+#auc .auc-btn-primary {
+  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+  border-color: #fde047 !important;
+  color: #ffffff !important;
+  font-weight: 800;
+  min-width: 170px;
+}
+#auc .auc-btn-online {
+  background: linear-gradient(135deg, #0284c7, #2563eb) !important;
+  border-color: #7dd3fc !important;
+  color: #ffffff !important;
+  font-weight: 800;
+  min-width: 170px;
+}
+#auc .auc-btn-close,
+#auc .auc-quit-btn,
+#auc .auc-pass-btn {
+  background: rgba(30, 41, 59, 0.9) !important;
+  border-color: rgba(251, 113, 133, 0.65) !important;
+  color: #fda4af !important;
+  font-weight: 800;
+}
+
+/* แถบหัวข้อด้านบน + ปุ่มออก */
+#auc .auc-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(253, 224, 71, 0.35);
+  border-radius: 14px;
+  padding: 8px 14px;
+}
+#aucHead {
+  justify-content: flex-start !important;
+  font-family: var(--font-display);
+  font-size: clamp(16px, 2.2vw, 22px);
+  font-weight: 900;
+  color: #fde047 !important;
+}
+#aucHead.hot {
+  color: #fecaca !important;
+  text-shadow: 0 0 14px rgba(239, 68, 68, 0.85);
+}
+#auc .auc-quit-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+/* แถบแจ้งเตือนสถานะ */
+#aucMsg {
+  min-height: 24px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #7dd3fc !important;
+}
+#aucMsg.sold {
+  justify-self: center;
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid #10b981;
+  color: #6ee7b7 !important;
+  padding: 6px 18px;
+  border-radius: 999px;
+}
+
+/* กระดานหลัก 3 คอลัมน์ */
+#auc .row {
+  display: grid;
+  grid-template-columns: 1fr 250px 1fr;
+  gap: 18px;
+  align-items: start;
+  text-align: left;
+}
+#auc .auc-stage-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: rgba(9, 14, 28, 0.94);
+  border: 2px solid #fde047;
+  border-radius: 18px;
+  padding: 14px;
+  box-shadow: 0 0 28px rgba(245, 158, 11, 0.25);
+}
+#auc .pic {
+  width: 210px;
+  height: 280px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  background: #0f172a;
+  margin-bottom: 10px;
+}
+#auc .pic .portrait-layer,
+#auc .pic svg,
+#auc .pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+#aucName {
+  font-size: 13px;
+  color: #cbd5e1 !important;
+  line-height: 1.45;
+}
+#aucName b {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: #ffffff !important;
+}
+#aucName small {
+  color: #7dd3fc !important;
+  font-weight: 700;
+}
+#auc .auc-mystery-score {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(253, 224, 71, 0.4);
+  color: #fde68a !important;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+/* แผงฝั่งผู้เล่น + หลอดทอง + สล็อตทีมพร้อมรูปโปรไฟล์จิ๋ว */
+#auc .side {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#aucA { border-top: 4px solid var(--p1); }
+#aucB { border-top: 4px solid var(--p2); }
+#auc .auc-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#auc .auc-side-head b {
+  font-size: 15px;
+  color: #fde68a;
+}
+#auc .auc-pass-badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(244, 63, 94, 0.2);
+  border: 1px solid #fb7185;
+  color: #fda4af;
+}
+#auc .side .big {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+  color: #fde047 !important;
+}
+#auc .bar {
+  height: 10px;
+  background: rgba(9, 14, 28, 0.95);
+  border: 1px solid rgba(253, 224, 71, 0.35);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+#auc .bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #fde047);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+#auc .auc-slot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 270px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+#auc .slot {
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px dashed rgba(148, 163, 184, 0.28);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#auc .slot.filled {
+  background: rgba(30, 41, 59, 0.95);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+#auc .slot:empty::before {
+  content: "— ช่องว่างรอประมูล —";
+  color: #64748b;
+  font-weight: 500;
+  font-size: 12px;
+}
+#auc .auc-mini-ava {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: #090e1c;
+}
+#auc .auc-mini-ava .portrait-layer,
+#auc .auc-mini-ava svg,
+#auc .auc-mini-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+#auc .auc-slot-info {
+  min-width: 0;
+  flex: 1;
+}
+#auc .auc-slot-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#auc .auc-slot-sub {
+  font-size: 11px;
+  color: #94a3b8 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ราคาปัจจุบันและปุ่มประมูล */
+#aucPrice {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 3.2vw, 30px) !important;
+  color: #fde047 !important;
+  text-shadow: 0 0 18px rgba(245, 158, 11, 0.4);
+}
+#aucBtns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+#aucBtns button:not(.auc-pass-btn) {
+  font-weight: 800;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #ffffff !important;
+  border: 1.5px solid #fde047;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.28);
+}
+#aucBtns button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+/* หน้าสรุปผล Grand Reveal */
+#auc .cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  text-align: left;
+}
+#auc .auc-reveal-col {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 16px;
+  padding: 16px;
+}
+#auc .auc-reveal-col.p1 { border-top: 4px solid var(--p1); }
+#auc .auc-reveal-col.p2 { border-top: 4px solid var(--p2); }
+#auc .cards .big {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 900;
+  color: #fde047 !important;
+  margin: 4px 0 12px;
+}
+#auc [id^="list"] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#auc .auc-reveal-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.8);
+  border-left: 4px solid #fde047;
+  animation: fadeInUp 0.3s ease;
+}
+#auc .auc-reveal-row.bonus {
+  background: rgba(245, 158, 11, 0.14);
+}
+#auc .auc-reveal-pts {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+#auc #aucEnd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+#auc #aucEnd .big {
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 900;
+  color: #fde047 !important;
+}
+#auc .auc-mvp-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+#auc .auc-mvp-badge {
+  font-size: 13px;
+  font-weight: 800;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(253, 224, 71, 0.5);
+  padding: 4px 14px;
+  border-radius: 999px;
+}
+
+/* รองรับหน้าจอแท็บเล็ตและมือถือ */
+@media (max-width: 820px) {
+  #auc .row {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  #auc .auc-stage-card {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  #auc .pic {
+    width: 165px;
+    height: 220px;
+  }
+}
+@media (max-width: 600px) {
+  #auc .cards,
+  #auc .row {
+    grid-template-columns: 1fr;
+  }
+  #auc .auc-top-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
