@@ -27,9 +27,12 @@ function tierList(mult, exclude, min) {
 }
 // ประมูล: เติมกองที่ตัวไม่พอจากกองใกล้เคียง
 function fillDecks(decks, need) {
-  decks.forEach((deck, i) => {
-    for (let d = 1; d < decks.length && deck.length <= need[i]; d++)
-      [i - d, i + d].forEach(j => { while (decks[j] && decks[j].length > need[j] + 1 && deck.length <= need[i]) deck.unshift(decks[j].shift()); });
+  [1, 0].forEach(reserve => {
+    decks.forEach((deck, i) => {
+      const target = need[i] + reserve;
+      for (let d = 1; d < decks.length && deck.length < target; d++)
+        [i - d, i + d].forEach(j => { while (decks[j] && decks[j].length > need[j] + reserve && deck.length < target) deck.unshift(decks[j].shift()); });
+    });
   });
   return decks;
 }
