@@ -272,6 +272,7 @@ function randomGuessMatchup() {
   if (!cand.length) cand = list.filter(c => c.id!==c1.id && c.ons!==c1.ons && Math.abs((MULT_RANK[getScaleTier(c.ons).mult]||0)-r1)<=1);
   if (!cand.length) cand = list.filter(c => c.id!==c1.id);
   const c2 = cand[Math.floor(Math.random()*cand.length)] || c1;
+  selectedP1 = c1; selectedP2 = c2; renderSlot(1, c1); renderSlot(2, c2);
   guessMode = true; userGuess = null;
   document.getElementById('btnGuessP1').textContent = `ทายฝั่งซ้าย (P1): ${c1.name}`;
   document.getElementById('btnGuessP2').textContent = `ทายฝั่งขวา (P2): ${c2.name}`;
