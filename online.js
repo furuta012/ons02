@@ -633,9 +633,10 @@ function drawOnlineView() {
         </div>
         <div>
           <label style="font-size:12px;font-weight:800;color:#fde68a;">สนามโลกประลอง</label>
-          <select class="on-select" ${!isHost ? 'disabled' : ''} onchange="updateOnlineSetting('pvp1v1World', this.value)">
-            <option value="RANDOM" ${s.pvp1v1World === 'RANDOM' ? 'selected' : ''}>🌐 สุ่มโลกเฉพาะทางทุกรอบ</option>
+         <select class="on-select" ${!isHost ? 'disabled' : ''} onchange="updateOnlineSetting('pvp1v1World', this.value)">
+            <option value="RANDOM" ${s.pvp1v1World === 'RANDOM' ? 'selected' : ''}>🎲 สุ่มโลกเฉพาะทางทุกรอบ (ครบ 14 โลก)</option>
             <option value="NEUTRAL" ${s.pvp1v1World === 'NEUTRAL' ? 'selected' : ''}>⚔️ สนามกลางปกติ (ONS 2.1)</option>
+            ${ONLINE_1V1_WORLDS.map(w => `<option value="${w.id}" ${s.pvp1v1World === w.id ? 'selected' : ''}>🌐 ${w.name}</option>`).join('')}
           </select>
         </div>
         <div>
@@ -705,6 +706,9 @@ const ONLINE_1V1_WORLDS = [
   { id: 'ngnl', name: 'โลก No Game No Life', desc: 'ตัดสินด้วยเกมและสติปัญญาล้วน (INT 100%)', scoreFn: x => GRADE_VAL[x.int] || 50 },
   { id: 'cote', name: 'โลก Classroom of the Elite', desc: 'สอบพิเศษและวางแผน (INT 75% + ทักษะ 25%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.75 + ((x.spd + x.tec) / 2) * 0.25 },
   { id: 'deathnote', name: 'โลก Death Note', desc: 'สงครามสืบสวนและสมุดมรณะ (INT 75% + CON 25%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.75 + (GRADE_VAL[x.con] || 20) * 0.25 },
+  { id: 'yugioh', name: 'โลก Yu-Gi-Oh!', desc: 'Shadow Game ตัดสินผ่านดูเอลและโชคชะตา (INT 60% + CON 40%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.60 + (GRADE_VAL[x.con] || 20) * 0.40 },
+  { id: 'orv', name: 'โลก ORV (Star Stream)', desc: 'ซีนาริโอบีบลดพลังดิบ เน้นแก้เกม (INT 45% + CON 35% + TEC 20%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.45 + (GRADE_VAL[x.con] || 20) * 0.35 + x.tec * 0.20 },
+  { id: 'sao', name: 'โลก Sword Art Online', desc: 'ระบบเกม VRMMO วัดสปีด ทักษะ และไหวพริบ (SPD 35% + TEC 35% + INT 30%)', scoreFn: x => x.spd * 0.35 + x.tec * 0.35 + (GRADE_VAL[x.int] || 50) * 0.30 },
   { id: 'frieren', name: 'โลก Frieren (ดวลเวทมนตร์)', desc: 'อ่านมานาและวางแผนเวท (INT 45% + CON 35% + TEC 20%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.45 + (GRADE_VAL[x.con] || 20) * 0.35 + x.tec * 0.20 },
   { id: 'fma', name: 'โลก Fullmetal Alchemist', desc: 'กฎแลกเปลี่ยนเท่าเทียม (INT 45% + TEC 30% + CON 25%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.45 + x.tec * 0.30 + (GRADE_VAL[x.con] || 20) * 0.25 },
   { id: 'hxh', name: 'โลก Hunter x Hunter (ศึกเน็น)', desc: 'ศึกเน็นเชิงกลยุทธ์ (INT 40% + TEC 35% + CON 25%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.40 + x.tec * 0.35 + (GRADE_VAL[x.con] || 20) * 0.25 },
@@ -812,7 +816,7 @@ function hostPrepareNext1v1Round() {
   const tier = s.pvp1v1Tier === 'RANDOM' ? pickRandom1v1Tier() : s.pvp1v1Tier;
   const worldId = s.pvp1v1World === 'RANDOM'
     ? ONLINE_1V1_WORLDS[Math.floor(Math.random() * ONLINE_1V1_WORLDS.length)].id
-    : 'NEUTRAL';
+    : (ONLINE_1V1_WORLDS.some(w => w.id === s.pvp1v1World) ? s.pvp1v1World : 'NEUTRAL');
   let poolIds = [];
   if (s.pvp1v1PickMode === 'EQUAL_POOL') {
     const usedAll = new Set([...Online1v1.myUsedIds, ...Online1v1.oppUsedIds]);
@@ -1190,7 +1194,7 @@ function evaluateOnlineDraftPair(hostChar, guestChar, specialArenaId, allowCanon
     if (sp) {
       const sH = sp.scoreFn(hostChar), sG = sp.scoreFn(guestChar);
       const w = Math.abs(sH - sG) < 1.5 ? 'DRAW' : (sH > sG ? 'HOST' : 'GUEST');
-      return { winnerRole: w, noteTag: `🌐 ${sp.name}` };
+      return { winnerRole: w, noteTag: `🌐 ${sp.shortName || sp.name}` };
     }
   }
   if (allowCanon) {
