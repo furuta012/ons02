@@ -123,10 +123,20 @@ const DRAFT_AUGMENTS = [
 ];
 
 const SPECIAL_DRAFT_ARENAS = [
-  { id: 'ngnl', name: 'โลก No Game No Life (วัด INT 100%)', scoreFn: x => GRADE_VAL[x.int] || 50 },
-  { id: 'cote', name: 'โลก Classroom of the Elite (วัด INT 75% + ทักษะ 25%)', scoreFn: x => (GRADE_VAL[x.int]||50)*0.75 + ((x.spd+x.tec)/2)*0.25 },
-  { id: 'deathnote', name: 'โลก Death Note (วัด INT 75% + CON 25%)', scoreFn: x => (GRADE_VAL[x.int]||50)*0.75 + (GRADE_VAL[x.con]||20)*0.25 },
-  { id: 'baki', name: 'โลก Baki (สังเวียนใต้ดิน ไม่ใช้ INT/CON)', scoreFn: x => x.str*0.35 + x.tec*0.30 + x.dur*0.20 + x.atk*0.15 }
+  { id: 'ngnl', shortName: 'โลก No Game No Life', name: 'โลก No Game No Life (วัด INT 100%)', scoreFn: x => GRADE_VAL[x.int] || 50 },
+  { id: 'cote', shortName: 'โลก Classroom of the Elite', name: 'โลก Classroom of the Elite (วัด INT 75% + ทักษะ 25%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.75 + ((x.spd + x.tec) / 2) * 0.25 },
+  { id: 'deathnote', shortName: 'โลก Death Note', name: 'โลก Death Note (วัด INT 75% + CON 25%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.75 + (GRADE_VAL[x.con] || 20) * 0.25 },
+  { id: 'yugioh', shortName: 'โลก Yu-Gi-Oh!', name: 'โลก Yu-Gi-Oh! (วัด INT 60% + CON 40%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.60 + (GRADE_VAL[x.con] || 20) * 0.40 },
+  { id: 'orv', shortName: 'โลก ORV (Star Stream)', name: 'โลก ORV Star Stream (วัด INT 45% + CON 35% + TEC 20%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.45 + (GRADE_VAL[x.con] || 20) * 0.35 + x.tec * 0.20 },
+  { id: 'sao', shortName: 'โลก Sword Art Online', name: 'โลก Sword Art Online (วัด SPD 35% + TEC 35% + INT 30%)', scoreFn: x => x.spd * 0.35 + x.tec * 0.35 + (GRADE_VAL[x.int] || 50) * 0.30 },
+  { id: 'frieren', shortName: 'โลก Frieren (ดวลเวทมนตร์)', name: 'โลก Frieren (วัด INT 45% + CON 35% + TEC 20%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.45 + (GRADE_VAL[x.con] || 20) * 0.35 + x.tec * 0.20 },
+  { id: 'fma', shortName: 'โลก Fullmetal Alchemist', name: 'โลก Fullmetal Alchemist (วัด INT 45% + TEC 30% + CON 25%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.45 + x.tec * 0.30 + (GRADE_VAL[x.con] || 20) * 0.25 },
+  { id: 'hxh', shortName: 'โลก Hunter x Hunter (ศึกเน็น)', name: 'โลก Hunter x Hunter (วัด INT 40% + TEC 35% + CON 25%)', scoreFn: x => (GRADE_VAL[x.int] || 50) * 0.40 + x.tec * 0.35 + (GRADE_VAL[x.con] || 20) * 0.25 },
+  { id: 'sports', shortName: 'โลกกีฬา (Blue Lock / Haikyuu!!)', name: 'โลกกีฬา Blue Lock / Haikyuu!! (วัด SPD 45% + INT 35% + TEC 20%)', scoreFn: x => x.spd * 0.45 + (GRADE_VAL[x.int] || 50) * 0.35 + x.tec * 0.20 },
+  { id: 'jojo', shortName: 'โลก JoJo (ศึกสแตนด์)', name: 'โลก JoJo ศึกสแตนด์ (วัด CON 45% + INT 35% + SPD 20%)', scoreFn: x => (GRADE_VAL[x.con] || 20) * 0.45 + (GRADE_VAL[x.int] || 50) * 0.35 + x.spd * 0.20 },
+  { id: 'jjk', shortName: 'โลก Jujutsu Kaisen (อาณาเขต)', name: 'โลก Jujutsu Kaisen (วัด CON 40% + INT 30% + TEC 30%)', scoreFn: x => (GRADE_VAL[x.con] || 20) * 0.40 + (GRADE_VAL[x.int] || 50) * 0.30 + x.tec * 0.30 },
+  { id: 'fate', shortName: 'โลก Fate (สงครามจอกศักดิ์สิทธิ์)', name: 'โลก Fate สงครามจอกฯ (วัด CON 40% + INT 35% + TEC 25%)', scoreFn: x => (GRADE_VAL[x.con] || 20) * 0.40 + (GRADE_VAL[x.int] || 50) * 0.35 + x.tec * 0.25 },
+  { id: 'baki', shortName: 'โลก Baki (สังเวียนใต้ดินโตเกียวโดม)', name: 'โลก Baki สังเวียนใต้ดิน (วัด STR 35% + TEC 30% + DUR 20% + ATK 15%)', scoreFn: x => x.str * 0.35 + x.tec * 0.30 + x.dur * 0.20 + x.atk * 0.15 }
 ];
 
 // ===== FULL ~740-CHARACTER DATABASE =====
