@@ -688,7 +688,7 @@ function drawOnlineView() {
         </div>
       </div>
 
-      ${roomModeHTML(isHost)}
+      ${roomModeHTML(isHost)}${mediaBarHTML(isHost, true)}
       <div class="on-settings" style="text-align:left;padding:14px;border-radius:14px;background:rgba(9,14,28,0.72);border:1px solid var(--border);margin-bottom:16px;">
         <div style="font-size:13px;font-weight:800;color:#7dd3fc;">⚙️ ตั้งค่ากติกาห้อง ${isHost ? '(คุณเป็น Host ปรับได้)' : '(รอ Host ตั้งค่าและกดเริ่ม)'}</div>
         ${settingsHTML}
@@ -736,8 +736,7 @@ const Online1v1 = {
 };
 
 function get1v1TierRoster(mult) {
-  const list = CHARACTERS.filter(c => c.ons > 0 && getScaleTier(c.ons).mult === mult);
-  return list.length >= 6 ? list : CHARACTERS.filter(c => c.ons > 0);
+  return tierList(mult, null, 12);
 }
 
 function pickRandom1v1Tier() {
@@ -1177,10 +1176,7 @@ const OnlineDraft = {
 function getOnlineDraftTierPool(mult, excludeSet) {
   const ORDER = ['x1', 'x10', 'x100', 'x1,000', 'x10,000', 'x100,000'];
   const ti = ORDER.indexOf(mult);
-  let list = CHARACTERS.filter(c => c.ons > 0 && !excludeSet.has(c.id) && getScaleTier(c.ons).mult === mult);
-  if (list.length < 10) {
-    list = CHARACTERS.filter(c => c.ons > 0 && !excludeSet.has(c.id) && Math.abs(ORDER.indexOf(getScaleTier(c.ons).mult) - ti) <= 1);
-  }
+  let list = tierList(mult, excludeSet, 6);
   return list;
 }
 

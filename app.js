@@ -266,7 +266,7 @@ function setActiveSlot(s) { activeSlot = s; document.getElementById('slotP1').cl
 function resetGuessMode() { guessMode = false; userGuess = null; document.getElementById('guessPanel').classList.remove('active'); ['btnGuessP1','btnGuessDraw','btnGuessP2'].forEach(id=>{const e=document.getElementById(id); if(e) e.classList.remove('picked');}); }
 function randomGuessMatchup() {
   AnimeSFX.play('randomRoll');
-  const list = CHARACTERS.filter(c => c.ons > 0);
+  const list = playable().filter(c => c.ons > 0);
   const c1 = list[Math.floor(Math.random()*list.length)], r1 = MULT_RANK[getScaleTier(c1.ons).mult] || 0;
   let cand = list.filter(c => c.id!==c1.id && c.ons!==c1.ons && (MULT_RANK[getScaleTier(c.ons).mult]||0)===r1);
   if (!cand.length) cand = list.filter(c => c.id!==c1.id && c.ons!==c1.ons && Math.abs((MULT_RANK[getScaleTier(c.ons).mult]||0)-r1)<=1);
@@ -361,7 +361,7 @@ function renderSlot(slot, c) {
 
 function renderRoster() {
   const q = searchQuery.trim().toLowerCase();
-  const list = CHARACTERS.filter(c => (currentMedia==='ALL'||c.media===currentMedia) && (!q || c.name.toLowerCase().includes(q) || c.series.toLowerCase().includes(q)));
+  const list = playable().filter(c => (currentMedia==='ALL'||c.media===currentMedia) && (!q || c.name.toLowerCase().includes(q) || c.series.toLowerCase().includes(q)));
   document.getElementById('rosterGrid').innerHTML = list.slice(0, rosterLimit).map(c => `<div class="char-card ${selectedP1&&selectedP1.id===c.id?'selected-p1':''} ${selectedP2&&selectedP2.id===c.id?'selected-p2':''}" onclick="selectCharacter(${c.id})"><div class="mini-avatar">${renderPortraitHTML(c)}</div><div class="char-card-text"><div class="char-card-name">${c.name}</div><div class="char-card-series">${c.series} • ${c.media}</div></div></div>`).join('');
   if (list.length > rosterLimit) document.getElementById('rosterGrid').insertAdjacentHTML('beforeend', `<button class="btn-secondary" style="grid-column:1/-1" onclick="rosterLimit+=80;renderRoster()">แสดงเพิ่ม (เหลือ ${list.length - rosterLimit} ตัว)</button>`);
 }
@@ -653,8 +653,7 @@ function shuffleArr(a) { const r=a.slice(); for(let i=r.length-1;i>0;i--){const 
 function closeDraftPickModal() { const m = document.getElementById('draftPickModal'); closeModal(m); m.innerHTML = ''; }
 function getDraftTierCandidates(mult, excludeIds) {
   const ORDER = ['x1','x10','x100','x1,000','x10,000','x100,000'], ti = ORDER.indexOf(mult);
-  let list = CHARACTERS.filter(c => c.ons > 0 && !excludeIds.has(c.id) && getScaleTier(c.ons).mult === mult);
-  if (list.length < 6) list = CHARACTERS.filter(c => c.ons > 0 && !excludeIds.has(c.id) && Math.abs(ORDER.indexOf(getScaleTier(c.ons).mult)-ti)<=1);
+  let list = tierList(mult, excludeIds, 6);
   return list;
 }
 

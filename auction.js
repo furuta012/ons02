@@ -51,7 +51,7 @@
   /* ---------- ฝั่งเจ้าของเกม (Host หรือเล่นกับบอท) ---------- */
   function start(isOnline) {
     stop(); online = isOnline; me = 0;
-    const decks = TIERS.map((_, i) => mix(CHARACTERS.filter(c => c.ons >= 0 && tierOf(c) === i).map(c => c.id)));
+    const decks = fillDecks(TIERS.map((_, i) => mix(playable().filter(c => c.ons >= 0 && tierOf(c) === i).map(c => c.id))), QUOTA[ROUNDS]);
     H = { decks, slots: mix(QUOTA[ROUNDS].flatMap((n, i) => Array(n).fill(i))) };
     S = { n: ROUNDS, round: 0, gold: [100, 100], team: [[], []] };
     next(); timer = setInterval(tick, 1000);
