@@ -268,10 +268,10 @@ function randomGuessMatchup() {
   AnimeSFX.play('randomRoll');
   const list = playable().filter(c => c.ons > 0);
   const c1 = list[Math.floor(Math.random()*list.length)], r1 = MULT_RANK[getScaleTier(c1.ons).mult] || 0;
-  let cand = list.filter(c => c.id!==c1.id && c.ons!==c1.ons && (MULT_RANK[getScaleTier(c.ons).mult]||0)===r1);
+   let cand = list.filter(c => c.id!==c1.id && c.ons!==c1.ons && (MULT_RANK[getScaleTier(c.ons).mult]||0)===r1);
   if (!cand.length) cand = list.filter(c => c.id!==c1.id && c.ons!==c1.ons && Math.abs((MULT_RANK[getScaleTier(c.ons).mult]||0)-r1)<=1);
-  const c2 = cand[Math.floor(Math.random()*cand.length)];
-  selectedP1 = c1; selectedP2 = c2; renderSlot(1, c1); renderSlot(2, c2);
+  if (!cand.length) cand = list.filter(c => c.id!==c1.id);
+  const c2 = cand[Math.floor(Math.random()*cand.length)] || c1;
   guessMode = true; userGuess = null;
   document.getElementById('btnGuessP1').textContent = `ทายฝั่งซ้าย (P1): ${c1.name}`;
   document.getElementById('btnGuessP2').textContent = `ทายฝั่งขวา (P2): ${c2.name}`;
@@ -905,7 +905,13 @@ rosterGridEl.addEventListener('keydown', e => {
 window.closeRosterModalOnOverlay = function(e) {
   if (e && e.target && e.target.id === 'rosterModal') closeRosterModal();
 };
+window.openModePicker = function() {
+  openModal(document.getElementById('modePicker'));
+};
 window.closeModePicker = function() {
+  closeModal(document.getElementById('modePicker'));
+};
+
   closeModal(document.getElementById('modePicker'));
 };
 window.toggleModeMenu = function() {
