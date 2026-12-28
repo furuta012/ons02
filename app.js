@@ -404,6 +404,31 @@ function getCharAxes(c) {
 
 let h2hChartMode = 'AUTO', lastH2HP1 = null, lastH2HP2 = null;
 function setH2HChartMode(m) { AnimeSFX.play('scouterBeep'); h2hChartMode = m; if (lastH2HP1 && lastH2HP2) renderH2HChart(lastH2HP1, lastH2HP2); }
+function createHexagonRadarSVG(c) {
+  const overallTier = getScaleTier(c.ons), stats = getCharAxes(c), maxRank = Math.max(...stats.map(s=>MULT_RANK[s.tier.mult]||0));
+  const cx=150, cy=150, R=96, pt=(i,r)=>{const a=(-90+i*60)*Math.PI/180; return [cx+R*r*Math.cos(a), cy+R*r*Math.sin(a)];};
+  const grid = [0.25,0.5,0.75,1].map((r,idx)=>`<polygon points="${stats.map((_,i)=>pt(i,r).join(',')).join(' ')}" fill="${idx===3?'rgba(15,23,42,0.82)':'none'}" stroke="rgba(148,163,184,${idx===3?0.45:0.2})" stroke-dasharray="${idx===3?'':'3 3'}"/>`).join('');
+  const pts = stats.map((s,i)=>pt(i, Math.max(0.12, s.val/100)));
+  let sectors = '', axes = '', dots = '';
+  stats.forEach((s, i) => {
+    const rank = MULT_RANK[s.tier.mult]||0, isHigh = rank>0, isTop = rank===maxRank && maxRank>0;
+    const prev = pts[(i+5)%6], curr = pts[i], next = pts[(i+1)%6];
+    const m1 = [(prev[0]+curr[0])/2,(prev[1]+curr[1])/2], m2 = [(curr[0]+next[0])/2,(curr[1]+next[1])/2];
+    sectors += `<polygon points="${cx},${cy} ${m1[0]},${m1[1]} ${curr[0]},${curr[1]} ${m2[0]},${m2[1]}" fill="${s.tier.color}" fill-opacity="${isTop?0.55:(isHigh?0.36:0.20)}" stroke="${s.tier.color}" stroke-width="${isTop?2.5:1.4}"/>`;
+    const [x2,y2]=pt(i,1), [lx,ly]=pt(i,1.27);
+    axes += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="${s.tier.color}" stroke-opacity="${isTop?0.85:0.38}" stroke-width="${isTop?2:1.1}"/>`;
+    const badgeText = `${MULT_ICON[s.tier.mult]||''}${s.tier.mult}`;
+    if (isHigh) {
+      const bw = Math.max(42, badgeText.length*6.5+10);
+      axes += `<text x="${lx}" y="${ly-6}" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="900">${s.key} ${s.val}</text><rect x="${lx-bw/2}" y="${ly+1}" width="${bw}" height="15" rx="7.5" fill="${s.tier.color}" fill-opacity="${isTop?0.95:0.78}" stroke="#fff" stroke-opacity="${isTop?0.85:0.3}"/><text x="${lx}" y="${ly+11.5}" text-anchor="middle" fill="${s.tier.text}" font-size="9" font-weight="900">${badgeText}</text>`;
+    } else {
+      axes += `<text x="${lx}" y="${ly-5}" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="800">${s.key} ${s.val}</text><text x="${lx}" y="${ly+10}" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="700">${s.tier.mult}</text>`;
+    }
+    const halo = isTop ? `<circle cx="${curr[0]}" cy="${curr[1]}" r="8.5" fill="${s.tier.color}" fill-opacity="0.28" stroke="${s.tier.color}" stroke-width="1.2"/>` : '';
+    dots += `${halo}<circle cx="${curr[0]}" cy="${curr[1]}" r="${isTop?5:3.8}" fill="${isTop?s.tier.color:'#0f172a'}" stroke="${isTop?'#fff':s.tier.color}" stroke-width="2"/>`;
+  });
+  return `<svg viewBox="0 0 300 300">${grid}${axes}${sectors}<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${overallTier.color}" stroke-width="1.4" stroke-dasharray="4 3"/>${dots}</svg>`;
+}
 function createDualOverlayRadarSVG(p1, p2) {
   const s1 = getCharAxes(p1), s2 = getCharAxes(p2), cx=165, cy=160, R=106;
   const pt = (i, r) => { const a = (-90 + i*60)*Math.PI/180; return [cx + R*r*Math.cos(a), cy + R*r*Math.sin(a)]; };
@@ -446,6 +471,13 @@ function renderResultCard(elId, c, side, isWin) {
         <div style="font-size:20px;font-weight:900;">${c.name}</div>
         <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">${c.series} • ${c.media}</div>
         <div style="font-size:22px;font-weight:900;color:${t.color}">${c.ons<0?'ไม่สามารถประเมินได้':c.ons.toLocaleString()} (${t.mult} ${t.name})</div>
+      </div>
+    </div>
+    <div class="radar-con-layout">
+      <div class="radar-wrap">${createHexagonRadarSVG(c)}</div>
+      <div class="con-seal-panel" style="--con-color:${cs.color};--con-spin:${cs.spin};">
+        <div style="font-size:10px;color:var(--muted);font-weight:800;">CONCEPT / HAX</div>
+        <div class="con-orb"><div class="con-ring-outer"></div><div class="con-ring-inner"></div><div class="con-grade-letter">${c.con}</div></div>
       </div>
     </div>
     <div class="power-desc-box" style="border-left-color:${t.color}">
