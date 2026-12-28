@@ -67,6 +67,7 @@ const OnlineState = {
     pvp1v1Tier: 'RANDOM',        // 'RANDOM' | 'x1' | 'x10' | 'x100' | 'x1,000' | 'x10,000'
     pvp1v1PickMode: 'BLIND',     // 'BLIND' | 'BAN_PICK' | 'EQUAL_POOL'
     pvp1v1World: 'RANDOM',       // 'NEUTRAL' | 'RANDOM'
+    showPower: false,            // แสดงค่าพลังตอนเลือกตัว
     pvp1v1Canon: true,           // true | false
     draftCanon: true,
     pvp1v1Format: 3              // 1 | 3 (Bo3) | 5 (Bo5)
@@ -629,12 +630,19 @@ function drawOnlineView() {
           </select>
         </div>
         <div>
+          <label style="font-size:12px;font-weight:800;color:#fde68a;">ค่าพลังตอนเลือกตัว</label>
+          <select class="on-select" ${!isHost ? 'disabled' : ''} onchange="updateOnlineSetting('showPower', this.value === 'true')">
+            <option value="false" ${!s.showPower ? 'selected' : ''}>🙈 ซ่อนค่าพลัง</option>
+            <option value="true" ${s.showPower ? 'selected' : ''}>👁️ แสดงค่าพลัง</option>
+          </select>
+        </div>
+        <div>
           <label style="font-size:12px;font-weight:800;color:#fde68a;">โหมดเลือกตัวละคร</label>
           <select class="on-select" ${!isHost ? 'disabled' : ''} onchange="updateOnlineSetting('pvp1v1PickMode', this.value)">
             <option value="BLIND" ${s.pvp1v1PickMode === 'BLIND' ? 'selected' : ''}>🕶️ Blind Pick (เลือกพร้อมกัน)</option>
             <option value="BAN_PICK" ${s.pvp1v1PickMode === 'BAN_PICK' ? 'selected' : ''}>🚫 Ban &amp; Pick (แบนคนละ 1 ตัว)</option>
             <option value="EQUAL_POOL" ${s.pvp1v1PickMode === 'EQUAL_POOL' ? 'selected' : ''}>🎲 Equal Pool (สุ่ม 10 ตัวเลือกกัน)</option>
-            <option value="SPLIT_POOL" ${s.pvp1v1PickMode === 'SPLIT_POOL' ? 'selected' : ''}>⚖️ Split Pool (พูลแยก + แบน 2 • สูงสุด Bo5)</option>
+            <option value="SPLIT_POOL" ${s.pvp1v1PickMode === 'SPLIT_POOL' ? 'selected' : ''}>⚖️ Split Pool (สุ่มพูลใหม่ทุกยก + แบน 2)</option>
           </select>
         </div>
         <div>
@@ -1008,10 +1016,10 @@ function online1v1CardsHTML(roster, isBan, bannedSet, usedSet) {
     const blocked = (!isBan && (bannedSet.has(c.id) || usedSet.has(c.id)));
     return `
       <div class="char-card" style="${blocked ? 'opacity:0.35;pointer-events:none;' : ''}" onclick="${isBan ? `submitOnline1v1Ban(${c.id})` : `submitOnline1v1Pick(${c.id})`}">
-        <div class="mini-avatar">${renderPortraitHTML(c)}</div>
+        <div class="mini-avatar">${renderPortraitHTML(OnlineState.settings.showPower ? c : { ...c, ons: 0 })}</div>
         <div class="char-card-text">
           <div class="char-card-name">${c.name}</div>
-          <div class="char-card-series">${c.series}${blocked ? ' • ใช้ไม่ได้' : ''}</div>
+          <div class="char-card-series">${c.series}${OnlineState.settings.showPower ? ` • ONS ${c.ons.toLocaleString()} • CON ${c.con}` : ''}${blocked ? ' • ใช้ไม่ได้' : ''}</div>
         </div>
       </div>
     `;

@@ -12,9 +12,9 @@
   /* ---------- สร้างพูลสมดุล (Host) ---------- */
   // คนเดียวกันต่างร่างนับเป็นกลุ่มเดียว รวม Dragon Ball ทุกภาค
   const groupKey = c => (c.name.replace(/\s*\([^)]*\)\s*$/, '') + '|' + c.series.replace(/^Dragon Ball.*/, 'Dragon Ball')).toLowerCase();
-  function makePools(tier, worldId) {
+  function makePools(tier, worldId, exclude) {
     const seen = new Set();
-    const source = shuffle(tierList(tier, null, 30)).filter(c => !seen.has(groupKey(c)) && seen.add(groupKey(c)));
+    const source = shuffle(tierList(tier, exclude, 30)).filter(c => !seen.has(groupKey(c)) && seen.add(groupKey(c)));
     const world = ONLINE_1V1_WORLDS.find(w => w.id === worldId);
     const score = c => world ? world.scoreFn(c) : Math.log10(c.ons);
     const rel = (x, y) => Math.abs(x - y) / Math.max(x, y, 1e-9);
@@ -53,38 +53,22 @@
     V.myPool = isHost() ? data.hostPool : data.guestPool;
     V.oppPool = isHost() ? data.guestPool : data.hostPool;
     V.myBans = []; V.oppBans = []; V.gap = data.gap;
-    V.myScore = 0; V.oppScore = 0; V.myUsedIds = []; V.oppUsedIds = []; V.history = [];
+    if (data.round === 1) { V.myScore = 0; V.oppScore = 0; V.myUsedIds = []; V.oppUsedIds = []; V.history = []; }
     chosen = []; banSent = false; guestBans = null; stage = '';
     apply1v1RoundStart(data);
   }
   const prepare = window.hostPrepareNext1v1Round;
   window.hostPrepareNext1v1Round = () => {
     if (!split()) return prepare();
-    if (V.round === 1) {
-      V.format = Math.min(V.format, 5); V.winTarget = Math.ceil(V.format / 2);
-      const s = OnlineState.settings;
-      const tier = s.pvp1v1Tier === 'RANDOM' ? pickRandom1v1Tier() : s.pvp1v1Tier;
-      const worldId = s.pvp1v1World === 'RANDOM' ? ONLINE_1V1_WORLDS[Math.random() * ONLINE_1V1_WORLDS.length | 0].id
-        : ONLINE_1V1_WORLDS.some(w => w.id === s.pvp1v1World) ? s.pvp1v1World : 'NEUTRAL';
-      const p = makePools(tier, worldId);
-      const packet = { type: 'P1V1_POOL_DEAL', round: 1, format: V.format, winTarget: V.winTarget, tier, worldId, poolIds: [], phase: 'BAN', hostPool: p.host, guestPool: p.guest, gap: p.gap };
-      sendOnlinePacket(packet); deal(packet);
-      return;
-    }
-    // เสมอหลายยกจนตัวหมด: จบแมตช์ตามแต้ม
-    if (!left(V.myPool, V.oppBans, V.myUsedIds).length || !left(V.oppPool, V.myBans, V.oppUsedIds).length) {
-      sendOnlinePacket({ type: 'P1V1_SPLIT_END' }); return finish();
-    }
-    const packet = { type: 'P1V1_ROUND_START', round: V.round, format: V.format, winTarget: V.winTarget, tier: V.currentTier, worldId: V.currentWorldId, poolIds: [], phase: 'PICK' };
-    sendOnlinePacket(packet); apply1v1RoundStart(packet);
+    // ทุกยกสุ่มพูลใหม่ โดยไม่เอาตัวที่ลงสนามแล้ว
+    const set = OnlineState.settings;
+    const tier = set.pvp1v1Tier === 'RANDOM' ? pickRandom1v1Tier() : set.pvp1v1Tier;
+    const worldId = set.pvp1v1World === 'RANDOM' ? ONLINE_1V1_WORLDS[Math.random() * ONLINE_1V1_WORLDS.length | 0].id
+      : ONLINE_1V1_WORLDS.some(w => w.id === set.pvp1v1World) ? set.pvp1v1World : 'NEUTRAL';
+    const p = makePools(tier, worldId, new Set([...V.myUsedIds, ...V.oppUsedIds]));
+    const packet = { type: 'P1V1_POOL_DEAL', round: V.round, format: V.format, winTarget: V.winTarget, tier, worldId, poolIds: [], phase: 'BAN', hostPool: p.host, guestPool: p.guest, gap: p.gap };
+    sendOnlinePacket(packet); deal(packet);
   };
-  function finish() {
-    V.phase = 'MATCH_END'; renderOnlineView();
-    showOnlineWinnerPopup({
-      winnerProfile: V.myScore > V.oppScore ? OnlineState.myProfile : V.oppScore > V.myScore ? OnlineState.oppProfile : null,
-      modeLabel: `1v1 Split Pool (Bo${V.format})`, scoreText: `${V.myScore} – ${V.oppScore}`, reason: 'ตัวละครในพูลหมด ตัดสินตามแต้ม', rematchFn: 'startOnline1v1Game'
-    });
-  }
   // Host เปิดเผยการแบนเมื่อครบทั้งสองฝ่ายเท่านั้น
   function reveal() {
     if (!isHost() || V.phase !== 'BAN' || !banSent || !guestBans) return;
@@ -99,7 +83,7 @@
   function sendBans() {
     if (V.phase !== 'BAN' || banSent || chosen.length !== 2) return;
     banSent = true; AnimeSFX.play('selectChar');
-    if (isHost()) reveal(); else sendOnlinePacket({ type: 'P1V1_SPLIT_BAN', ids: chosen });
+    if (isHost()) reveal(); else sendOnlinePacket({ type: 'P1V1_SPLIT_BAN', ids: chosen, round: V.round });
     renderOnlineView();
   }
   const submit = window.submitOnline1v1Pick;
@@ -116,7 +100,6 @@
     if (d.type === 'P1V1_POOL_DEAL') deal(d);
     else if (d.type === 'P1V1_SPLIT_BAN') { guestBans = d.ids; reveal(); }
     else if (d.type === 'P1V1_BAN_REVEAL') applyReveal(d);
-    else if (d.type === 'P1V1_SPLIT_END') finish();
     else route(d);
   };
 
@@ -138,19 +121,19 @@
     if (!split() || (V.phase !== 'BAN' && V.phase !== 'PICK')) return ui(root);
     const ban = V.phase === 'BAN', world = ONLINE_1V1_WORLDS.find(w => w.id === V.currentWorldId);
     const card = (id, mine) => {
-      const c = byId(id), banned = (mine ? V.oppBans : V.myBans).includes(id), used = (mine ? V.myUsedIds : V.oppUsedIds).includes(id);
+      const show = OnlineState.settings.showPower, c = byId(id), banned = (mine ? V.oppBans : V.myBans).includes(id), used = (mine ? V.myUsedIds : V.oppUsedIds).includes(id);
       const pressed = ban && !mine && chosen.includes(id);
       const can = ban ? !mine && !banSent : mine && !V.myPickId && !banned && !used;
       const tag = banned ? 'ถูกแบน' : used ? 'ลงสนามแล้ว' : pressed ? '✕ แบน' : mine && V.myPickId === id ? '✔ เลือก' : '';
       return `<button class="sp-card ${banned || used ? 'off' : ''}" ${can ? '' : 'disabled'} aria-pressed="${pressed}" data-sp="${id}">
-        <div class="pic">${renderPortraitHTML(c)}</div>${c.name}<br><small>ONS ${c.ons.toLocaleString()} • CON ${c.con}</small>${tag ? `<span class="tag">${tag}</span>` : ''}</button>`;
+        <div class="pic">${renderPortraitHTML(show ? c : { ...c, ons: 0 })}</div>${c.name}<br><small>${show ? `ONS ${c.ons.toLocaleString()} • CON ${c.con}` : c.series}</small>${tag ? `<span class="tag">${tag}</span>` : ''}</button>`;
     };
     const pool = (ids, mine) => `<div class="sp-pool ${mine ? '' : 'opp'}"><div class="sp-head">${mine ? '🔵 พูลของคุณ' : '🔴 พูลคู่แข่ง'}</div><div class="sp-cards">${ids.map(id => card(id, mine)).join('')}</div></div>`;
     const title = ban ? (banSent ? '⏳ รอคู่แข่งแบน' : `เลือกแบนจากพูลคู่แข่ง ${chosen.length}/2`) : V.myPickId ? '⏳ รอคู่แข่งเลือก' : 'เลือก 1 ตัวจากพูลของคุณ';
     const panels = [pool(V.myPool, true), pool(V.oppPool, false)];
     root.innerHTML = `<div class="on-card">
       <div class="sp-head" aria-live="polite">ยก ${V.round} • Bo${V.format} • ${V.myScore}–${V.oppScore} • <span id="spTime"></span><br>
-        ${world ? '🌐 ' + world.name : '⚔️ สนามกลาง'}<br>⚖️ จับคู่ข้ามพูล 100 คู่ ผลชนะต่างกัน ${V.gap} คู่<br>${title}
+        ${world ? `🌐 ${world.name}<br>📐 ${world.desc}` : '⚔️ สนามกลาง'}<br>⚖️ จับคู่ข้ามพูล 100 คู่ ผลชนะต่างกัน ${V.gap} คู่<br>${title}
         ${ban && !banSent ? `<br><button class="btn-battle" data-sp="ok" ${chosen.length === 2 ? '' : 'disabled'}>ยืนยันการแบน</button>` : ''}</div>
       <div class="sp-pools">${(ban ? panels.reverse() : panels).join('')}</div></div>`;
   };

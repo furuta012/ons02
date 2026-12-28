@@ -179,6 +179,11 @@
         if (c) out.push(`<span class="ft-chip">🚫 ${who}<span class="ft-mini">${renderPortraitHTML(c)}</span>${c.name}</span>`);
       });
     }
+    // กฎคำนวณของโลก ต้องเห็นตลอดช่วงเลือกตัว
+    if (seen('onlineView') && inMatch() && OnlineState.mode === '1v1' && (Online1v1.phase === 'BAN' || Online1v1.phase === 'PICK')) {
+      const w = ONLINE_1V1_WORLDS.find(x => x.id === Online1v1.currentWorldId);
+      if (w) out.push(`<span class="ft-chip" style="border-color:#38bdf8;color:#e0f2fe">🌐 ${w.name} — ${w.desc}</span>`);
+    }
     return out.join('');
   }
   function banReveal() {
