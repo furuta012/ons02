@@ -376,7 +376,7 @@ function playCharacterVoice(charName) {
     }
 
     currentVoiceAudio = new Audio(voiceUrl);
-    currentVoiceAudio.volume = 0.85;
+    currentVoiceAudio.volume = 0.55;
     currentVoiceAudio.play().catch(e => {
       if (e.name !== 'AbortError') AnimeSFX.play('selectChar');
     });
