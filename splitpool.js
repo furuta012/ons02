@@ -119,7 +119,7 @@
   const ui = window.renderOnline1v1UI;
   window.renderOnline1v1UI = root => {
     if (!split() || (V.phase !== 'BAN' && V.phase !== 'PICK')) return ui(root);
-    const ban = V.phase === 'BAN', world = ONLINE_1V1_WORLDS.find(w => w.id === V.currentWorldId);
+    const ban = V.phase === 'BAN';
     const card = (id, mine) => {
       const show = OnlineState.settings.showPower, c = byId(id), banned = (mine ? V.oppBans : V.myBans).includes(id), used = (mine ? V.myUsedIds : V.oppUsedIds).includes(id);
       const pressed = ban && !mine && chosen.includes(id);
@@ -131,10 +131,10 @@
     const pool = (ids, mine) => `<div class="sp-pool ${mine ? '' : 'opp'}"><div class="sp-head">${mine ? '🔵 พูลของคุณ' : '🔴 พูลคู่แข่ง'}</div><div class="sp-cards">${ids.map(id => card(id, mine)).join('')}</div></div>`;
     const title = ban ? (banSent ? '⏳ รอคู่แข่งแบน' : `เลือกแบนจากพูลคู่แข่ง ${chosen.length}/2`) : V.myPickId ? '⏳ รอคู่แข่งเลือก' : 'เลือก 1 ตัวจากพูลของคุณ';
     const panels = [pool(V.myPool, true), pool(V.oppPool, false)];
-    root.innerHTML = `<div class="on-card">
-      <div class="sp-head" aria-live="polite">ยก ${V.round} • Bo${V.format} • ${V.myScore}–${V.oppScore} • <span id="spTime"></span><br>
-        ${world ? `🌐 ${world.name}<br>📐 ${world.desc}` : '⚔️ สนามกลาง'}<br>⚖️ จับคู่ข้ามพูล 100 คู่ ผลชนะต่างกัน ${V.gap} คู่<br>${title}
-        ${ban && !banSent ? `<br><button class="btn-battle" data-sp="ok" ${chosen.length === 2 ? '' : 'disabled'}>ยืนยันการแบน</button>` : ''}</div>
+    root.innerHTML = `${renderEmojiBarHTML()}${scoreboard1v1HTML()}
+      <div class="on-card"><div class="sp-head" aria-live="polite">${title}
+        ${ban && !banSent ? `<br><button class="btn-battle" data-sp="ok" ${chosen.length === 2 ? '' : 'disabled'}>ยืนยันการแบน</button>` : ''}
+        <br><small>⚖️ จับคู่ข้ามพูล 100 คู่ ผลชนะต่างกัน ${V.gap} คู่</small></div>
       <div class="sp-pools">${(ban ? panels.reverse() : panels).join('')}</div></div>`;
   };
   document.addEventListener('click', e => {
@@ -149,12 +149,11 @@
 
   /* ---------- จับเวลา: หมดเวลาแบน/เลือกให้ และ Host ทำแทนถ้า Guest ค้าง ---------- */
   setInterval(() => {
-    if (!split() || !OnlineState.conn?.open || OnlineState.stage !== 'PLAYING' || (V.phase !== 'BAN' && V.phase !== 'PICK')) return;
+    if (!split() || !OnlineState.conn?.open || OnlineState.stage !== 'PLAYING' || (V.phase !== 'BAN' && V.phase !== 'PICK')) { window.spTimer = null; return; }
     const key = V.phase + V.round, sec = V.phase === 'BAN' ? BAN_SEC : PICK_SEC;
     if (stage !== key) { stage = key; deadline = Date.now() + sec * 1000; }
     const rest = Math.ceil((deadline - Date.now()) / 1000);
-    const el = document.getElementById('spTime');
-    if (el) el.textContent = '⏱ ' + Math.max(0, rest);
+    window.spTimer = { left: (deadline - Date.now()) / 1000, total: sec };
     if (rest > 0) return;
     if (V.phase === 'BAN') {
       if (!banSent) { chosen = [...chosen, ...shuffle(V.oppPool.filter(id => !chosen.includes(id)))].slice(0, 2); sendBans(); }

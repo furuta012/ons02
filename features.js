@@ -50,8 +50,6 @@
   #onlineView{max-width:100%;overflow-x:clip}
   .draft-scoreboard{color:#e2e8f0;max-width:100%;box-sizing:border-box}
   .draft-scoreboard>*{min-width:0;overflow-wrap:anywhere}
-  .draft-scoreboard>div:first-child .draft-score-num{color:#fb7185!important}
-  .draft-scoreboard>div:last-child .draft-score-num{color:#38bdf8!important}
   @media(max-width:500px){.draft-scoreboard{gap:8px!important;padding:8px!important}}
   @media(max-width:800px){.topbar{padding-right:52px!important}}
   </style>`);
@@ -79,6 +77,13 @@
   const original = window.handleOnlinePacket;
   window.handleOnlinePacket = data => {
     if (data.type === 'SURRENDER') { if (inMatch()) endMatch('🏆 คู่แข่งยอมแพ้ คุณชนะ!'); return; }
+    if (data.type === 'DRAFT_ORDER_PEEK') { // ลำดับสดของคู่แข่ง สำหรับ Wings of Freedom
+      const team = OnlineDraft.oppTeam.map(c => c.id);
+      if (OnlineDraft.phase === 'ORDERING' && Array.isArray(data.ids) && data.ids.length === team.length && data.ids.every(id => team.includes(id))) {
+        OnlineDraft.oppLiveIds = data.ids; renderOnlineView();
+      }
+      return;
+    }
     if (data.type === 'FORCE_PICK') {
       if (OnlineState.role === 'GUEST') (data.sd ? pickOnlineSuddenDeath : pickOnlineDraftChar)(data.charId);
       return;
@@ -182,7 +187,8 @@
     // กฎคำนวณของโลก ต้องเห็นตลอดช่วงเลือกตัว
     if (seen('onlineView') && inMatch() && OnlineState.mode === '1v1' && (Online1v1.phase === 'BAN' || Online1v1.phase === 'PICK')) {
       const w = ONLINE_1V1_WORLDS.find(x => x.id === Online1v1.currentWorldId);
-      if (w) out.push(`<span class="ft-chip" style="border-color:#38bdf8;color:#e0f2fe">🌐 ${w.name} — ${w.desc}</span>`);
+      const board = document.querySelector('#onlineView .draft-scoreboard');
+      if (w && !(board && board.getBoundingClientRect().bottom > 0)) out.push(`<span class="ft-chip" style="border-color:#38bdf8;color:#e0f2fe">🌐 ${w.name} — ${w.desc}</span>`);
     }
     return out.join('');
   }
@@ -203,6 +209,16 @@
   $('ftDock').addEventListener('mouseover', e => { const t = e.target.closest('[data-tip]')?.dataset.tip; if (t) { $('ftTip').textContent = t; $('ftTip').hidden = false; } });
   $('ftDock').addEventListener('mouseout', () => { $('ftTip').textContent = tipText; $('ftTip').hidden = !tipText; });
 
+  // ถ้าคู่แข่งถือ Wings of Freedom ส่งลำดับของเราให้ทุกครั้งที่เปลี่ยน
+  let peekSent = '';
+  function sendPeek() {
+    const D = OnlineDraft;
+    if (D.phase !== 'ORDERING') { D.oppLiveIds = null; peekSent = ''; return; }
+    if (!inMatch() || D.oppAugId !== 'wings' || D.myOrderLocked) return;
+    const ids = D.myTeam.map(c => c.id), key = ids.join();
+    if (key !== peekSent) { peekSent = key; sendOnlinePacket({ type: 'DRAFT_ORDER_PEEK', ids }); }
+  }
+
   /* ---------- วนอัปเดตหน้าจอ ---------- */
   const put = (el, html) => { if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; } };
   let wasAway = false;
@@ -221,7 +237,9 @@
     if (t && left === 0) { turn = null; t.pick(); }
     hostWatch(); banReveal();
     document.documentElement.style.setProperty('--ftb', $('ftBottom').offsetHeight + 'px');
-    put($('ftDock'), (t ? `<span class="ft-chip" style="${left <= 5 ? 'border-color:#ef4444;color:#fca5a5;' : ''}font-size:16px">⏱ ${left}</span>` : '') + chips());
+    window.draftTimer = turn ? { left: (deadline - Date.now()) / 1000, total: PICK_SEC } : null;
+    sendPeek();
+    put($('ftDock'), chips());
 
     $('ftBar').hidden = !on;
     if (!on) { $('ftTip').hidden = !tipText; return; }

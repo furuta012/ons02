@@ -8,7 +8,9 @@
     20: [4, 4, 4, 5, 2, 1]
   };
   const BOT_BASE = [1, 3, 6, 11, 17, 24];
-  const CAP = 40, BONUS = 500;
+  const LIMIT = 40, BONUS = 500;
+  let capOn = (() => { try { return localStorage.getItem('ons_auc_cap') !== '0'; } catch (e) { return true; } })();
+  const isLinkedHost = () => !!OnlineState.conn?.open && OnlineState.role === 'HOST';
   const STARS = /Gokuu|Saitama|Rimuru|Gojou|Luffy/;
   let ROUNDS = 20;
   let S = null, me = 0, online = false, timer = null, H = null, shown = '', revealTimer = null, watchdog = null;
@@ -140,6 +142,7 @@
       </div>
       <p id="aucMenuNote">${note || 'งบเริ่มต้นคนละ 100 ทอง • ซ่อนค่าพลังจริงไว้ลุ้นตอนจบเกม'}</p>
       <div class="auc-menu-btns">
+        <p><label><input type="checkbox" ${(isLinkedHost() ? OnlineState.settings.aucCap !== false : capOn) ? 'checked' : ''} onchange="Auction.setCap(this.checked)"> จำกัดราคาสูงสุด ${LIMIT} ทอง</label></p>
         <button class="auc-btn-primary" onclick="Auction.start(false)">🤖 เล่นกับบอท</button>
         <button class="auc-btn-online" onclick="${isHost ? 'Auction.start(true)' : 'Auction.onlineHub()'}">🌐 เล่นกับเพื่อน</button>
         <button class="auc-btn-close" onclick="Auction.close()">✕ ปิด</button>
@@ -156,7 +159,7 @@
     const rawDecks = TIERS.map((_, i) => mix(validChars.filter(c => tierOf(c) === i).map(c => c.id)));
     const decks = buildBalancedDecks(rawDecks, QUOTA[ROUNDS]);
     H = { decks, slots: mix(QUOTA[ROUNDS].flatMap((n, i) => Array(n).fill(i))) };
-    S = { n: ROUNDS, round: 0, gold: [100, 100], team: [[], []] };
+    S = { cap: (isOnline ? OnlineState.settings.aucCap !== false : capOn) ? LIMIT : 100, n: ROUNDS, round: 0, gold: [100, 100], team: [[], []] };
     next();
     timer = setInterval(tick, 1000);
   }
@@ -252,7 +255,7 @@
     // บอทตั้งเพดานจากราคาเปิดและชื่อเสียงเท่านั้น ไม่อ่าน ONS
     const allowance = Math.ceil(S.round / ROUNDS * 4) * 25 - (100 - S.gold[1]);
     const est = Math.round(BOT_BASE[guess] * (20 / ROUNDS) * (0.9 + Math.random() * 0.8) * (STARS.test(c.name) ? 1.4 : 1));
-    H.botMax = Math.min(CAP, S.gold[1], allowance, est);
+    H.botMax = Math.min(S.cap, S.gold[1], allowance, est);
     push();
   }
 
@@ -260,7 +263,7 @@
 
   function bid(p, amt) {
     if (!S || S.done || S.wait > 0 || S.passed[p] || S.leader === p) return;
-    if (amt < nextBid() || amt > Math.min(CAP, S.gold[p])) return;
+    if (amt < nextBid() || amt > Math.min(S.cap, S.gold[p])) return;
     S.price = amt;
     S.leader = p;
     S.msg = '';
@@ -374,6 +377,8 @@
       : '';
     $('aucHead').textContent = `🏛️ รอบ ${S.round}/${S.n} • ${S.wait > 0 ? 'เตรียมตัวพบขุนพลคนถัดไป...' : '⏳ ' + S.left + ' วิ' + gavel}`;
     $('aucHead').classList.toggle('hot', S.wait === 0 && S.left <= 3);
+    $('aucHead').textContent += S.cap < 100 ? ` • เพดาน ${S.cap}` : ' • ไม่จำกัดราคา';
+    curtain();
     $('aucMsg').classList.toggle('sold', S.wait > 0 && !!S.msg);
     $('aucMsg').textContent = (S.msg || '').replace(/\{(\d)\}/, (_, p) => who(+p));
 
@@ -396,12 +401,24 @@
       ? '💰 ราคาเปิดเริ่มต้น 1 ทอง (ยังไม่มีผู้เสนอราคา)'
       : `🔥 ${S.price} ทอง • ${who(S.leader)} นำอยู่`;
     const off = S.wait > 0 || S.passed[me] || S.leader === me;
-    const b = (label, amt) => `<button ${off || amt > Math.min(CAP, S.gold[me]) ? 'disabled' : ''} onclick="Auction.bid(${amt})">🔨 ${label} (${amt})</button>`;
+    const b = (label, amt) => `<button ${off || amt > Math.min(S.cap, S.gold[me]) ? 'disabled' : ''} onclick="Auction.bid(${amt})">🔨 ${label} (${amt})</button>`;
     const html = b('ขั้นต่ำ', nextBid()) + b('+3', nextBid(3)) + b('+5', nextBid(5)) + `<button class="auc-pass-btn" ${off ? 'disabled' : ''} onclick="Auction.pass()">🛑 ผ่าน</button>`;
     if ($('aucBtns').dataset.h !== html) { $('aucBtns').innerHTML = html; $('aucBtns').dataset.h = html; }
   }
 
   /* ---------- หน้าสรุปผล Grand Reveal ---------- */
+  // ม่านเทาไหลจากบนลงล่างตามเวลาที่หมดไป
+  function curtain() {
+    let el = $('aucPic').querySelector('.auc-curtain');
+    if (!el) { el = document.createElement('div'); el.className = 'auc-curtain'; $('aucPic').appendChild(el); }
+    const gone = S.wait > 0 ? 0 : Math.min(1, (10 - S.left) / 9);
+    el.style.transition = gone < (parseFloat(el.style.height) || 0) / 100 ? 'height .15s' : 'height 1s linear';
+    el.style.height = gone * 100 + '%';
+    const color = S.wait > 0 || S.left > 6 ? '#4ade80' : S.left > 3 ? '#facc15' : '#f87171';
+    $('aucPic').style.boxShadow = `0 0 0 4px ${color}, 0 0 24px ${color}`;
+    $('aucPic').classList.toggle('last', S.wait === 0 && S.left <= 3);
+  }
+
   function reveal() {
     const o = 1 - me, sum = [0, 0];
     screen(`
@@ -527,7 +544,13 @@
   const open = () => { if (!S) showMenu(); else render(); };
 
   window.Auction = {
-    live: () => online && !!S && !S.done,
+    setCap: on => {
+      capOn = on;
+      try { localStorage.setItem('ons_auc_cap', on ? '1' : '0'); } catch (e) {}
+      if (isLinkedHost()) updateOnlineSetting('aucCap', on);
+    },
+    timer: () => S && !S.done && S.wait === 0 && $('auc').style.display === 'block' ? { left: S.left, total: 10 } : null,
+        live: () => online && !!S && !S.done,
     lost: () => { if (online && S && !S.done) showMenu('การเชื่อมต่อหลุด'); },
     rounds: () => ROUNDS,
     setRounds: setRoundsSafe,

@@ -445,7 +445,8 @@ function handleOnlinePacket(data) {
 // ปุ่มเลือกโหมดของห้อง: Host เป็นคนเปลี่ยน
 function roomModeHTML(isHost) {
   return `<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;">${[['1v1', '⚔️ 1v1'], ['draft', '🛡️ ดราฟต์ 5v5'], ['auction', '🏛️ ประมูล']].map(([id, label]) =>
-    `<button class="${OnlineState.mode === id ? 'btn-battle' : 'btn-secondary'}" style="padding:8px 14px;font-size:13px;" ${isHost ? `onclick="setOnlineRoomMode('${id}')"` : 'disabled'}>${label}</button>`).join('')}</div>`;
+    `<button class="${OnlineState.mode === id ? 'btn-battle' : 'btn-secondary'}" style="padding:8px 14px;font-size:13px;" ${isHost ? `onclick="setOnlineRoomMode('${id}')"` : 'disabled'}>${label}</button>`).join('')}</div>` +
+    (OnlineState.mode === 'auction' ? `<div style="text-align:center;margin-bottom:12px;"><label><input type="checkbox" ${OnlineState.settings.aucCap !== false ? 'checked' : ''} ${isHost ? '' : 'disabled'} onchange="updateOnlineSetting('aucCap', this.checked)"> จำกัดราคาประมูลสูงสุด 40 ทอง</label></div>` : '');
 }
 
 function setOnlineRoomMode(mode) {
@@ -1040,6 +1041,39 @@ window.filterOnline1v1Roster = function(val) {
   grid.innerHTML = online1v1CardsHTML(roster, Online1v1.phase === 'BAN', banned, new Set(Online1v1.myUsedIds));
 };
 
+// กระดานสกอร์ 1v1 ใช้หน้าตาเดียวตลอดแมตช์
+function scoreboard1v1HTML() {
+  const worldObj = ONLINE_1V1_WORLDS.find(w => w.id === Online1v1.currentWorldId);
+  const worldLabel = worldObj ? `🌐 ${worldObj.name}` : '⚔️ สนามกลางปกติ (ONS 2.1)';
+  const worldDesc = worldObj ? worldObj.desc : (OnlineState.settings.pvp1v1Canon ? 'วัดผลด้วย ONS 2.1 + ประวัติต้นฉบับ (Canon เปิด)' : 'วัดผลด้วยค่าพลัง ONS 2.1 ล้วน (Canon ปิด)');
+  const isHost = OnlineState.role === 'HOST';
+  const myAv = CHARACTERS.find(c => c.id === OnlineState.myProfile.avatarCharId) || CHARACTERS[0];
+  const oppAv = OnlineState.oppProfile ? (CHARACTERS.find(c => c.id === OnlineState.oppProfile.avatarCharId) || CHARACTERS[0]) : CHARACTERS[0];
+  return `
+    <div class="draft-scoreboard">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="mini-avatar" style="width:52px;height:52px;border:2px solid var(--p1);">${renderPortraitHTML(myAv)}</div>
+        <div style="text-align:left;">
+          <div style="font-size:12px;color:var(--p1);font-weight:800;">${escapeOnlineHTML(OnlineState.myProfile.name)}</div>
+          <div class="draft-score-num" style="color:var(--p1)">${Online1v1.myScore}</div>
+        </div>
+      </div>
+      <div style="flex:1;min-width:220px;">
+        <div style="font-size:12px;font-weight:800;color:#7dd3fc;">1v1 ONLINE (Bo${Online1v1.format} • ชนะ ${Online1v1.winTarget} ยก) — ยกที่ ${Online1v1.round}</div>
+        <div style="font-size:16px;font-weight:900;color:#fde047;margin:3px 0;">${worldLabel}</div>
+        <div style="font-size:12px;color:#cbd5e1;">${worldDesc}</div>
+        <div class="sb-timer"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-direction:row-reverse;">
+        <div class="mini-avatar" style="width:52px;height:52px;border:2px solid var(--p2);">${renderPortraitHTML(oppAv)}</div>
+        <div style="text-align:right;">
+          <div style="font-size:12px;color:var(--p2);font-weight:800;">${escapeOnlineHTML(OnlineState.oppProfile?.name || 'คู่แข่ง')}</div>
+          <div class="draft-score-num" style="color:var(--p2)">${Online1v1.oppScore}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
 window.renderOnline1v1UI = function(root) {
   const worldObj = ONLINE_1V1_WORLDS.find(w => w.id === Online1v1.currentWorldId);
   const worldLabel = worldObj ? `🌐 ${worldObj.name}` : '⚔️ สนามกลางปกติ (ONS 2.1)';
@@ -1135,27 +1169,7 @@ window.renderOnline1v1UI = function(root) {
 
   root.innerHTML = `
     ${renderEmojiBarHTML()}
-    <div class="draft-scoreboard">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <div class="mini-avatar" style="width:52px;height:52px;border:2px solid var(--p1);">${renderPortraitHTML(myAv)}</div>
-        <div style="text-align:left;">
-          <div style="font-size:12px;color:var(--p1);font-weight:800;">${escapeOnlineHTML(OnlineState.myProfile.name)}</div>
-          <div class="draft-score-num" style="color:var(--p1)">${Online1v1.myScore}</div>
-        </div>
-      </div>
-      <div style="flex:1;min-width:220px;">
-        <div style="font-size:12px;font-weight:800;color:#7dd3fc;">1v1 ONLINE (Bo${Online1v1.format} • ชนะ ${Online1v1.winTarget} ยก) — ยกที่ ${Online1v1.round}</div>
-        <div style="font-size:16px;font-weight:900;color:#fde047;margin:3px 0;">${worldLabel}</div>
-        <div style="font-size:12px;color:#cbd5e1;">${worldDesc}</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:10px;flex-direction:row-reverse;">
-        <div class="mini-avatar" style="width:52px;height:52px;border:2px solid var(--p2);">${renderPortraitHTML(oppAv)}</div>
-        <div style="text-align:right;">
-          <div style="font-size:12px;color:var(--p2);font-weight:800;">${escapeOnlineHTML(OnlineState.oppProfile?.name || 'คู่แข่ง')}</div>
-          <div class="draft-score-num" style="color:var(--p2)">${Online1v1.oppScore}</div>
-        </div>
-      </div>
-    </div>
+    ${scoreboard1v1HTML()}
     ${bodyHTML}
   `;
 };
@@ -1903,7 +1917,8 @@ window.renderOnlineDraftUI = function(root) {
       const spB = spObj ? `<div class="special-slot-badge">🌐 ${spObj.name}</div>` : '';
       const hideOrder = OnlineDraft.phase === 'DRAFTING' || OnlineDraft.phase === 'ORDERING';
       const peek = OnlineDraft.phase === 'ORDERING' && OnlineDraft.revealedOppSlots.includes(i);
-      const c = peek && OnlineDraft.oppOrderLocked ? (CHARACTERS.find(x => x.id === OnlineDraft.oppLockedOrderIds[i]) || OnlineDraft.oppTeam[i]) : OnlineDraft.oppTeam[i];
+      const liveId = peek ? (OnlineDraft.oppOrderLocked ? OnlineDraft.oppLockedOrderIds[i] : OnlineDraft.oppLiveIds?.[i]) : null;
+      const c = (liveId && CHARACTERS.find(x => x.id === liveId)) || OnlineDraft.oppTeam[i];
       const canSee = (OnlineDraft.phase === 'BATTLING' || OnlineDraft.phase === 'FINISHED')
         || (isNormal && OnlineDraft.phase === 'DRAFTING' && c)
         || (peek && c);
@@ -1914,12 +1929,12 @@ window.renderOnlineDraftUI = function(root) {
         html += `<div class="draft-slot-row"><div class="draft-slot-num">${hideOrder ? '?' : i + 1}</div><div><div style="font-size:13px;font-weight:700;color:#fda4af;">🕶️ ซ่อนตัวละครคู่แข่ง (ซ่อนไว้)</div>${spB}</div></div>`;
       } else {
         html += `
-          <div class="draft-slot-row">
+          <div class="draft-slot-row ${peek ? 'wings-live' : ''}">
             <div class="draft-slot-num">${hideOrder ? '?' : i + 1}</div>
             <div class="mini-avatar">${renderPortraitHTML(c)}</div>
             <div style="min-width:0;flex:1;">
               <div style="font-size:13px;font-weight:800;">${c.name}</div>
-              <div style="font-size:11px;color:var(--muted);">${c.series}${peek ? (OnlineDraft.oppOrderLocked ? ' • 👁️ ลำดับจริง' : ' • 👁️ ยังไม่ล็อก ตำแหน่งอาจเปลี่ยน') : ''}</div>
+              <div style="font-size:11px;color:var(--muted);">${c.series}${peek ? (OnlineDraft.oppOrderLocked ? ' • 👁️ ลำดับจริง' : ' • 👁️ สด ยังไม่ล็อก ตำแหน่งอาจเปลี่ยน') : ''}</div>
               ${spB}
             </div>
           </div>
