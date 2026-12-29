@@ -323,7 +323,7 @@ const CHARACTER_VOICES = {
   // === ชุดที่ 2: ตัวละครใหม่ (41 ตัว) ===
   "Vegeta (Ultra Ego)": "voices/vegeta.mp3",
   "Beerus": "voices/beerus.mp3",
-  "Broly (Full Power)": "voices/broly.mp3",
+  //"Broly (Full Power)": "voices/broly.mp3",
   "Zoro Roronoa": "voices/zoro.mp3",
   "Shanks": "voices/shanks.mp3",
   "Kaidou": "voices/kaido.mp3",
