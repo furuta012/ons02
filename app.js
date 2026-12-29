@@ -311,13 +311,57 @@ function openRosterModal(slot) {
 function closeRosterModal() { closeModal(document.getElementById('rosterModal')); }
 
 const CHARACTER_VOICES = {
-  "Rimuru Tempest (EOS / Ultimate Slime)": "./voices/rimuru.mp3",
-  "Rimuru Tempest (Awakened Demon Lord)": "./voices/rimuru.mp3",
-  "Satoru Gojou": "./voices/gojo.mp3",
-  "Saitama": "./voices/saitama.mp3",
-  "Gokuu Son (MUI)": "./voices/goku.mp3",
-  "Monkey D. Luffy (Gear 5)": "./voices/luffy.mp3",
-  "Kiyotaka Ayanokouji": "./voices/ayanokouji.mp3"
+  // === ชุดที่ 1: ตัวละครเดิม ===
+  "Rimuru Tempest (EOS / Ultimate Slime)": "voices/rimuru.mp3",
+  "Rimuru Tempest (Awakened Demon Lord)": "voices/rimuru.mp3",
+  "Satoru Gojou": "voices/gojou.mp3",
+  "Saitama": "voices/saitama.mp3",
+  "Gokuu Son (MUI)": "voices/gokuu.mp3",
+  "Monkey D. Luffy (Gear 5)": "voices/luffy.mp3",
+  "Kiyotaka Ayanokouji": "voices/ayanokouji.mp3",
+
+  // === ชุดที่ 2: ตัวละครใหม่ (41 ตัว) ===
+  "Vegeta (Ultra Ego)": "voices/vegeta.mp3",
+  "Beerus": "voices/beerus.mp3",
+  "Broly (Full Power)": "voices/broly.mp3",
+  "Zoro Roronoa": "voices/zoro.mp3",
+  "Shanks": "voices/shanks.mp3",
+  "Kaidou": "voices/kaido.mp3",
+  "Naruto Uzumaki (Baryon Mode)": "voices/naruto.mp3",
+  "Sasuke Uchiha (Rinnegan)": "voices/sasuke.mp3",
+  "Madara Uchiha (Ten-Tails)": "voices/madara.mp3",
+  "Itachi Uchiha": "voices/itachi.mp3",
+  "Ichigo Kurosaki (True Bankai)": "voices/ichigo.mp3",
+  "Sousuke Aizen (TYBW)": "voices/aizen.mp3",
+  "Ryoumen Sukuna (Heian Form)": "voices/sukuna.mp3",
+  "Yuuta Okkotsu": "voices/yuta.mp3",
+  "Touji Fushiguro": "voices/toji.mp3",
+  "Yuuji Itadori (EOS)": "voices/yuji.mp3",
+  "Nobara Kugisaki": "voices/nobara.mp3",
+  "Megumi Fushiguro": "voices/megumi.mp3",
+  "Garou (Cosmic Fear)": "voices/garou.mp3",
+  "Shinobu Kocho": "voices/shinobu.mp3",
+  "Tanjirou Kamado (EOS)": "voices/tanjiro.mp3",
+  "Eren Yeager (Founding Titan)": "voices/eren.mp3",
+  "Levi": "voices/levi.mp3",
+  "Makima": "voices/makima.mp3",
+  "Denji": "voices/denji.mp3",
+  "Izuku Midoriya (EOS)": "voices/deku.mp3",
+  "Asta (Devil Union)": "voices/asta.mp3",
+  "Anos Voldigoad": "voices/anos.mp3",
+  "Ainz Ooal Gown": "voices/ainz.mp3",
+  "Cid Kagenou": "voices/cid.mp3",
+  "Accelerator (Platinum Wings)": "voices/accelerator.mp3",
+  "Touma Kamijou": "voices/touma.mp3",
+  "Gilgamesh (CCC / Mythic)": "voices/gilgamesh.mp3",
+  "Artoria Pendragon (Avalon)": "voices/saber.mp3",
+  "Frieren": "voices/frieren.mp3",
+  "Giorno Giovanna (GER)": "voices/giorno.mp3",
+  "Joutarou Kuujou": "voices/jotaro.mp3",
+  "Dio Brando": "voices/dio.mp3",
+  "Light Yagami": "voices/light.mp3",
+  "Lelouch Lamperouge": "voices/lelouch.mp3",
+  "Edward Elric": "voices/edward.mp3"
 };
 
 let currentVoiceAudio = null;
@@ -330,7 +374,8 @@ function playCharacterVoice(charName) {
       currentVoiceAudio.pause();
       currentVoiceAudio.currentTime = 0;
     }
-    currentVoiceAudio = new Audio(voiceUrl + '?v=2');
+
+    currentVoiceAudio = new Audio(voiceUrl);
     currentVoiceAudio.volume = 0.85;
     currentVoiceAudio.play().catch(e => {
       if (e.name !== 'AbortError') AnimeSFX.play('selectChar');
