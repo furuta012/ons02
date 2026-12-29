@@ -314,9 +314,9 @@ const CHARACTER_VOICES = {
   // === ชุดที่ 1: ตัวละครเดิม ===
   "Rimuru Tempest (EOS / Ultimate Slime)": "voices/rimuru.mp3",
   "Rimuru Tempest (Awakened Demon Lord)": "voices/rimuru.mp3",
-  "Satoru Gojou": "voices/gojou.mp3",
+  "Satoru Gojou": "voices/gojo.mp3",
   "Saitama": "voices/saitama.mp3",
-  "Gokuu Son (MUI)": "voices/gokuu.mp3",
+  "Gokuu Son (MUI)": "voices/goku.mp3",
   "Monkey D. Luffy (Gear 5)": "voices/luffy.mp3",
   "Kiyotaka Ayanokouji": "voices/ayanokouji.mp3",
 
